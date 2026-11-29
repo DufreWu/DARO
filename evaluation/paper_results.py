@@ -64,6 +64,7 @@ def _soh_job(args):
     sc = Scenario('soh_acc', f'soh{soh}_c{c}_{soc_mode}', 5000.0, soh, soc0, c)
     env = make_env(BMS, sc)
     pol = LagRLSEPD(make_robot(BMS), BMS)
+    pol.attach_sensors(env, seed)
     obs, _ = env.reset(seed=BMS['seed'] + seed, options=sc.options())
     pol.reset()
     trace, t, done = {}, 0, False
@@ -223,6 +224,7 @@ def trajectory(out, soh=0.8, c=2.0, seed=3):
     data = {}
     for name, (cls, cfg) in pols.items():
         env, pol = make_env(cfg, sc), cls(make_robot(cfg), cfg)
+        pol.attach_sensors(env, seed)
         obs, _ = env.reset(seed=cfg['seed'] + seed, options=sc.options())
         pol.reset()
         rows, done, ret = [], False, 0.0

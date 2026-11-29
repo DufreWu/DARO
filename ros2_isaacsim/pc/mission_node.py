@@ -41,7 +41,8 @@ from daro_hil.tx2_link import Tx2Control  # noqa: E402
 
 sys.path.insert(0, str(DARO_ROOT))
 from envs.robot_env import (ECMParams, StressParams, CPU_CLOCK_KHZ, N_FREQ_LEVELS,  # noqa: E402
-                            compute_throughput, non_motor_power, tight_soc_init)
+                            compute_throughput, events_per_batch, non_motor_power,
+                            tight_soc_init)
 from envs.scenarios import PLANTS  # noqa: E402
 from envs.test_env import EVAL_CONFIG, make_robot  # noqa: E402
 from evaluation.benchmark import POLICIES  # noqa: E402
@@ -181,13 +182,16 @@ class MissionNode(Node):
             raise ValueError('oracles need the true future workload; not available in HIL')
         cfg = dict(EVAL_CONFIG, **{k: v for k, v in over.items() if k != 'observe_c'})
         cfg['mission_distance_m'] = self.args.distance
+        if self.tx2 is not None:
+            cfg['event_count_noise'] = 0.0    # events per batch measured on the TX2
         robot = make_robot(cfg)
         env = HilRobotEnv(robot=robot, ecm=ECMParams.default(robot), stress=StressParams(),
                           soc_init=self.soc0, soh_init=self.args.soh, complexity=self.args.c_label,
                           mode='test', complexity_jitter=0.0)
         policy = cls(make_robot(cfg), cfg)
         if getattr(policy, 'needs_sensors', False):
-            raise ValueError(f'{name} needs extra simulated sensors; not supported in HIL')
+            # events per batch (and motor / compute power) from the logged step rows
+            policy.attach_sensors(env, EVAL_CONFIG['seed'])
         return env, policy, cfg
 
     @property
@@ -236,7 +240,8 @@ class MissionNode(Node):
         if self.tx2 is None:
             c = c_zone if math.isfinite(c_zone) else self.args.c_label
             thr = [compute_throughput(v, self.f_ghz, c)] * self.robot.n_apps
-            return thr, float(non_motor_power(v, self.f_ghz, c, self.robot)), {}
+            return (thr, float(non_motor_power(v, self.f_ghz, c, self.robot)),
+                    {'events_per_batch': events_per_batch(v, c)})
         st = self.tx2.latest()
         if st is None:
             raise RuntimeError('lost the TX2 control connection')

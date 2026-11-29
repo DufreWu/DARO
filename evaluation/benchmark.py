@@ -66,8 +66,7 @@ POLICIES = {
     'Lag-RLS w/o QoS cost': (LagRLSEPD, dict(BMS, lag_qos='allowance'), 'ablation'),
     # extra-sensor variants (run separately: --policies ... --out logs/paper/benchmark_sensing)
     'Lag-RLS split power': (LagRLSEPD, dict(BMS, lag_power='split'), 'variant'),
-    'Lag-RLS event count': (LagRLSEPD, dict(BMS, lag_c_source='events'), 'variant'),
-    'Lag-RLS split+events': (LagRLSEPD, dict(BMS, lag_power='split', lag_c_source='events'), 'variant'),
+    'Lag-RLS throughput c': (LagRLSEPD, dict(BMS, c_source='throughput'), 'variant'),
     # ablations on DARO (w_D = 16000); run separately: --out logs/paper/benchmark_ablation_daro
     'DARO w/o SOH est':    (DegAwareLagRLS, dict(BMS, deg_weight=16000.0, lag_soh='obs'), 'variant'),
     'DARO w/o lambda':     (DegAwareLagRLS, dict(BMS, deg_weight=16000.0, lag_lambda=False), 'variant'),
@@ -79,8 +78,7 @@ POLICIES = {
     'DARO w/o CD':         (DegAwareLagRLS, dict(BMS, deg_weight=16000.0, lag_cd=False), 'variant'),
     'DARO w/o QoS cost':   (DegAwareLagRLS, dict(BMS, deg_weight=16000.0, lag_qos='allowance'), 'variant'),
     'DARO split power':    (DegAwareLagRLS, dict(BMS, deg_weight=16000.0, lag_power='split'), 'variant'),
-    'DARO event count':    (DegAwareLagRLS, dict(BMS, deg_weight=16000.0, lag_c_source='events'), 'variant'),
-    'DARO split+events':   (DegAwareLagRLS, dict(BMS, deg_weight=16000.0, lag_power='split', lag_c_source='events'), 'variant'),
+    'DARO throughput c':   (DegAwareLagRLS, dict(BMS, deg_weight=16000.0, c_source='throughput'), 'variant'),
     'DARO (full info)':    (DegAwareLagRLS, dict(FULL, deg_weight=16000.0, lag_soh='obs'), 'variant'),
     'BA-EPD (full info)':  (BatteryAwareEPD, FULL, 'reference'),
     'Lag-RLS (full info)': (LagRLSEPD, dict(FULL, lag_soh='obs'), 'reference'),
@@ -96,6 +94,13 @@ class _Timed:
 
     def __init__(self, pol):
         self.pol, self.t, self.n = pol, 0.0, 0
+
+    @property
+    def needs_sensors(self) -> bool:
+        return bool(getattr(self.pol, 'needs_sensors', False))
+
+    def attach_sensors(self, env, seed: int = 0):
+        self.pol.attach_sensors(env, seed)
 
     def reset(self):
         if hasattr(self.pol, 'reset'):
@@ -125,8 +130,6 @@ def _episode(name, sc, k, i, n_seed_base):
     else:
         pol = _Timed(cls(make_robot(cfg), cfg))
         env = make_env(cfg, sc)
-        if getattr(pol.pol, 'needs_sensors', False):
-            pol.pol.attach_sensors(env, seed)
         m = run_episode(env, pol, seed=seed, charge_c_rate=cfg['charge_c_rate'],
                         options=sc.options())
         dt = 1e6 * pol.t / max(pol.n, 1)

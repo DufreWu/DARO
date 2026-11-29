@@ -9,8 +9,10 @@ Rule-based baselines (this module; methods.make_baselines builds all of them):
                       f_req(v) <= f_max
            and runs the CPU at f_req(v), the minimum frequency meeting QoS.
            Workload complexity is not observed: it is estimated on-line from
-           the observed throughput (EMA) and inflated by the worst-case
+           the measured number of events per batch (inverse of the event model
+           robot_env.events_per_batch, EMA) and inflated by the worst-case
            disturbance (c_safe). Battery-state agnostic (SOC/SOH unused).
+           config c_source='throughput' inverts the observed throughput instead.
   BA-EPD   Battery-aware QoS-EPD (strong rule-based baseline for the claim
            "finish fast subject to charge and QoS"). Same complexity estimate
            and QoS frequency as QoS-EPD, plus a charge-budget check from the
@@ -48,7 +50,8 @@ from typing import Optional
 import numpy as np
 
 from envs.robot_env import (RobotParams, motor_power, non_motor_power, compute_throughput,
-                            throughput_freq_required, throughput_complexity, throughput_max_speed, _voc,
+                            throughput_freq_required, throughput_complexity, throughput_max_speed,
+                            events_complexity, _voc,
                             CPU_FREQ_GHZ, N_FREQ_LEVELS, quantize_freq, freq_action)
 
 from .soh_estimator import SohEstimator
@@ -92,6 +95,13 @@ class QoSAwareEPD:
         p = self.p = robot
         self.margin, self.jitter = qos_allowance(config)
         self.ema = float(config['baseline_c_ema'])
+        # Complexity source: 'events' = measured events per batch (default; needs
+        # attach_sensors), 'throughput' = inversion of the observed throughput.
+        self.c_source = str(config.get('c_source', 'events'))
+        if self.c_source not in ('events', 'throughput'):
+            raise ValueError(f"c_source must be 'events' or 'throughput', got {self.c_source!r}")
+        self.event_noise = float(config.get('event_count_noise', 0.02))
+        self._sensor_env, self._sensor_rng = None, np.random.default_rng(0)
         self.n = robot.n_apps
         self.v_grid = np.linspace(max(p.v_min, 0.05), p.v_max, n_grid)
         # Steady-speed motor + aux power on the grid; compute depends on c.
@@ -101,12 +111,42 @@ class QoSAwareEPD:
     def reset(self):
         self.c_hat: Optional[float] = None
 
+    # --- sensors beyond the observation vector ---------------------------
+    @property
+    def needs_sensors(self) -> bool:
+        return self.c_source == 'events'
+
+    def attach_sensors(self, env, seed: int = 0):
+        """Read the per-step sensors (event count, ...) from env.trajectory[-1]."""
+        self._sensor_env, self._sensor_rng = env, np.random.default_rng(seed)
+
+    def _sensor(self, key: str, noise: float):
+        env = self._sensor_env
+        if env is None:
+            raise RuntimeError(f'{type(self).__name__}: call attach_sensors(env) first '
+                               f"(needed for '{key}'), or set c_source='throughput'")
+        if not env.trajectory:
+            return None
+        x = env.trajectory[-1][key]
+        if x is None or not np.isfinite(float(x)):     # e.g. no event batch this period (HIL)
+            return None
+        x = float(x)
+        return x * (1.0 + float(self._sensor_rng.normal(0.0, noise))) if noise > 0 else x
+
     # --- workload complexity estimate -----------------------------------
+    def _measure_complexity(self, v, f, thr) -> Optional[float]:
+        """Per-step complexity c_t from the event count (or the throughput)."""
+        if self.c_source == 'events':
+            n = self._sensor('events_per_batch', self.event_noise)
+            c = None if n is None else events_complexity(v, n)
+        else:
+            # Invert robot_env.compute_throughput for c (identifiable only for v > 0).
+            c = throughput_complexity(v, f, thr) if v > 0.1 else None
+        return None if c is None else float(np.clip(c, 0.1, 10.0))
+
     def _update_complexity(self, v, f, thr):
-        # Invert robot_env.compute_throughput for c (identifiable only for v > 0).
-        c = throughput_complexity(v, f, thr) if v > 0.1 else None
+        c = self._measure_complexity(v, f, thr)
         if c is not None:
-            c = float(np.clip(c, 0.1, 10.0))
             self.c_hat = c if self.c_hat is None else (1 - self.ema) * self.c_hat + self.ema * c
 
     def _c_safe(self) -> float:

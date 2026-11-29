@@ -24,7 +24,14 @@ computing board are fitted to measurements of the on-board NVIDIA Jetson TX2 at 
 \ac{DVFS} levels (0.50--2.04~GHz) and at three environmental complexity levels
 $c \in \{1, 2, 3\}$ (low, medium, high), which differ in the average number of events per
 batch~\cite{shahsavari2024coordinated}. The throughput model fits the measured curves with
-a root-mean-square error of 0.43~batch/s. The speed range is 0.5--5~m/s, and the control
+a root-mean-square error of 0.43~batch/s. The event model, $a(c) = 6$, 8, 20~k events and
+$b(c) = 6$, 8, 10~k events per m/s at $c = 1$, 2, 3, reproduces the measured event counts
+(12--70~k events per batch at 1--5~m/s); the controllers read the event count with 2\% noise.
+The computing power model \eqref{eq:pc}, with $P_0 = 6.74$~W, $k_{\mathrm{util}} = 3.93$~W/GHz and
+$C = 1.50$~M events/s/GHz, is fitted to the measured board power at the \ac{QoS}-limited
+frequency of each speed and complexity level (root-mean-square error 0.52~W). Since these
+measurements vary the frequency only together with the workload, the frequency term is taken from
+the \ac{DVFS} power of the board, $k_f = 0.19$~W/GHz$^3$. The speed range is 0.5--5~m/s, and the control
 period is 1~s.
 
 \paragraph{Battery model}
@@ -75,9 +82,9 @@ $k_t$ & $4.14 \times 10^{-10}$~s$^{-1}$ \\
 \paragraph{Mission and cost} Within a mission the complexity
 varies by $\pm 10\%$ (uniform, $\delta = 0.1$) from step to step around its level.
 The complexity level is not known to the controllers and may change during a mission
-(\emph{switch} family); the controllers estimate it on-line from the measured throughput as the
+(\emph{switch} family); the controllers estimate it on-line from the measured event count as the
 estimated complexity level $\hat c$ (Section~\ref{sec:method:estimation}).
-The cost weights are $w_T = 1$, $w_E = 3/e_{\mathrm{ref}}$ with $e_{\mathrm{ref}} = 5.17$~J/m,
+The cost weights are $w_T = 1$, $w_E = 3/e_{\mathrm{ref}}$ with $e_{\mathrm{ref}} = 5.37$~J/m,
 $w_Q = 3$, and $w_R = 5$, and the \ac{QoS} may be violated in at most $\rho = 5\%$ of the steps.
 We report the return $R = -J$ (higher is better) and, in the figures, the cost $-R$.
 
@@ -125,7 +132,7 @@ energy-optimal driving ends exactly at the reserve at \ac{SOH}~=~80\%.
 
 \paragraph{Compared methods}
 All rule-based baselines estimate the complexity level $\hat c$ by an exponential moving average
-(weight 0.3) of the complexity inverted from the observed throughput \eqref{eq:fq}, and run the
+(weight 0.3) of the complexity inverted from the measured event count \eqref{eq:events}, and run the
 \ac{CPU} at the lowest \ac{DVFS} level that meets $q_{\mathrm{ref}}$ at the $(1-\rho)$ quantile of the
 per-step complexity, $\hat c\,[1 + \delta(1 - 2\rho)]$.
 \begin{itemize}
@@ -320,8 +327,9 @@ mission. The variants are:
   \item \emph{w/o \ac{SOH} estimation}, \emph{w/o speed probing}, and \emph{w/o loss factor}:
   minor components, reported in the text only.
 \end{itemize}
-In addition, we give DARO more information than it needs: separate motor and computing power
-measurements, the measured number of events, and the true \ac{SOC} and \ac{SOH}. We report the
+In addition, we give DARO more information than it needs (separate motor and computing power
+measurements, and the true \ac{SOC} and \ac{SOH}), and we replace the event count by the throughput
+as the complexity measurement. We report the
 results over all scenarios (Fig.~\ref{fig:exp_ablation}) and under battery aging
 (Fig.~\ref{fig:exp_ablation_soh}).
 
@@ -360,18 +368,18 @@ below). Speed probing has a small effect on average ($+0.012$) and pays off unde
 ($+0.024$ in \emph{combined}), whereas with the nominal plant its 90~s of off-optimal speeds cost
 slightly more than they gain; the loss factor has no measurable effect ($+0.0002$).
 
-\paragraph{Additional sensors}
+\paragraph{Sensors}
 We also give DARO sensors that a rover may have but our design does not require. With separate
 measurements of the motor and the computing power (1\% noise each), the \ac{RLS} fits the motor and
 the \ac{CPU} terms independently, yet the cost is unchanged ($-0.0002$, $[-0.0007, +0.0003]$). The
 total power $VI$ already identifies all three coefficients because the speed and the \ac{DVFS}
 level vary independently, and the remaining error of the motor coefficients comes from the thermal
-transient of the motor, which a separate measurement does not remove. With the measured number of
-events per batch (2\% noise) instead of the complexity inverted from the throughput, the cost is
-also unchanged ($+0.0001$, $[-0.0001, +0.0004]$): the inversion \eqref{eq:fq} is already accurate,
-and the remaining uncertainty is the step-to-step variation of the complexity, which neither
-measurement can predict. Using both sensors gives $+0.0001$. Hence the proposed methods need only
-the battery voltage and current and the throughput.
+transient of the motor, which a separate measurement does not remove. Replacing the event count
+by the complexity inverted from the throughput model (linear in $f$, hence invertible for $c$ at
+$v > 0$) changes the cost by \textbf{XX} (\textbf{[XX, XX]}): both measurements identify the complexity
+level, and the remaining uncertainty is the step-to-step variation of the complexity, which neither
+measurement can predict. Hence the proposed methods need only the battery voltage and current and
+the event count per batch.
 
 \begin{figure*}[t]
   \centering
@@ -413,9 +421,8 @@ the battery state from noisy measurements of a mismatched cell.
 \subsection{Computational Cost}
 \label{sec:exp:cost}
 
-The mean decision time of DARO is 20.0~ms per step in our Python implementation
-(19.9~ms without the degradation cost). Most of it is the joint speed--frequency search with the expected
-\ac{QoS} cost (1.8~ms with the fixed allowance); the \ac{SOH} estimator accounts for about 1.8~ms
-(18.2~ms without it). The decision time is two orders of magnitude below the
-1~s control period, and the expected \ac{QoS} cost could be tabulated per complexity level
-for an embedded implementation.
+The mean decision time of DARO is \textbf{XX}~ms per step in our Python implementation
+(\textbf{XX}~ms without the degradation cost). Tabulating the expected \ac{QoS} cost over $v\hat c$
+reduces the decision time by a factor of about 4 without changing any decision; the \ac{SOH}
+estimator and the planner account for most of the remaining time. The decision time is
+\textbf{two orders} of magnitude below the 1~s control period.

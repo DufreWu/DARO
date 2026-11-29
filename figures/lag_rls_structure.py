@@ -63,7 +63,7 @@ title(1.6, 4.02, 'Rover')
 mods = [('Motor', r'speed $v$'),
         ('CPU', r'frequency $f$'),
         ('Battery', r'$V, I, T$, SOC$^{\mathrm{cc}}$'),
-        ('Applications', r'throughput $q$, req. $q_{\mathrm{ref}}$')]
+        ('Applications', r'events $N$, $q$, $q_{\mathrm{ref}}$')]
 for k, (t, b) in enumerate(mods):
     y = 2.86 - k * 0.84
     ax.add_patch(plt.Rectangle((0.42, y), 2.36, 0.72, fc='white', ec=EDGE, lw=1.0, zorder=3))

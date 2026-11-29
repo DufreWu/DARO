@@ -41,6 +41,7 @@ def test_hil_env_matches_robot_env():
     o2, _ = hil.reset(seed=7)
     assert np.allclose(o1, o2)
     pol = LagRLSEPD(make_robot(cfg), cfg)
+    pol.attach_sensors(ref, 0)          # events per batch of the reference env
     pol.reset()
     done, n = False, 0
     while not done:

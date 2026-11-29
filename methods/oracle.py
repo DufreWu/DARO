@@ -15,8 +15,8 @@ per episode (best return over LAM_GRID on the same seed), i.e. it also "knows" t
 battery losses and the future workload mix through that choice.
 
 observe_c=True ('Oracle-obs'): the complexity is NOT read from the env but estimated
-from the observed throughput exactly as the rule-based baselines do (EMA of the
-inverted throughput model), so the gap to 'Oracle' is the value of knowing the hidden
+from the measured events per batch exactly as the rule-based baselines do (EMA of the
+inverted event model), so the gap to 'Oracle' is the value of knowing the hidden
 workload level, and Oracle-obs - planner is what is reachable from the observations
 (given the true plant and the hindsight lam).
 
@@ -32,7 +32,7 @@ from typing import Iterable, Optional
 import numpy as np
 
 from envs.robot_env import (RobotEnv, motor_power, non_motor_power, throughput_freq_required,
-                       throughput_complexity, quantize_freq, freq_action)
+                       events_complexity, quantize_freq, freq_action)
 
 LAM_GRID = (0.0, 0.05, 0.1, 0.2, 0.35, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 5.0, 10.0, 30.0, 1e3)
 
@@ -44,6 +44,8 @@ class LagrangianOracle:
                  observe_c: bool = False):
         self.env, self.lam, self.observe_c = env, float(lam), bool(observe_c)
         self.ema = float(config['baseline_c_ema'])
+        self.event_noise = float(config.get('event_count_noise', 0.02))
+        self._rng = np.random.default_rng(0)
         self.c_hat: Optional[float] = None
         from .baselines import qos_allowance
         self.margin, self.jitter = qos_allowance(config)
@@ -54,11 +56,14 @@ class LagrangianOracle:
     def reset(self):
         self._cache = {}   # plant may change between episodes (reset options)
         self.c_hat = None
+        self._rng = np.random.default_rng(0)
 
     def _estimate_c(self, obs) -> float:
-        n = self.env.robot.n_apps
-        v, f, thr = float(obs[0]), float(obs[1]), float(np.min(obs[8:8 + n]))
-        c = throughput_complexity(v, f, thr) if v > 0.1 else None
+        c = None
+        if self.env.trajectory:     # measured events per batch of the last step
+            n_ev = float(self.env.trajectory[-1]['events_per_batch'])
+            n_ev *= 1.0 + float(self._rng.normal(0.0, self.event_noise))
+            c = events_complexity(float(obs[0]), n_ev)
         if c is not None:
             c = float(np.clip(c, 0.1, 10.0))
             self.c_hat = c if self.c_hat is None else (1 - self.ema) * self.c_hat + self.ema * c

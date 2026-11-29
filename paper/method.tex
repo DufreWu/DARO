@@ -15,7 +15,7 @@ Fig.~\ref{fig:lag_rls_structure} shows the proposed controller. It jointly selec
 driving speed and the \ac{CPU} frequency with two timescales.
 The \emph{real-time loop} runs every control step: an estimator adapts the power model and
 estimates the battery loss factor, the complexity level and the battery state (\ac{SOC} and
-\ac{SOH}) from voltage, current and throughput measurements, and the decision-making selects the speed
+\ac{SOH}) from voltage, current and event-count measurements, and the decision-making selects the speed
 and the \ac{DVFS} level that minimize a cost per meter.
 The \emph{Lagrangian planner} runs every 10~steps: it computes the safe energy budget from the
 estimated \ac{SOC} and \ac{SOH} and selects the energy price $\lambda^\ast$ used by the decision-making.
@@ -57,18 +57,34 @@ $q_{\mathrm{ref}}$ in at most a fraction $\rho = 5\%$ of the steps.
 
 \paragraph{Power and throughput models}
 The electrical load power $P$ is the sum of the motor power, which depends on the
-speed, and the computing and auxiliary power $P_{\mathrm{c}}$, which depends on the speed, the \ac{CPU}
-frequency and the complexity~\cite{REF}.
+speed, and the computing and auxiliary power $P_{\mathrm{c}}$, which depends on the \ac{CPU}
+frequency and the \ac{CPU} utilization $\mathrm{util}$~\cite{REF},
+\begin{equation}
+  P_{\mathrm{c}}(f, \mathrm{util}) = P_0 + k_{\mathrm{util}}\, \mathrm{util}\, f + k_f f^3,
+  \qquad \mathrm{util} = \min\!\Big(1, \frac{q_{\mathrm{s}} N}{C f}\Big),
+  \label{eq:pc}
+\end{equation}
+where $q_{\mathrm{s}} = \min(q, q_{\mathrm{ref}})$ is the processed batch rate, $N$ the number of
+events per batch (see the event model below), and $C$ the event-processing capacity per unit
+frequency. For a given workload, a higher frequency lowers the utilization but raises the
+frequency-dependent power, and the utilization grows with the speed and the complexity through $N$.
 The throughput model
 $q = A - B s^{p} + (G + D s^{r})(f - f_{\mathrm{ref}})$, with the processing load
 $s = v c / c_{\mathrm{ref}}$, decreases with the speed and the complexity and increases linearly with $f$.
 A lower \ac{DVFS} level therefore saves computing power but raises the probability of a \ac{QoS} shortfall
-when the complexity fluctuates. Because the model is linear in $f$, it can also be inverted for the complexity,
+when the complexity fluctuates.
+
+\paragraph{Event model}
+The perception pipeline counts the events in every batch it processes. The number of events per
+batch grows with the complexity and the speed, $N = a(c) + b(c)\,v$, where $a(c)$ and $b(c)$ are
+increasing and piecewise linear in $c$ and fitted to measurements. Since $N$ increases strictly
+with $c$ at any speed, the model can be inverted for the complexity,
 \begin{equation}
-  c = q^{-1}(v, f, q),
-  \label{eq:fq}
+  c = N^{-1}(v, N),
+  \label{eq:events}
 \end{equation}
-which the estimator uses in Section~\ref{sec:method:estimation}.
+which the estimator uses in Section~\ref{sec:method:estimation}. Unlike the throughput, the
+event count does not depend on the \ac{DVFS} level and also identifies the complexity at standstill.
 
 \paragraph{Battery model}
 The load is supplied by a lithium-polymer pack, modeled by a second-order \ac{ECM}
@@ -301,8 +317,8 @@ scheduled speed is scaled by $\{1, 0.75, 1.15\}$ for 30~s each at the mission st
 
 \paragraph{Complexity}
 The controller does not observe the complexity directly; it is recovered from the measured
-throughput by \eqref{eq:fq},
-$c_t = q^{-1}(v_t, f_t, q_t)$. To avoid reacting to the step-to-step variation, the estimate $\hat c$ of the
+number of events per batch $N_t$ by \eqref{eq:events},
+$c_t = N^{-1}(v_t, N_t)$. To avoid reacting to the step-to-step variation, the estimate $\hat c$ of the
 complexity level $\bar c$ is the mean of $c_t$ over the current segment. A new segment starts at once when $c_t$ exceeds the level by
 25\% (to protect \ac{QoS}) and after three consecutive samples when it falls 25\% below it.
 
@@ -333,7 +349,11 @@ with the expected penalty
 \end{equation}
 where $u \sim \mathcal{U}(1-\delta, 1+\delta)$ is the known step-to-step variation and
 $\varepsilon \sim \mathcal{U}(-0.03, 0.03)$ accounts for the error of the complexity estimate $\hat c$;
-the expectation is evaluated by quadrature (41~$\times$~7 points).
+the expectation is evaluated by quadrature (41~$\times$~7 points). Since $q$ depends on $v$ and $c$
+only through the load $s = v c / c_{\mathrm{ref}}$, $\bar\psi$ depends only on $v \hat c$ and $f$.
+The expected violation is therefore tabulated once over $v \hat c$ for each \ac{DVFS} level and
+interpolated, and the violation probability is counted exactly from the load at which $q = q_{\mathrm{ref}}$
+for each level.
 The decision-making searches the speed grid $\mathcal{V}$ (161 points) and the \ac{DVFS} levels jointly:
 \begin{equation}
   (v^\ast, f^\ast) = \arg\min_{v \in \mathcal{V},\, f \in \mathcal{F}}
@@ -462,7 +482,7 @@ decision-making accounts for the degradation without evaluating the degradation 
 \begin{algorithmic}[1]
 \State Initialize $\boldsymbol\theta \gets \mathbf 1$, $\hat\eta \gets 1$, $\widehat{\mathrm{SOH}} \gets 1$, $\lambda^\ast \gets 0$, $\mu_E, \mu_t \gets 0$
 \For{each control step $t$}
-  \State Measure $v_t, f_t, q_t, V_t, I_t, \mathrm{SOC}^{\mathrm{cc}}_t, d$
+  \State Measure $v_t, f_t, q_t, N_t, V_t, I_t, \mathrm{SOC}^{\mathrm{cc}}_t, d$
   \State \emph{Estimator:} update $\widehat{\mathrm{SOH}}$, $\widehat{\mathrm{SOC}}$, $\hat\eta$, $\boldsymbol\theta$ (\ac{RLS}) and $\hat c$
   \If{$t \bmod T_p = 0$} \Comment{Lagrangian planner}
     \State Compute $E_{\mathrm{av}}$ at $\mathrm{SOC}_{\mathrm{f}}$ and $\mathrm{SOC}_{\mathrm{res}}$ by \eqref{eq:eav}
@@ -476,8 +496,8 @@ decision-making accounts for the degradation without evaluating the degradation 
 \end{algorithm}
 Algorithm~\ref{alg:lag_rls} summarizes the controller. The decision-making evaluates
 \eqref{eq:lagrangian} on the $|\mathcal{V}||\mathcal{F}|$ speed--frequency pairs; the expected
-penalty \eqref{eq:qos_cost} depends only on $\hat c$ and is recomputed only when $\hat c$ changes.
+penalty \eqref{eq:qos_cost} is read from its table and updated only when $\hat c$ changes.
 The planner repeats the search for $|\Lambda|$ prices every $T_p$ steps, and the \ac{SOH} estimator
 evaluates $|\mathcal{H}|$ voltage predictions per step. The cost per step is therefore
 $\mathcal{O}(|\mathcal{V}||\mathcal{F}| + |\mathcal{H}| + |\Lambda||\mathcal{V}||\mathcal{F}|/T_p)$, and the mean
-decision time in our Python implementation is about 19~ms, well below the 1~s control period.
+decision time in our Python implementation is about \textbf{XX}~ms, well below the 1~s control period.

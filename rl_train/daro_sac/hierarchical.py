@@ -80,6 +80,14 @@ class FastQoSLayer:
         self.q_ref = float(max(self.p.qos_ref))
         self.c_dec = None   # workload estimate at the last decision
 
+    @property
+    def needs_sensors(self) -> bool:
+        return self.est.needs_sensors
+
+    def attach_sensors(self, env, seed: int = 0):
+        """Event count per batch for the workload estimate (QoSAwareEPD)."""
+        self.est.attach_sensors(env, seed)
+
     def observe(self, obs):
         """Update the workload estimate from a (raw) observation; once per env step."""
         n = self.p.n_apps
@@ -139,6 +147,8 @@ class HierEnv:
 
     def __init__(self, env, layer: FastQoSLayer, shaping_w: float = 0.0, gamma: float = 1.0):
         self.env, self.layer = env, layer
+        if layer.needs_sensors:
+            layer.attach_sensors(env)
         self.shaping_w, self.gamma = float(shaping_w), float(gamma)
         self._phi = 0.0
         p = env.robot
@@ -204,6 +214,13 @@ class HierPolicy:
     def __init__(self, agent, layer: FastQoSLayer):
         self.agent, self.layer = agent, layer
         self._k, self._v_ref = 0, None
+
+    @property
+    def needs_sensors(self) -> bool:
+        return self.layer.needs_sensors
+
+    def attach_sensors(self, env, seed: int = 0):
+        self.layer.attach_sensors(env, seed)
 
     def reset(self):
         self.layer.reset()

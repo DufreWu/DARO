@@ -14,11 +14,37 @@ import copy
 import numpy as np
 
 from envs.robot_env import (RobotParams, motor_power, non_motor_power, throughput_freq_required,
-                            throughput_complexity, throughput_max_speed, _voc, quantize_freq,
-                            motor_thermal_factor, compute_throughput, CPU_FREQ_GHZ)
+                            throughput_max_speed, _voc, quantize_freq,
+                            motor_thermal_factor, compute_throughput, CPU_FREQ_GHZ,
+                            THR_C_REF, _thr_raw, _thr_load)
 
 from .baselines import QoSAwareEPD, BatteryAwareEPD
 from .soh_estimator import SohEstimator
+
+# QoS-cost tables shared by all instances (one per disturbance / estimate error / q_ref).
+_QC_TABLES: dict = {}
+_QC_NX = 5000          # grid points in x = v c (interpolation error of the QoS cost < 1e-5)
+
+
+def _qc_table(jit: float, c_unc: float, q_ref: float, v_max: float, u_q, e_q):
+    """(w, x grid, mean violation G(x, f), violation threshold T_f) for the QoS cost.
+
+    The throughput depends on (v, c) only through the load s = v c / c_ref, so with the
+    per-step factor w = u (1 + c_unc e) the QoS cost at (v, f, c) depends only on
+    x = v c and f: the mean violation is tabulated on x and interpolated, and the
+    violation probability is counted exactly: q < q_ref  <=>  x w > T_f.
+    """
+    key = (float(jit), float(c_unc), float(q_ref), float(v_max))
+    if key not in _QC_TABLES:
+        w = np.sort(((1.0 + jit * u_q)[:, None] * (1.0 + c_unc * e_q)[None, :]).ravel())
+        xg = np.linspace(0.0, v_max * 10.0 * w[-1] * 1.01, _QC_NX)   # c is clipped to <= 10
+        thr = compute_throughput(xg[:, None, None] * w[None, None, :],
+                                 CPU_FREQ_GHZ[None, :, None], 1.0)
+        g = np.clip(1.0 - thr / q_ref, 0.0, 1.0).mean(axis=2)
+        t = np.array([0.0 if _thr_raw(0.0, f) < q_ref else float(_thr_load(f, q_ref)) * THR_C_REF
+                      for f in CPU_FREQ_GHZ])
+        _QC_TABLES[key] = (w, xg, g, t)
+    return _QC_TABLES[key]
 
 
 class LagRLSEPD(BatteryAwareEPD):
@@ -77,15 +103,11 @@ class LagRLSEPD(BatteryAwareEPD):
         self.jit_raw = float(config.get('test_complexity_jitter', 0.0))   # known disturbance
         self.rho = float(config.get('qos_viol_target', 0.0))
         self.c_unc = float(config.get('lag_c_unc', 0.03))    # relative error of the workload estimate
-        # Extra sensors (variants): 'split' = motor and compute power measured separately
-        # (two decoupled RLS fits instead of one on V * I); 'events' = workload from the
-        # event count per batch instead of the throughput inversion. Read from the last step
-        # of the env attached with attach_sensors(), with relative noise.
+        # Extra sensor (variant): 'split' = motor and compute power measured separately
+        # (two decoupled RLS fits instead of one on V * I). Read from the last step of the
+        # env attached with attach_sensors() (as the event count), with relative noise.
         self.power_sensing = str(config.get('lag_power', 'total'))
-        self.c_source = str(config.get('lag_c_source', 'throughput'))
         self.power_noise = float(config.get('meas_current_noise_frac', 0.01))
-        self.event_noise = float(config.get('event_count_noise', 0.02))
-        self._sensor_env, self._sensor_rng = None, np.random.default_rng(0)
         self._qc_key, self._qc = None, None
         self._p_nom = copy.copy(robot)       # nominal plant (for the motor thermal factor)
         self._nom = {k: getattr(robot, k) for k in
@@ -115,18 +137,7 @@ class LagRLSEPD(BatteryAwareEPD):
     # --- extra sensors (variants) ---------------------------------------------
     @property
     def needs_sensors(self) -> bool:
-        return self.power_sensing == 'split' or self.c_source == 'events'
-
-    def attach_sensors(self, env, seed: int = 0):
-        """Give the variant access to the per-step motor / compute power and event count."""
-        self._sensor_env, self._sensor_rng = env, np.random.default_rng(seed)
-
-    def _sensor(self, key: str, noise: float):
-        env = self._sensor_env
-        if env is None or not env.trajectory:
-            return None
-        x = float(env.trajectory[-1][key])
-        return x * (1.0 + float(self._sensor_rng.normal(0.0, noise)))
+        return self.power_sensing == 'split' or super().needs_sensors
 
     # --- on-line power model (RLS) ---------------------------------------
     def _apply(self):
@@ -206,13 +217,9 @@ class LagRLSEPD(BatteryAwareEPD):
         if not self.use_cd:
             QoSAwareEPD._update_complexity(self, v, f, thr)
         else:
-            if self.c_source == 'events' and self._sensor_env is not None:
-                c = self._sensor('complexity', self.event_noise)   # event count per batch
-            else:
-                c = throughput_complexity(v, f, thr) if v > 0.1 else None
+            c = self._measure_complexity(v, f, thr)
             if c is None:
                 return
-            c = float(np.clip(c, 0.1, 10.0))
             if self._level is None:
                 self._seg = [c]
             elif c > (1.0 + self.cd_rel) * self._level:      # increase: follow at once (QoS)
@@ -244,14 +251,16 @@ class LagRLSEPD(BatteryAwareEPD):
     def _qos_cost(self, c: float, q_ref: float):
         """Expected QoS penalty per second E[1(viol) + viol] and violation probability,
         per (speed, DVFS level), at workload c with the known disturbance and the
-        estimate error c_unc (both uniform; cached)."""
+        estimate error c_unc (both uniform; tabulated by _qc_table, cached per c)."""
         key = (round(float(c), 4), float(q_ref))
         if key != self._qc_key:
-            cs = (c * (1.0 + self.jit_raw * self.U_Q)[:, None] * (1.0 + self.c_unc * self.E_Q)[None, :]).ravel()
-            thr = compute_throughput(self.v_grid[:, None, None], CPU_FREQ_GHZ[None, :, None],
-                                     cs[None, None, :])
-            viol = np.clip(1.0 - thr / q_ref, 0.0, 1.0)
-            self._qc = (np.mean((viol > 0) + viol, axis=2), np.mean(viol > 0, axis=2))
+            w, xg, g, t = _qc_table(self.jit_raw, self.c_unc, q_ref, self.v_grid[-1],
+                                    self.U_Q, self.E_Q)
+            x = self.v_grid * float(c)
+            i = np.clip(np.searchsorted(xg, x) - 1, 0, len(xg) - 2)
+            a = ((x - xg[i]) / (xg[i + 1] - xg[i]))[:, None]
+            pv = (w.size - np.searchsorted(w, t[None, :] / x[:, None], side='right')) / w.size
+            self._qc = (g[i] * (1.0 - a) + g[i + 1] * a + pv, pv)
             self._qc_key = key
         return self._qc
 

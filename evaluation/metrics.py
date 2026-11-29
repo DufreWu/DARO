@@ -51,6 +51,8 @@ def run_episode(env: RobotEnv, policy, seed: Optional[int] = None,
                 deterministic: bool = True, charge_c_rate: float = 1.0,
                 options: Optional[dict] = None) -> dict:
     """One episode; options are passed to env.reset (plant, complexity switching, ...)."""
+    if getattr(policy, 'needs_sensors', False):     # event count etc. (methods.baselines)
+        policy.attach_sensors(env, 0 if seed is None else seed)
     obs, _ = env.reset(seed=seed, options=options)
     if hasattr(policy, 'reset'):
         policy.reset()

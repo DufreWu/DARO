@@ -54,6 +54,8 @@ def run(env, policy, seed: int,
         policy.reset()
     if hasattr(policy, 'attach'):
         policy.attach(env)
+    if getattr(policy, 'needs_sensors', False):
+        policy.attach_sensors(env, 0 if seed is None else seed)
     done, steps, viol, qos_sum, info = False, 0, 0, 0.0, {}
     while not done:
         if hook is not None:
