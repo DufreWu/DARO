@@ -7,6 +7,8 @@ DARO controller and the battery plant run in pc/mission_node.py.
 
 Changes w.r.t. asyncmec_demo.py
 -------------------------------
+* --route-shape circle (default) drives a circle of radius --circle-radius
+  (x --route-scale); rect keeps the rounded rectangle of the AsyncMEC demo.
 * --route-scale enlarges the closed route and the world so that the rover can
   drive at DARO speeds (0.5-5 m/s); the number of objects scales with the route
   length, so the object density per metre (the scene complexity) is unchanged.
@@ -38,7 +40,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--scene", choices=("grid", "random"), default="grid")
     parser.add_argument("--start-x", type=float, default=-12.0)
     parser.add_argument("--start-y", type=float, default=0.0)
-    parser.add_argument("--start-yaw-deg", type=float, default=0.0)
+    parser.add_argument("--start-yaw-deg", type=float, default=None,
+                        help="Initial heading; default: along the route (circle) or 0 (rect).")
     parser.add_argument("--goal-x", type=float, default=12.0)
     parser.add_argument("--goal-y", type=float, default=0.0)
     parser.add_argument("--complexity", choices=("low", "medium", "high", "zones", "random"), default="medium",
@@ -46,6 +49,12 @@ def build_parser() -> argparse.ArgumentParser:
                              "along the route (zones, see --zone-order). 'random' is for --scene random.")
     parser.add_argument("--zone-order", default="low,medium,high",
                         help="Comma-separated zone sequence along the route for --complexity zones.")
+    parser.add_argument("--route-shape", choices=("circle", "rect"), default="circle",
+                        help="Closed route: circle (default) or the rounded rectangle of the AsyncMEC demo.")
+    parser.add_argument("--circle-radius", type=float, default=9.5,
+                        help="Circle radius before --route-scale [m]; 9.5 gives about the lap length of 'rect'.")
+    parser.add_argument("--circle-waypoints", type=int, default=0,
+                        help="Waypoints on the circle; 0 = one per ~3 m of arc.")
     parser.add_argument("--route-scale", type=float, default=2.5,
                         help="Scale of the route/world w.r.t. the AsyncMEC demo; object counts scale with it.")
     parser.add_argument("--wheel-power-topic", default="/daro/wheel_power")
@@ -107,6 +116,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--corridor-half-width", type=float, default=1.15)
     parser.add_argument("--world-half-length", type=float, default=18.0)
     parser.add_argument("--world-half-width", type=float, default=12.0)
+    parser.add_argument("--robot-color", default="0.10,0.11,0.13",
+                        help="Opaque body colour of the Leatherback as r,g,b in [0, 1]; 'asset' keeps "
+                             "the asset's own (partly transparent) materials.")
     parser.add_argument("--disable-depth", action="store_true", help="Do not render or publish depth.")
     parser.add_argument("--no-ros", action="store_true", help="Do not load the Isaac Sim ROS 2 bridge.")
     parser.add_argument("--test-steps", type=int, default=0, help="Exit after N simulation steps; 0 runs continuously.")
@@ -131,6 +143,17 @@ if ROUTE_SCALE <= 0:
     raise SystemExit("--route-scale must be positive")
 for _name in ("start_x", "start_y", "goal_x", "goal_y", "world_half_length", "world_half_width"):
     setattr(ARGS, _name, ROUTE_SCALE * float(getattr(ARGS, _name)))
+CIRCLE_RADIUS = ROUTE_SCALE * float(ARGS.circle_radius)
+if ARGS.route_shape == "circle":
+    if CIRCLE_RADIUS <= 0:
+        raise SystemExit("--circle-radius must be positive")
+    # Start on the circle at its left end; the world must hold the circle plus the object band.
+    ARGS.start_x, ARGS.start_y = -CIRCLE_RADIUS, 0.0
+    ARGS.world_half_length = max(ARGS.world_half_length, CIRCLE_RADIUS + 6.0)
+    ARGS.world_half_width = max(ARGS.world_half_width, CIRCLE_RADIUS + 6.0)
+if ARGS.start_yaw_deg is None:
+    # Counter-clockwise circle from (-R, 0): the tangent points in -y.
+    ARGS.start_yaw_deg = -90.0 if ARGS.route_shape == "circle" else 0.0
 
 # Omniverse/Isaac modules must be imported after SimulationApp has started.
 from isaacsim import SimulationApp
@@ -159,7 +182,7 @@ from isaacsim.core.rendering_manager import RenderingManager, ViewportManager
 from isaacsim.core.simulation_manager import SimulationManager
 from isaacsim.robot.experimental.wheeled_robots.controllers import AckermannController
 from isaacsim.storage.native import get_assets_root_path
-from pxr import Gf, Usd, UsdGeom, UsdPhysics
+from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics, UsdShade
 
 # Explicitly enable the new Isaac Sim 6 sensor extension and ROS bridge.
 app_utils.enable_extension("isaacsim.sensors.experimental.rtx")
@@ -175,11 +198,11 @@ CHASSIS_PRIM = f"{ROBOT_PRIM}/Rigid_Bodies/Chassis"
 CAMERA_PRIM = f"{CHASSIS_PRIM}/Camera_Right"
 START_XY = (float(ARGS.start_x), float(ARGS.start_y))
 GOAL_XY = (float(ARGS.goal_x), float(ARGS.goal_y))
-# Clockwise rounded-rectangle route. The final waypoint connects back to the
-# first one, so autonomous/hybrid operation can repeat indefinitely.
-# Expanded 1.5x in both axes to give each complexity zone more placement space.
-ROUTE_WAYPOINTS = (
-    START_XY,
+# Closed route; the final waypoint connects back to the first one, so
+# autonomous/hybrid operation can repeat indefinitely.
+# rect: rounded rectangle of the AsyncMEC demo (expanded 1.5x in both axes).
+_RECT_WAYPOINTS = (
+    (-12.0, 0.0),
     (-9.0, -5.4),
     (0.0, -6.0),
     (9.0, -5.4),
@@ -188,9 +211,28 @@ ROUTE_WAYPOINTS = (
     (0.0, 6.0),
     (-9.0, 5.4),
 )
-ROUTE_WAYPOINTS = (ROUTE_WAYPOINTS[0],) + tuple(
-    (ROUTE_SCALE * x, ROUTE_SCALE * y) for x, y in ROUTE_WAYPOINTS[1:]
-)
+
+
+def _lap_length(points) -> float:
+    return sum(math.hypot(points[(i + 1) % len(points)][0] - p[0], points[(i + 1) % len(points)][1] - p[1])
+               for i, p in enumerate(points))
+
+
+if ARGS.route_shape == "circle":
+    # Regular polygon on the circle (centre 0, 0), counter-clockwise from (-R, 0),
+    # i.e. the same direction of travel as the rectangle.
+    _n = int(ARGS.circle_waypoints) or max(24, int(round(2.0 * math.pi * CIRCLE_RADIUS / 3.0)))
+    ROUTE_WAYPOINTS = tuple(
+        (CIRCLE_RADIUS * math.cos(math.pi + 2.0 * math.pi * k / _n),
+         CIRCLE_RADIUS * math.sin(math.pi + 2.0 * math.pi * k / _n))
+        for k in range(_n)
+    )
+else:
+    ROUTE_WAYPOINTS = (START_XY,) + tuple(
+        (ROUTE_SCALE * x, ROUTE_SCALE * y) for x, y in _RECT_WAYPOINTS[1:]
+    )
+# Object counts are densities per metre of the (unscaled) rectangle route.
+ROUTE_LENGTH_RATIO = _lap_length(ROUTE_WAYPOINTS) / _lap_length(_RECT_WAYPOINTS)
 
 # The same physical joints used in the user's previous Leatherback environment.
 # The order here follows NVIDIA's native Isaac Sim 6 Leatherback controller example.
@@ -254,7 +296,7 @@ ZONE_COLORS = {"low": (0.12, 0.68, 0.26), "medium": (0.95, 0.62, 0.08), "high": 
 
 
 def _zone_layout(name: str, fraction: float) -> tuple[str, ...]:
-    k = ROUTE_SCALE * 3.0 * fraction
+    k = ROUTE_LENGTH_RATIO * 3.0 * fraction
     layout: tuple[str, ...] = ()
     for kind, count in BASE_LAYOUT_COUNTS[name].items():
         layout += (kind,) * int(round(count * k))
@@ -734,6 +776,30 @@ def load_leatherback() -> tuple[Articulation, float]:
         orientations=start_orientation,
     )
     return robot, start_z
+
+
+def paint_robot(color_arg: str) -> None:
+    """Bind one opaque material to the whole Leatherback (strongerThanDescendants
+    overrides the asset's materials, also inside instanced meshes)."""
+    if color_arg.strip().lower() == "asset":
+        return
+    try:
+        rgb = [float(x) for x in color_arg.split(",")]
+        assert len(rgb) == 3 and all(0.0 <= x <= 1.0 for x in rgb)
+    except (ValueError, AssertionError):
+        raise SystemExit(f"--robot-color must be r,g,b in [0, 1] or 'asset', got {color_arg!r}")
+    stage = omni.usd.get_context().get_stage()
+    material = UsdShade.Material.Define(stage, "/World/Materials/RobotBody")
+    shader = UsdShade.Shader.Define(stage, "/World/Materials/RobotBody/Shader")
+    shader.CreateIdAttr("UsdPreviewSurface")
+    shader.CreateInput("diffuseColor", Sdf.ValueTypeNames.Color3f).Set(Gf.Vec3f(*rgb))
+    shader.CreateInput("opacity", Sdf.ValueTypeNames.Float).Set(1.0)
+    shader.CreateInput("roughness", Sdf.ValueTypeNames.Float).Set(0.45)
+    shader.CreateInput("metallic", Sdf.ValueTypeNames.Float).Set(0.15)
+    material.CreateSurfaceOutput().ConnectToSource(shader.ConnectableAPI(), "surface")
+    robot_prim = stage.GetPrimAtPath(ROBOT_PRIM)
+    UsdShade.MaterialBindingAPI.Apply(robot_prim).Bind(
+        material, bindingStrength=UsdShade.Tokens.strongerThanDescendants)
 
 
 def create_camera(args: argparse.Namespace) -> CameraSensor:
@@ -1221,6 +1287,7 @@ def main() -> None:
     stage_utils.set_stage_units(meters_per_unit=1.0)
     dynamic_scene_objects = spawn_grid_world(ARGS, scene_objects)
     robot, _start_z = load_leatherback()
+    paint_robot(ARGS.robot_color)
     camera = create_camera(ARGS)
 
     # Native Isaac Sim 6 simulation management; no World/SimulationContext from Isaac Lab.

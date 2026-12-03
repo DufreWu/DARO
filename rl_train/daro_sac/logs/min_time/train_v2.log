@@ -1,0 +1,143 @@
+[seed 1] step    9014 ep    20 L=1000 SOH=0.93 T/Tmin=1.72 done=1 qos=0.243 V=0.000 I=0.099 soc_end=0.055 lam=[0.0, 0.0, 0.0, 0.0] alpha=0.100 (1s)
+[seed 0] step   13201 ep    20 L=2000 SOH=0.85 T/Tmin=1.13 done=1 qos=0.459 V=0.000 I=0.753 soc_end=0.451 lam=[0.19, 0.02, 0.16, 0.13] alpha=0.041 (19s)
+[seed 2] step   14995 ep    20 L=2000 SOH=0.88 T/Tmin=1.20 done=1 qos=0.000 V=0.000 I=0.162 soc_end=0.591 lam=[0.21, 0.04, 0.28, 0.2] alpha=0.024 (27s)
+[seed 1] step   19335 ep    40 L=1000 SOH=0.88 T/Tmin=1.35 done=1 qos=0.022 V=0.000 I=0.004 soc_end=0.857 lam=[0.41, 0.1, 0.63, 0.21] alpha=0.011 (46s)
+[seed 1] VAL step 25000: T/Tmin=1.512 done=1.00 qos=0.0004 V=0.0107 I=0.0000 soc=0.056 feasible=False score=28.016  *best*
+[seed 2] VAL step 25000: T/Tmin=1.567 done=1.00 qos=0.0471 V=0.0279 I=0.0049 soc=0.278 feasible=False score=196.273  *best*
+[seed 0] VAL step 25000: T/Tmin=1.366 done=1.00 qos=0.0724 V=0.0146 I=0.0345 soc=0.111 feasible=False score=154.539  *best*
+[seed 0] step   27550 ep    40 L=5000 SOH=0.80 T/Tmin=1.38 done=1 qos=0.009 V=0.000 I=0.003 soc_end=0.265 lam=[0.48, 0.06, 0.78, 0.3] alpha=0.012 (100s)
+[seed 2] step   28163 ep    40 L=2000 SOH=0.81 T/Tmin=1.57 done=1 qos=0.100 V=0.159 I=0.053 soc_end=0.046 lam=[0.5, 0.15, 0.97, 0.52] alpha=0.013 (102s)
+[seed 1] step   31216 ep    60 L=2000 SOH=0.94 T/Tmin=1.59 done=1 qos=0.002 V=0.000 I=0.017 soc_end=0.053 lam=[0.55, 0.14, 0.93, 0.27] alpha=0.015 (115s)
+[seed 2] step   38421 ep    60 L=2000 SOH=0.92 T/Tmin=1.28 done=1 qos=0.000 V=0.000 I=0.002 soc_end=0.407 lam=[0.55, 0.2, 1.05, 0.79] alpha=0.018 (150s)
+[seed 0] step   39311 ep    60 L=2000 SOH=0.98 T/Tmin=1.67 done=1 qos=0.006 V=0.001 I=0.188 soc_end=0.049 lam=[0.63, 0.1, 0.89, 0.69] alpha=0.015 (157s)
+[seed 1] step   46335 ep    80 L=2000 SOH=0.85 T/Tmin=1.47 done=1 qos=0.000 V=0.000 I=0.000 soc_end=0.068 lam=[0.59, 0.14, 0.94, 0.27] alpha=0.018 (194s)
+[seed 2] VAL step 50000: T/Tmin=1.360 done=1.00 qos=0.0051 V=0.0152 I=0.0000 soc=0.000 feasible=False score=14.513  *best*
+[seed 1] VAL step 50000: T/Tmin=1.397 done=1.00 qos=0.0164 V=0.0100 I=0.0000 soc=0.000 feasible=False score=15.720  *best*
+[seed 0] VAL step 50000: T/Tmin=1.601 done=1.00 qos=0.0490 V=0.0134 I=0.0023 soc=0.222 feasible=False score=153.359  *best*
+[seed 2] step   50748 ep    80 L=2000 SOH=0.81 T/Tmin=1.40 done=1 qos=0.000 V=0.057 I=0.036 soc_end=0.057 lam=[0.56, 0.25, 1.1, 1.17] alpha=0.020 (218s)
+[seed 0] step   53557 ep    80 L=2000 SOH=0.91 T/Tmin=1.52 done=1 qos=0.021 V=0.000 I=0.002 soc_end=0.061 lam=[0.79, 0.14, 0.99, 1.47] alpha=0.023 (235s)
+[seed 1] step   59307 ep   100 L=2000 SOH=0.95 T/Tmin=1.34 done=1 qos=0.000 V=0.000 I=0.000 soc_end=0.392 lam=[0.63, 0.16, 0.94, 0.38] alpha=0.020 (269s)
+[seed 0] step   64425 ep   100 L=5000 SOH=0.80 T/Tmin=1.28 done=1 qos=0.234 V=0.000 I=0.013 soc_end=0.814 lam=[0.83, 0.18, 1.02, 1.93] alpha=0.026 (296s)
+[seed 2] step   68340 ep   100 L=2000 SOH=0.84 T/Tmin=1.25 done=1 qos=0.018 V=0.000 I=0.002 soc_end=0.827 lam=[0.57, 0.31, 1.12, 1.59] alpha=0.027 (311s)
+[seed 1] step   73305 ep   120 L=2000 SOH=0.84 T/Tmin=1.28 done=1 qos=0.000 V=0.000 I=0.000 soc_end=0.301 lam=[0.63, 0.17, 0.94, 0.39] alpha=0.023 (340s)
+[seed 2] VAL step 75000: T/Tmin=1.302 done=1.00 qos=0.0392 V=0.0202 I=0.0001 soc=0.000 feasible=False score=48.751
+[seed 0] VAL step 75000: T/Tmin=1.547 done=1.00 qos=0.0657 V=0.0238 I=0.0162 soc=0.333 feasible=False score=249.936
+[seed 1] VAL step 75000: T/Tmin=1.371 done=1.00 qos=0.0112 V=0.0096 I=0.0000 soc=0.000 feasible=False score=10.186  *best*
+[seed 0] step   75381 ep   120 L=1000 SOH=0.81 T/Tmin=1.25 done=1 qos=0.000 V=0.000 I=0.000 soc_end=0.718 lam=[0.92, 0.23, 1.05, 2.19] alpha=0.031 (353s)
+[seed 2] step   80587 ep   120 L=2000 SOH=0.99 T/Tmin=1.27 done=1 qos=0.103 V=0.000 I=0.022 soc_end=0.806 lam=[0.6, 0.34, 1.12, 1.74] alpha=0.030 (376s)
+[seed 0] step   84079 ep   140 L=1000 SOH=0.93 T/Tmin=1.30 done=1 qos=0.000 V=0.000 I=0.000 soc_end=0.492 lam=[0.98, 0.24, 1.07, 2.24] alpha=0.033 (401s)
+[seed 1] step   84624 ep   140 L=1000 SOH=0.99 T/Tmin=1.32 done=1 qos=0.008 V=0.000 I=0.000 soc_end=0.798 lam=[0.63, 0.2, 0.95, 0.57] alpha=0.026 (405s)
+[seed 2] step   96869 ep   140 L=1000 SOH=0.92 T/Tmin=1.25 done=1 qos=0.000 V=0.000 I=0.000 soc_end=0.286 lam=[0.66, 0.39, 1.13, 2.06] alpha=0.033 (464s)
+[seed 0] step   98453 ep   160 L=1000 SOH=0.85 T/Tmin=1.31 done=1 qos=0.031 V=0.000 I=0.004 soc_end=0.542 lam=[1.04, 0.27, 1.08, 2.24] alpha=0.032 (471s)
+[seed 1] step   98063 ep   160 L=2000 SOH=0.96 T/Tmin=1.26 done=1 qos=0.004 V=0.000 I=0.000 soc_end=0.651 lam=[0.64, 0.25, 0.95, 0.97] alpha=0.029 (477s)
+[seed 0] VAL step 100000: T/Tmin=1.552 done=1.00 qos=0.0217 V=0.0034 I=0.0283 soc=0.167 feasible=False score=114.340  *best*
+[seed 2] VAL step 100000: T/Tmin=1.324 done=1.00 qos=0.0000 V=0.0148 I=0.0000 soc=0.000 feasible=False score=14.083  *best*
+[seed 1] VAL step 100000: T/Tmin=1.334 done=1.00 qos=0.0267 V=0.0071 I=0.0000 soc=0.000 feasible=False score=23.136
+[seed 2] step  108283 ep   160 L=5000 SOH=0.87 T/Tmin=1.29 done=1 qos=0.000 V=0.000 I=0.000 soc_end=0.807 lam=[0.68, 0.42, 1.13, 2.2] alpha=0.036 (531s)
+[seed 0] step  109493 ep   180 L=5000 SOH=0.89 T/Tmin=1.35 done=1 qos=0.000 V=0.000 I=0.007 soc_end=0.276 lam=[1.09, 0.28, 1.1, 2.29] alpha=0.032 (534s)
+[seed 1] step  109623 ep   180 L=2000 SOH=0.83 T/Tmin=1.22 done=1 qos=0.006 V=0.000 I=0.000 soc_end=0.609 lam=[0.66, 0.26, 0.95, 1.05] alpha=0.031 (544s)
+[seed 2] step  119211 ep   180 L=1000 SOH=0.92 T/Tmin=1.23 done=1 qos=0.000 V=0.000 I=0.000 soc_end=0.642 lam=[0.71, 0.45, 1.14, 2.26] alpha=0.041 (583s)
+[seed 1] step  123035 ep   200 L=2000 SOH=0.83 T/Tmin=1.40 done=1 qos=0.082 V=0.070 I=0.000 soc_end=0.054 lam=[0.67, 0.26, 0.95, 1.18] alpha=0.034 (616s)
+[seed 2] VAL step 125000: T/Tmin=1.314 done=1.00 qos=0.0132 V=0.0113 I=0.0000 soc=0.000 feasible=False score=13.784  *best*
+[seed 0] VAL step 125000: T/Tmin=1.396 done=1.00 qos=0.0056 V=0.0096 I=0.0315 soc=0.222 feasible=False score=139.552
+[seed 0] step  125690 ep   200 L=5000 SOH=0.93 T/Tmin=1.37 done=1 qos=0.002 V=0.000 I=0.007 soc_end=0.392 lam=[1.13, 0.32, 1.13, 2.47] alpha=0.031 (622s)
+[seed 1] VAL step 125000: T/Tmin=1.285 done=1.00 qos=0.0089 V=0.0082 I=0.0000 soc=0.000 feasible=False score=7.467  *best*
+[seed 2] step  130371 ep   200 L=1000 SOH=0.95 T/Tmin=1.38 done=1 qos=0.011 V=0.000 I=0.004 soc_end=0.051 lam=[0.75, 0.48, 1.14, 2.49] alpha=0.046 (644s)
+[seed 1] step  132240 ep   220 L=1000 SOH=0.80 T/Tmin=1.31 done=1 qos=0.000 V=0.000 I=0.000 soc_end=0.060 lam=[0.69, 0.29, 0.94, 1.38] alpha=0.036 (662s)
+[seed 0] step  140945 ep   220 L=2000 SOH=1.00 T/Tmin=1.26 done=1 qos=0.004 V=0.000 I=0.002 soc_end=0.914 lam=[1.17, 0.36, 1.14, 2.74] alpha=0.040 (703s)
+[seed 2] step  146691 ep   220 L=5000 SOH=0.97 T/Tmin=1.40 done=1 qos=0.046 V=0.000 I=0.014 soc_end=0.092 lam=[0.82, 0.52, 1.15, 2.64] alpha=0.045 (728s)
+[seed 1] step  145726 ep   240 L=5000 SOH=0.80 T/Tmin=1.33 done=1 qos=0.001 V=0.000 I=0.005 soc_end=0.083 lam=[0.72, 0.3, 0.94, 1.38] alpha=0.037 (732s)
+[seed 2] VAL step 150000: T/Tmin=1.294 done=1.00 qos=0.0012 V=0.0150 I=0.0000 soc=0.000 feasible=False score=14.342
+[seed 0] VAL step 150000: T/Tmin=1.315 done=1.00 qos=0.0063 V=0.0141 I=0.0388 soc=0.167 feasible=False score=123.525
+[seed 1] VAL step 150000: T/Tmin=1.290 done=1.00 qos=0.0132 V=0.0046 I=0.0000 soc=0.000 feasible=False score=7.088  *best*
+[seed 0] step  153527 ep   240 L=5000 SOH=0.82 T/Tmin=1.37 done=1 qos=0.001 V=0.000 I=0.001 soc_end=0.153 lam=[1.19, 0.38, 1.17, 2.96] alpha=0.035 (771s)
+[seed 2] step  158482 ep   240 L=5000 SOH=0.85 T/Tmin=1.33 done=1 qos=0.022 V=0.000 I=0.002 soc_end=0.541 lam=[0.87, 0.52, 1.16, 2.64] alpha=0.045 (792s)
+[seed 1] step  157471 ep   260 L=2000 SOH=0.84 T/Tmin=1.25 done=1 qos=0.022 V=0.000 I=0.000 soc_end=0.889 lam=[0.74, 0.33, 0.94, 1.65] alpha=0.038 (794s)
+[seed 0] step  168710 ep   260 L=2000 SOH=0.80 T/Tmin=1.38 done=1 qos=0.052 V=0.000 I=0.020 soc_end=0.082 lam=[1.19, 0.39, 1.2, 3.01] alpha=0.036 (849s)
+[seed 2] step  170191 ep   260 L=5000 SOH=0.96 T/Tmin=1.37 done=1 qos=0.045 V=0.000 I=0.017 soc_end=0.073 lam=[0.93, 0.53, 1.16, 2.68] alpha=0.048 (853s)
+[seed 1] step  169712 ep   280 L=2000 SOH=0.99 T/Tmin=1.23 done=1 qos=0.010 V=0.000 I=0.000 soc_end=0.744 lam=[0.76, 0.34, 0.94, 1.86] alpha=0.037 (855s)
+[seed 2] VAL step 175000: T/Tmin=1.327 done=1.00 qos=0.0170 V=0.0201 I=0.0018 soc=0.000 feasible=False score=26.437
+[seed 0] VAL step 175000: T/Tmin=1.285 done=1.00 qos=0.0090 V=0.0105 I=0.0065 soc=0.000 feasible=False score=14.266  *best*
+[seed 1] VAL step 175000: T/Tmin=1.297 done=1.00 qos=0.0104 V=0.0030 I=0.0000 soc=0.000 feasible=False score=2.754  *best*
+[seed 0] step  183525 ep   280 L=5000 SOH=0.94 T/Tmin=1.70 done=1 qos=0.006 V=0.078 I=0.138 soc_end=0.028 lam=[1.2, 0.4, 1.24, 3.11] alpha=0.033 (927s)
+[seed 2] step  184984 ep   280 L=5000 SOH=0.94 T/Tmin=1.60 done=1 qos=0.051 V=0.062 I=0.001 soc_end=0.035 lam=[0.98, 0.59, 1.17, 3.04] alpha=0.053 (933s)
+[seed 1] step  184416 ep   300 L=2000 SOH=0.89 T/Tmin=1.33 done=1 qos=0.049 V=0.000 I=0.004 soc_end=0.076 lam=[0.78, 0.35, 0.94, 2.13] alpha=0.042 (933s)
+[seed 2] step  194959 ep   300 L=1000 SOH=0.99 T/Tmin=1.30 done=1 qos=0.291 V=0.000 I=0.004 soc_end=0.062 lam=[1.06, 0.65, 1.17, 3.3] alpha=0.057 (989s)
+[seed 1] step  197648 ep   320 L=1000 SOH=0.98 T/Tmin=1.23 done=1 qos=0.004 V=0.000 I=0.000 soc_end=0.841 lam=[0.79, 0.37, 0.94, 2.21] alpha=0.043 (1004s)
+[seed 0] step  198966 ep   300 L=2000 SOH=0.88 T/Tmin=1.25 done=1 qos=0.022 V=0.000 I=0.000 soc_end=0.265 lam=[1.21, 0.44, 1.28, 3.42] alpha=0.038 (1006s)
+[seed 0] VAL step 200000: T/Tmin=1.299 done=1.00 qos=0.0080 V=0.0088 I=0.0004 soc=0.000 feasible=False score=8.130  *best*
+[seed 2] VAL step 200000: T/Tmin=1.281 done=1.00 qos=0.0395 V=0.0189 I=0.0035 soc=0.000 feasible=False score=49.204
+[seed 1] VAL step 200000: T/Tmin=1.310 done=1.00 qos=0.0085 V=0.0000 I=0.0000 soc=0.000 feasible=True score=1.310  *best*
+[seed 2] step  204198 ep   320 L=2000 SOH=1.00 T/Tmin=1.22 done=1 qos=0.000 V=0.000 I=0.000 soc_end=0.766 lam=[1.17, 0.66, 1.21, 3.31] alpha=0.062 (1046s)
+[seed 1] step  209983 ep   340 L=2000 SOH=0.85 T/Tmin=1.25 done=1 qos=0.008 V=0.000 I=0.000 soc_end=0.578 lam=[0.81, 0.41, 0.94, 2.48] alpha=0.048 (1075s)
+[seed 0] step  212177 ep   320 L=1000 SOH=0.99 T/Tmin=1.46 done=1 qos=0.010 V=0.000 I=0.003 soc_end=0.058 lam=[1.22, 0.45, 1.31, 3.56] alpha=0.038 (1080s)
+[seed 2] step  213315 ep   340 L=2000 SOH=0.95 T/Tmin=1.22 done=1 qos=0.043 V=0.000 I=0.000 soc_end=0.295 lam=[1.24, 0.7, 1.23, 3.44] alpha=0.066 (1093s)
+[seed 1] step  220728 ep   360 L=2000 SOH=0.99 T/Tmin=1.31 done=1 qos=0.000 V=0.000 I=0.000 soc_end=0.056 lam=[0.82, 0.47, 0.95, 3.0] alpha=0.046 (1135s)
+[seed 0] step  224792 ep   340 L=2000 SOH=0.83 T/Tmin=1.18 done=1 qos=0.053 V=0.000 I=0.008 soc_end=0.764 lam=[1.24, 0.49, 1.32, 3.61] alpha=0.041 (1151s)
+[seed 0] VAL step 225000: T/Tmin=1.359 done=1.00 qos=0.0022 V=0.0068 I=0.0004 soc=0.000 feasible=False score=6.151  *best*
+[seed 1] VAL step 225000: T/Tmin=1.275 done=1.00 qos=0.0000 V=0.0005 I=0.0000 soc=0.000 feasible=True score=1.275  *best*
+[seed 2] VAL step 225000: T/Tmin=1.307 done=1.00 qos=0.0181 V=0.0228 I=0.0000 soc=0.000 feasible=False score=30.138
+[seed 2] step  225214 ep   360 L=1000 SOH=0.95 T/Tmin=1.28 done=1 qos=0.004 V=0.000 I=0.000 soc_end=0.060 lam=[1.26, 0.8, 1.25, 3.79] alpha=0.072 (1164s)
+[seed 1] step  234577 ep   380 L=2000 SOH=0.89 T/Tmin=1.32 done=1 qos=0.017 V=0.000 I=0.002 soc_end=0.057 lam=[0.83, 0.52, 0.96, 3.29] alpha=0.050 (1217s)
+[seed 2] step  234548 ep   380 L=1000 SOH=0.81 T/Tmin=1.21 done=1 qos=0.000 V=0.000 I=0.000 soc_end=0.520 lam=[1.28, 0.83, 1.27, 3.86] alpha=0.070 (1221s)
+[seed 0] step  237533 ep   360 L=1000 SOH=0.87 T/Tmin=1.20 done=1 qos=0.008 V=0.000 I=0.000 soc_end=0.736 lam=[1.3, 0.54, 1.35, 3.79] alpha=0.041 (1226s)
+[seed 1] step  247379 ep   400 L=2000 SOH=0.90 T/Tmin=1.25 done=1 qos=0.010 V=0.000 I=0.000 soc_end=0.500 lam=[0.85, 0.57, 0.97, 3.55] alpha=0.049 (1292s)
+[seed 0] VAL step 250000: T/Tmin=1.403 done=1.00 qos=0.0011 V=0.0103 I=0.0004 soc=0.000 feasible=False score=9.736
+[seed 2] step  248685 ep   400 L=1000 SOH=0.90 T/Tmin=1.17 done=1 qos=0.034 V=0.000 I=0.013 soc_end=0.506 lam=[1.32, 0.86, 1.29, 3.94] alpha=0.064 (1304s)
+[seed 1] VAL step 250000: T/Tmin=1.289 done=1.00 qos=0.0058 V=0.0098 I=0.0000 soc=0.000 feasible=False score=9.052
+[seed 0] step  252170 ep   380 L=1000 SOH=0.93 T/Tmin=1.27 done=1 qos=0.004 V=0.000 I=0.000 soc_end=0.744 lam=[1.35, 0.6, 1.37, 3.94] alpha=0.043 (1311s)
+[seed 2] VAL step 250000: T/Tmin=1.348 done=1.00 qos=0.0641 V=0.0197 I=0.0028 soc=0.000 feasible=False score=73.921
+[seed 1] step  258244 ep   420 L=2000 SOH=0.80 T/Tmin=1.35 done=1 qos=0.007 V=0.000 I=0.000 soc_end=0.061 lam=[0.86, 0.61, 0.98, 3.93] alpha=0.051 (1359s)
+[seed 2] step  260696 ep   420 L=2000 SOH=0.89 T/Tmin=1.28 done=1 qos=0.041 V=0.000 I=0.006 soc_end=0.056 lam=[1.37, 0.87, 1.31, 4.08] alpha=0.067 (1377s)
+[seed 0] step  268016 ep   400 L=5000 SOH=0.97 T/Tmin=1.41 done=1 qos=0.006 V=0.000 I=0.008 soc_end=0.574 lam=[1.39, 0.63, 1.39, 4.14] alpha=0.046 (1407s)
+[seed 1] step  269664 ep   440 L=2000 SOH=0.91 T/Tmin=1.31 done=1 qos=0.029 V=0.090 I=0.013 soc_end=0.046 lam=[0.88, 0.62, 0.99, 4.15] alpha=0.055 (1426s)
+[seed 0] VAL step 275000: T/Tmin=1.460 done=1.00 qos=0.0153 V=0.0092 I=0.0003 soc=0.000 feasible=False score=13.916
+[seed 1] VAL step 275000: T/Tmin=1.320 done=1.00 qos=0.0016 V=0.0188 I=0.0000 soc=0.111 feasible=False score=63.635
+[seed 2] VAL step 275000: T/Tmin=1.235 done=1.00 qos=0.0073 V=0.0192 I=0.0234 soc=0.000 feasible=False score=39.756
+[seed 2] step  276466 ep   440 L=1000 SOH=0.82 T/Tmin=1.28 done=1 qos=0.004 V=0.000 I=0.012 soc_end=0.436 lam=[1.4, 0.91, 1.35, 4.29] alpha=0.066 (1479s)
+[seed 1] step  278919 ep   460 L=2000 SOH=0.85 T/Tmin=1.23 done=1 qos=0.012 V=0.000 I=0.000 soc_end=0.583 lam=[0.9, 0.65, 0.99, 4.33] alpha=0.060 (1487s)
+[seed 0] step  284481 ep   420 L=5000 SOH=0.96 T/Tmin=1.49 done=1 qos=0.000 V=0.000 I=0.341 soc_end=0.054 lam=[1.41, 0.66, 1.42, 4.33] alpha=0.055 (1504s)
+[seed 1] step  291950 ep   480 L=1000 SOH=0.89 T/Tmin=1.33 done=1 qos=0.037 V=0.000 I=0.000 soc_end=0.060 lam=[0.94, 0.66, 1.0, 4.41] alpha=0.063 (1558s)
+[seed 2] step  291167 ep   460 L=1000 SOH=0.99 T/Tmin=1.26 done=1 qos=0.043 V=0.000 I=0.032 soc_end=0.055 lam=[1.45, 0.94, 1.38, 4.63] alpha=0.064 (1563s)
+[seed 0] step  297570 ep   440 L=1000 SOH=0.95 T/Tmin=1.26 done=1 qos=0.000 V=0.000 I=0.000 soc_end=0.288 lam=[1.45, 0.7, 1.5, 4.55] alpha=0.052 (1573s)
+[seed 0] VAL step 300000: T/Tmin=1.363 done=1.00 qos=0.0030 V=0.0136 I=0.0010 soc=0.000 feasible=False score=12.954
+[seed 1] VAL step 300000: T/Tmin=1.364 done=1.00 qos=0.0010 V=0.0072 I=0.0019 soc=0.222 feasible=False score=107.659
+[seed 2] VAL step 300000: T/Tmin=1.264 done=1.00 qos=0.0011 V=0.0188 I=0.0082 soc=0.000 feasible=False score=24.285
+[seed 2] step  304191 ep   480 L=2000 SOH=1.00 T/Tmin=1.14 done=1 qos=0.000 V=0.000 I=0.000 soc_end=0.879 lam=[1.48, 0.96, 1.4, 4.96] alpha=0.069 (1644s)
+[seed 1] step  307266 ep   500 L=2000 SOH=0.88 T/Tmin=1.28 done=1 qos=0.041 V=0.000 I=0.008 soc_end=0.063 lam=[0.95, 0.7, 1.01, 4.53] alpha=0.062 (1647s)
+[seed 0] step  311805 ep   460 L=5000 SOH=0.86 T/Tmin=1.33 done=1 qos=0.008 V=0.000 I=0.018 soc_end=0.341 lam=[1.47, 0.71, 1.51, 4.61] alpha=0.047 (1655s)
+[seed 1] step  317676 ep   520 L=2000 SOH=0.88 T/Tmin=1.40 done=1 qos=0.002 V=0.000 I=0.000 soc_end=0.635 lam=[0.97, 0.74, 1.02, 4.82] alpha=0.071 (1710s)
+[seed 2] step  317053 ep   500 L=5000 SOH=0.86 T/Tmin=1.45 done=1 qos=0.000 V=0.000 I=0.007 soc_end=0.073 lam=[1.52, 0.97, 1.45, 5.16] alpha=0.071 (1723s)
+[seed 0] VAL step 325000: T/Tmin=1.727 done=1.00 qos=0.0005 V=0.0099 I=0.0000 soc=0.000 feasible=False score=9.594
+[seed 0] step  325889 ep   480 L=5000 SOH=0.95 T/Tmin=1.77 done=1 qos=0.001 V=0.000 I=0.003 soc_end=0.076 lam=[1.49, 0.75, 1.54, 4.89] alpha=0.052 (1741s)
+[seed 1] VAL step 325000: T/Tmin=1.345 done=1.00 qos=0.0162 V=0.0107 I=0.0000 soc=0.000 feasible=False score=16.330
+[seed 2] VAL step 325000: T/Tmin=1.246 done=1.00 qos=0.0037 V=0.0218 I=0.0064 soc=0.000 feasible=False score=25.523
+[seed 1] step  330495 ep   540 L=2000 SOH=0.93 T/Tmin=1.38 done=1 qos=0.016 V=0.000 I=0.000 soc_end=0.699 lam=[0.98, 0.75, 1.03, 4.85] alpha=0.070 (1783s)
+[seed 2] step  328701 ep   520 L=5000 SOH=0.84 T/Tmin=1.41 done=1 qos=0.008 V=0.000 I=0.004 soc_end=0.338 lam=[1.55, 0.98, 1.47, 5.18] alpha=0.070 (1793s)
+[seed 0] step  336081 ep   500 L=2000 SOH=0.95 T/Tmin=1.77 done=1 qos=0.118 V=0.000 I=0.000 soc_end=0.068 lam=[1.52, 0.79, 1.56, 5.18] alpha=0.051 (1800s)
+[seed 1] step  342960 ep   560 L=1000 SOH=0.97 T/Tmin=1.41 done=1 qos=0.064 V=0.000 I=0.007 soc_end=0.062 lam=[1.02, 0.76, 1.04, 4.84] alpha=0.078 (1851s)
+[seed 2] step  343304 ep   540 L=5000 SOH=0.97 T/Tmin=1.27 done=1 qos=0.028 V=0.000 I=0.006 soc_end=0.449 lam=[1.57, 0.99, 1.49, 5.15] alpha=0.074 (1873s)
+[seed 0] VAL step 350000: T/Tmin=1.448 done=1.00 qos=0.0008 V=0.0126 I=0.0000 soc=0.000 feasible=False score=12.061
+[seed 1] VAL step 350000: T/Tmin=1.372 done=1.00 qos=0.0117 V=0.0094 I=0.0000 soc=0.000 feasible=False score=10.510
+[seed 0] step  352674 ep   520 L=1000 SOH=0.88 T/Tmin=1.27 done=1 qos=0.000 V=0.000 I=0.004 soc_end=0.060 lam=[1.57, 0.86, 1.56, 5.49] alpha=0.056 (1893s)
+[seed 2] VAL step 350000: T/Tmin=1.282 done=1.00 qos=0.0030 V=0.0155 I=0.0099 soc=0.000 feasible=False score=22.661
+[seed 1] step  355962 ep   580 L=1000 SOH=0.90 T/Tmin=1.59 done=1 qos=0.028 V=0.000 I=0.000 soc_end=0.662 lam=[1.08, 0.8, 1.05, 4.96] alpha=0.086 (1925s)
+[seed 2] step  358358 ep   560 L=2000 SOH=0.93 T/Tmin=1.25 done=1 qos=0.028 V=0.000 I=0.032 soc_end=0.063 lam=[1.63, 1.02, 1.52, 5.42] alpha=0.072 (1955s)
+[seed 1] step  365593 ep   600 L=1000 SOH=0.83 T/Tmin=1.35 done=1 qos=0.000 V=0.000 I=0.004 soc_end=0.064 lam=[1.12, 0.8, 1.08, 5.02] alpha=0.085 (1974s)
+[seed 0] step  371117 ep   540 L=2000 SOH=0.94 T/Tmin=1.30 done=1 qos=0.006 V=0.000 I=0.011 soc_end=0.063 lam=[1.62, 0.94, 1.58, 5.96] alpha=0.061 (1999s)
+[seed 0] VAL step 375000: T/Tmin=1.518 done=1.00 qos=0.0000 V=0.0124 I=0.0003 soc=0.167 feasible=False score=85.295
+[seed 2] step  370649 ep   580 L=1000 SOH=0.83 T/Tmin=1.20 done=1 qos=0.000 V=0.000 I=0.008 soc_end=0.395 lam=[1.69, 1.11, 1.54, 5.76] alpha=0.079 (2022s)
+[seed 1] VAL step 375000: T/Tmin=1.330 done=1.00 qos=0.0416 V=0.0100 I=0.0000 soc=0.056 feasible=False score=58.674
+[seed 2] VAL step 375000: T/Tmin=1.289 done=1.00 qos=0.0173 V=0.0210 I=0.0059 soc=0.000 feasible=False score=31.432
+[seed 1] step  378882 ep   620 L=1000 SOH=0.92 T/Tmin=1.17 done=1 qos=0.013 V=0.000 I=0.000 soc_end=0.568 lam=[1.14, 0.83, 1.1, 5.14] alpha=0.078 (2051s)
+[seed 0] step  384235 ep   560 L=1000 SOH=0.96 T/Tmin=1.16 done=1 qos=0.000 V=0.000 I=0.009 soc_end=0.707 lam=[1.64, 1.01, 1.6, 6.28] alpha=0.069 (2075s)
+[seed 2] step  382612 ep   600 L=1000 SOH=0.86 T/Tmin=1.20 done=1 qos=0.037 V=0.000 I=0.013 soc_end=0.514 lam=[1.72, 1.13, 1.56, 5.83] alpha=0.082 (2091s)
+[seed 0] step  391637 ep   580 L=1000 SOH=0.95 T/Tmin=1.42 done=1 qos=0.018 V=0.000 I=0.011 soc_end=0.052 lam=[1.64, 1.04, 1.61, 6.38] alpha=0.068 (2111s)
+[seed 1] step  389792 ep   640 L=1000 SOH=0.86 T/Tmin=1.30 done=1 qos=0.050 V=0.000 I=0.000 soc_end=0.852 lam=[1.17, 0.85, 1.13, 5.24] alpha=0.088 (2115s)
+[seed 2] step  395502 ep   620 L=2000 SOH=0.96 T/Tmin=1.25 done=1 qos=0.038 V=0.000 I=0.002 soc_end=0.503 lam=[1.76, 1.14, 1.58, 5.97] alpha=0.078 (2159s)
+[seed 0] VAL step 400000: T/Tmin=1.425 done=1.00 qos=0.0076 V=0.0133 I=0.0002 soc=0.167 feasible=False score=86.036
+[seed 1] VAL step 400000: T/Tmin=1.378 done=1.00 qos=0.0142 V=0.0236 I=0.0011 soc=0.111 feasible=False score=72.680
+[seed 2] VAL step 400000: T/Tmin=1.263 done=1.00 qos=0.0062 V=0.0196 I=0.0010 soc=0.000 feasible=False score=18.845
+{'seed': 0, 'best': (True, 6.150660363644718), 'minutes': 36.03745376269023}
+{'seed': 1, 'best': (False, 1.2754971471863117), 'minutes': 36.26801493565242}
+{'seed': 2, 'best': (True, 13.784218924672297), 'minutes': 36.37267335653305}

@@ -1,6 +1,6 @@
 % =====================================================================
-% Experiments section. All numbers are from logs/paper/benchmark_td3/report.md
-% (python -m evaluation.benchmark --episodes 10 --out logs/paper/benchmark_td3),
+% Experiments section. All numbers are from logs/paper/benchmark_events/report.md
+% (python -m evaluation.benchmark --episodes 10 --out logs/paper/benchmark_events),
 % figures from figures/exp_results.ipynb.
 % Requires booktabs and graphicx. Cite key xu2016modeling must exist in the .bib.
 % =====================================================================
@@ -24,14 +24,17 @@ computing board are fitted to measurements of the on-board NVIDIA Jetson TX2 at 
 \ac{DVFS} levels (0.50--2.04~GHz) and at three environmental complexity levels
 $c \in \{1, 2, 3\}$ (low, medium, high), which differ in the average number of events per
 batch~\cite{shahsavari2024coordinated}. The throughput model fits the measured curves with
-a root-mean-square error of 0.43~batch/s. The event model, $a(c) = 6$, 8, 20~k events and
-$b(c) = 6$, 8, 10~k events per m/s at $c = 1$, 2, 3, reproduces the measured event counts
-(12--70~k events per batch at 1--5~m/s); the controllers read the event count with 2\% noise.
-The computing power model \eqref{eq:pc}, with $P_0 = 6.74$~W, $k_{\mathrm{util}} = 3.93$~W/GHz and
-$C = 1.50$~M events/s/GHz, is fitted to the measured board power at the \ac{QoS}-limited
-frequency of each speed and complexity level (root-mean-square error 0.52~W). Since these
-measurements vary the frequency only together with the workload, the frequency term is taken from
-the \ac{DVFS} power of the board, $k_f = 0.19$~W/GHz$^3$. The speed range is 0.5--5~m/s, and the control
+a root-mean-square error of 0.43~batch/s. The event model interpolates the measured event
+counts at 0.5--5~m/s (step 0.5~m/s) for each complexity level, 12--19~k, 16--41~k and 28--50~k
+events per batch at $c = 1$, 2, 3; the count grows convexly with the speed, most steeply at
+medium complexity. The controllers read the event count with 2\% noise.
+The computing power model \eqref{eq:pc} interpolates the board power $\bar P_{\mathrm{c}}(v, c)$
+measured at the \ac{QoS}-limited frequency of each speed (0.5--5~m/s) and complexity level
+(7.4--9.0~W, 7.7--11.5~W and 9.5--11.7~W at $c = 1$, 2, 3). The utilization
+coefficients $k_{\mathrm{util}} = 5.54$~W/GHz and $C = 1.50$~M events/s/GHz are fitted to the same
+measurements with a constant offset. Since these measurements vary the frequency only together with
+the workload, the frequency term is taken from the \ac{DVFS} power of the board,
+$k_f = 0.19$~W/GHz$^3$. The speed range is 0.5--5~m/s, and the control
 period is 1~s.
 
 \paragraph{Battery model}
@@ -84,7 +87,7 @@ varies by $\pm 10\%$ (uniform, $\delta = 0.1$) from step to step around its leve
 The complexity level is not known to the controllers and may change during a mission
 (\emph{switch} family); the controllers estimate it on-line from the measured event count as the
 estimated complexity level $\hat c$ (Section~\ref{sec:method:estimation}).
-The cost weights are $w_T = 1$, $w_E = 3/e_{\mathrm{ref}}$ with $e_{\mathrm{ref}} = 5.37$~J/m,
+The cost weights are $w_T = 1$, $w_E = 3/e_{\mathrm{ref}}$ with $e_{\mathrm{ref}} = 5.23$~J/m,
 $w_Q = 3$, and $w_R = 5$, and the \ac{QoS} may be violated in at most $\rho = 5\%$ of the steps.
 We report the return $R = -J$ (higher is better) and, in the figures, the cost $-R$.
 
@@ -183,11 +186,11 @@ The best method in each column is in bold.}
 \toprule
 Method & Tight & Switch & Mismatch & Combined & Degradation & All \\
 \midrule
-AS-MF                    & $-3.744$ & $-1.071$ & $-1.318$ & $-1.939$ & $-1.553$ & $-2.071$ \\
-QoS-EPD                  & $-0.573$ & $-0.491$ & $-0.612$ & $-0.676$ & $-0.339$ & $-0.594$ \\
-BA-EPD                   & $-0.636$ & $-0.388$ & $-0.604$ & $-1.383$ & $-0.312$ & $-0.996$ \\
-BA-EPD+SOH               & $-0.538$ & $-0.388$ & $-0.604$ & $-0.811$ & $-0.280$ & $-0.652$ \\
-DARO ($w_D$=16000) & $\mathbf{-0.518}$ & $\mathbf{-0.326}$ & $\mathbf{-0.536}$ & $\mathbf{-0.578}$ & $\mathbf{-0.263}$ & $\mathbf{-0.507}$ \\
+AS-MF                    & $-3.702$ & $-1.044$ & $-1.279$ & $-2.141$ & $-1.509$ & $-2.167$ \\
+QoS-EPD                  & $-0.538$ & $-0.457$ & $-0.572$ & $-0.636$ & $-0.301$ & $-0.555$ \\
+BA-EPD                   & $-0.599$ & $-0.347$ & $-0.563$ & $-1.343$ & $-0.274$ & $-0.957$ \\
+BA-EPD+SOH               & $-0.502$ & $-0.347$ & $-0.563$ & $-0.771$ & $-0.241$ & $-0.613$ \\
+DARO ($w_D$=16000) & $\mathbf{-0.479}$ & $\mathbf{-0.281}$ & $\mathbf{-0.497}$ & $\mathbf{-0.538}$ & $\mathbf{-0.222}$ & $\mathbf{-0.467}$ \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -202,11 +205,11 @@ DARO ($w_D$=16000) & $\mathbf{-0.518}$ & $\mathbf{-0.326}$ & $\mathbf{-0.536}$ &
        & Completion & Time & Energy & \ac{QoS} viol. & Reserve viol. & $\Delta$\ac{SOH} & Decision \\
 Method & [\%] & [min] & [kJ] & [\%] & [\%] & [ppm] & [ms] \\
 \midrule
-AS-MF                    & 98.1 & 31.21 & 31.74 & 0.00 & 46.2 & 33.15 & 0.00 \\
-QoS-EPD                  & 100.0 & 24.29 & 28.13 & 0.98 & 5.7 & 30.47 & 0.39 \\
-BA-EPD                   & 97.7 & 20.45 & 29.51 & 0.44 & 21.4 & 31.56 & 0.68 \\
-BA-EPD+SOH               & 100.0 & 21.06 & 29.31 & 0.56 & 16.0 & 31.42 & 1.53 \\
-DARO ($w_D$=16000) & 100.0 & 22.42 & 28.35 & 0.07 & 4.0 & 30.64 & 19.97 \\
+AS-MF                    & 97.1 & 31.21 & 31.78 & 0.00 & 43.8 & 33.18 & 0.00 \\
+QoS-EPD                  & 100.0 & 24.29 & 28.13 & 1.00 & 5.7 & 30.47 & 0.23 \\
+BA-EPD                   & 97.7 & 20.45 & 29.51 & 0.51 & 21.4 & 31.56 & 0.39 \\
+BA-EPD+SOH               & 100.0 & 21.05 & 29.32 & 0.66 & 16.1 & 31.42 & 1.16 \\
+DARO ($w_D$=16000) & 100.0 & 22.35 & 28.38 & 0.07 & 4.3 & 30.66 & 1.95 \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -222,33 +225,33 @@ DARO ($w_D$=16000) & 100.0 & 22.42 & 28.35 & 0.07 & 4.0 & 30.64 & 19.97 \\
 
 Fig.~\ref{fig:exp_overall} and Table~\ref{tab:return} report the return per family, and
 Table~\ref{tab:metrics} the underlying metrics. DARO achieves the highest return over all
-scenarios ($-0.507$) and in all five families. The strongest baselines are QoS-EPD ($-0.594$) and BA-EPD+SOH ($-0.652$). The paired
-improvement of DARO is $+0.087$ (95\% CI $[+0.081, +0.093]$) over QoS-EPD and $+0.145$
-($[+0.131, +0.160]$) over BA-EPD+SOH, i.e., a 15\% and 22\% lower cost; the cost is 49\% lower than
-that of BA-EPD and 76\% lower than that of AS-MF. The improvement over every baseline is
-significant in all five families.
+scenarios ($-0.467$) and in every family. The strongest baselines are QoS-EPD
+($-0.555$) and BA-EPD+SOH ($-0.613$). The paired improvement of DARO is $+0.088$ (95\% CI
+$[+0.082, +0.094]$) over QoS-EPD and $+0.146$ ($[+0.132, +0.161]$) over BA-EPD+SOH, i.e., a 16\% and
+24\% lower cost; the cost is 51\% lower than that of BA-EPD and 78\% lower than that of AS-MF. The
+improvement over every baseline is significant in every family.
 
 Fig.~\ref{fig:exp_tradeoff} shows where the gain comes from. AS-MF is the slowest (31.2~min) and
 uses the most energy, since it runs the \ac{CPU} at the maximum frequency throughout. The other
 baselines occupy the two ends of the time--energy trade-off: BA-EPD and BA-EPD+SOH drive fast
 (20.5 and 21.1~min) but use 4.2--4.9\% more energy than QoS-EPD and end below the reserve in
 16--21\% of the missions (BA-EPD fails 2.3\%), whereas QoS-EPD saves energy but is slow
-(24.3~min). DARO is 7.7\% faster than QoS-EPD at 0.8\% more energy (28.35 vs.\ 28.13~kJ),
-and has the fewest reserve violations (4.0\%). It also violates the \ac{QoS} in only 0.07\% of the
-steps, compared with 0.4--1.0\% for the rule-based methods, whose fixed complexity allowance does
+(24.3~min). DARO is 8\% faster than QoS-EPD at only 0.9\% more energy (28.38 vs.\ 28.13~kJ),
+and has the fewest reserve violations (4.3\%). It also violates the \ac{QoS} in only 0.07\% of the
+steps, compared with 0.5--1.0\% for the rule-based methods, whose fixed complexity allowance does
 not account for the cost of a violation.
 
-Relative to BA-EPD+SOH, the gain is largest in the charge-limited families with model mismatch.
+Relative to BA-EPD+SOH, the gain is largest in the charge-limited family with model mismatch.
 In \emph{combined} ($+0.233$; $+0.805$ over BA-EPD), the baselines budget the charge with the
 nominal power model, whereas DARO budgets it with the \ac{RLS}-corrected model and the measured
-loss factor. In \emph{tight} ($+0.020$; $+0.118$ over BA-EPD), the rule-based switching between
+loss factor. In \emph{tight} ($+0.023$; $+0.120$ over BA-EPD), the rule-based switching between
 fast and energy-optimal driving either overspends the charge and ends below the reserve, or it
 switches to energy-optimal driving earlier than necessary; the energy price $\lambda$ instead moves
-continuously between both regimes. In \emph{switch} and \emph{mismatch} ($+0.062$ and $+0.069$), the
+continuously between both regimes. In \emph{switch} and \emph{mismatch} ($+0.066$ each), the
 gain comes from the joint speed--frequency selection with the expected \ac{QoS} cost and the
-complexity change detection. In \emph{degradation} ($+0.017$; $+0.049$ over BA-EPD), the
-difference comes from the most aged batteries, where the charge becomes the binding constraint
-(Section~\ref{sec:exp:aging}).
+complexity change detection. In \emph{degradation} ($+0.019$; $+0.051$ over BA-EPD), DARO has the
+lowest cost at every \ac{SOH}, and the difference grows with the most aged batteries, where the
+charge becomes the binding constraint (Section~\ref{sec:exp:aging}).
 
 % ---------------------------------------------------------------------
 \subsection{Adaptation to Battery Aging}
@@ -259,7 +262,7 @@ difference comes from the most aged batteries, where the charge becomes the bind
   \includegraphics[width=\textwidth]{figures/exp_aging.pdf}
   \caption{Degradation family: same 5~km mission and initial charge, aging battery.
   (a) Cost $-R$ and (b) share of missions that end below the 5\% reserve vs.\ \ac{SOH}
-  (mean over complexity levels and seeds). AS-MF (cost 1.09--2.94, reserve violated from
+  (mean over complexity levels and seeds). AS-MF (cost 1.04--2.89, reserve violated from
   \ac{SOH}~=~0.9) is outside the range.}
   \label{fig:exp_aging}
 \end{figure*}
@@ -267,16 +270,19 @@ difference comes from the most aged batteries, where the charge becomes the bind
 Fig.~\ref{fig:exp_aging} isolates the effect of aging: the mission and the initial
 \ac{SOC} are identical, and only the \ac{SOH} decreases. Down to \ac{SOH}~=~85\% the charge
 suffices for all methods except AS-MF, and the cost of all methods grows only slowly with the
-higher internal resistance. Below, BA-EPD, which assumes a fresh battery, keeps its fast speed
-and ends below the reserve in 67\% of the missions at \ac{SOH}~=~80\%; its cost rises from
-$0.26$ to $0.57$. QoS-EPD always drives energy-optimally and never violates the reserve, but it is
-the slowest method (26~min) and has the highest cost down to \ac{SOH}~=~82.5\%. BA-EPD+SOH uses the
-\ac{SOH} estimate, but can only switch to the energy-optimal speed for the rest of the mission; at
-\ac{SOH}~=~80\% it is slow (24.1~min) and still violates the reserve in 23\% of the missions. With
-the same estimate, DARO raises the energy price continuously and, through the degradation
-cost, drives slightly slower from the start; its mission time grows only from 23.0 to 23.6~min, it
-ends below the reserve in only 3\% of the missions at \ac{SOH}~=~80\%, and it has the lowest cost
-over the whole \ac{SOH} range ($0.28$ vs.\ $0.33$ for BA-EPD+SOH at \ac{SOH}~=~80\%).
+higher internal resistance. Below, BA-EPD, which assumes a fresh battery, keeps its
+fast speed and ends below the reserve in 33\% of the missions at \ac{SOH}~=~82.5\% and in 67\% at
+\ac{SOH}~=~80\%. QoS-EPD always drives
+energy-optimally and never violates the reserve, but it is the slowest method (25.9~min) and has
+the highest cost at every \ac{SOH} down to 82.5\% (0.29--0.31). BA-EPD+SOH uses the \ac{SOH} estimate and reduces the
+violations to 10\% and 23\%, but it can only switch to the energy-optimal speed for the rest of the mission; from
+\ac{SOH}~=~87.5\% on it becomes slower (23.9~min at \ac{SOH}~=~80\%) and its cost rises from $0.217$
+to $0.294$. With the same estimate, DARO raises the energy price continuously and, through the
+degradation cost, drives slightly slower from the start; its mission time grows only from 22.9 to
+23.6~min, and it never ends below the reserve. Its cost is the lowest at every \ac{SOH}
+(e.g., $0.209$ vs.\ $0.217$ for BA-EPD at \ac{SOH}~=~100\%); at
+\ac{SOH}~=~80\%, it is $0.238$, vs.\ $0.532$ for BA-EPD and $0.294$ for BA-EPD+SOH, and it rises by only
+$0.029$ over the whole \ac{SOH} range, compared with $0.077$ for BA-EPD+SOH.
 
 % ---------------------------------------------------------------------
 \subsection{Long-Term Battery Cost}
@@ -293,15 +299,16 @@ over the whole \ac{SOH} range ($0.28$ vs.\ $0.33$ for BA-EPD+SOH at \ac{SOH}~=~8
 \end{figure*}
 
 Fig.~\ref{fig:exp_longterm}(a) shows that the degradation weight trades mission time for battery
-life. Raising $w_D$ from 0 to 16000 reduces the capacity loss from 30.86 to 30.64~ppm per mission
-at a 3.4\% longer mission time, and the return still improves ($-0.507$ vs.\ $-0.512$), because
-the slower driving also avoids reserve violations (4.0\% vs.\ 5.7\%). Compared with BA-EPD,
-DARO extends the distance to end of life by 1.1\% and 4.1\% at low and medium complexity
-and is on par ($-0.3\%$) at high complexity (Fig.~\ref{fig:exp_longterm}(b)); BA-EPD+SOH extends
-it by at most 0.8\%, and AS-MF shortens it by 4.5--8.1\% because of its higher energy use.
-QoS-EPD reaches the longest life ($+1.1$ to $+5.2\%$) because it always drives at the
-energy-optimal speed, but it is 8\% slower than DARO and violates the \ac{QoS} in 1\% of the
-steps. The long-term gain is small in absolute terms: the depth of discharge is set by the mission
+life. Raising $w_D$ from 0 to 16000 reduces the capacity loss from 30.86 to 30.66~ppm per mission
+at a 3.1\% longer mission time, and the return still improves ($-0.467$ vs.\ $-0.472$), because
+the slower driving also avoids reserve violations (4.3\% vs.\ 5.9\%). Without the degradation cost
+($w_D = 0$), the distance to end of life is on par with that of BA-EPD at low and high complexity
+($0.0\%$ and $-0.4\%$) and 1.9\% longer at medium complexity; with
+$w_D = 16000$, DARO extends it by 1.0\% and 4.0\% at low and medium complexity and is on par
+($-0.4\%$) at high complexity (Fig.~\ref{fig:exp_longterm}(b)). BA-EPD+SOH extends it by at most
+0.9\%, and AS-MF shortens it by 4.4--8.1\% because of its higher energy use. QoS-EPD reaches the
+longest life ($+1.1$ to $+5.2\%$) because it always drives at the energy-optimal speed, but it is
+9\% slower than DARO and violates the \ac{QoS} in 1.0\% of the steps. The long-term gain is small in absolute terms: the depth of discharge is set by the mission
 length, which the controller cannot change, and only the speed-dependent part of the energy and
 the mission duration are controllable. A larger $w_D$ shifts the operating point further towards
 battery life, which the operator can set according to the battery replacement cost.
@@ -343,40 +350,46 @@ results over all scenarios (Fig.~\ref{fig:exp_ablation}) and under battery aging
 
 \paragraph{Components}
 Fig.~\ref{fig:exp_ablation} removes one main component at a time. The complexity change detection,
-the Lagrangian price, and the \ac{RLS} power model contribute most ($+0.068$, $+0.061$, and $+0.051$).
+the Lagrangian price, and the \ac{RLS} power model contribute most ($+0.072$, $+0.059$, and $+0.053$).
 Without change detection, the complexity estimate $\hat c$ is an exponential average that follows
 the step-to-step variation, so both the \ac{DVFS} selection and the energy forecast of the planner
-become noisier; the loss is largest in \emph{switch} ($+0.167$), and the \ac{QoS} violations rise
-from 0.07\% to 0.49\%. Replacing the Lagrangian price by switching between fixed driving modes (fast,
-energy-optimal, and budget, as in BA-EPD, but on the same models and estimators) costs $+0.061$,
-mostly under plant mismatch ($+0.088$ in \emph{mismatch}, $+0.083$ in \emph{combined}), and raises the
-reserve violations from 4.0\% to 7.9\%; the fixed modes also leave no room for the degradation prices.
-Without \ac{RLS}, the charge budget relies on the nominal model and fails under mismatch ($+0.090$ in
-\emph{combined}; reserve violations 8.9\%). Replacing the expected \ac{QoS} cost
-\eqref{eq:qos_cost} by the fixed complexity allowance of the baselines costs $+0.022$ and raises the
-\ac{QoS} violations from 0.07\% to 0.98\%, since a fixed allowance is either too small at high load
-or wastes power at low load. Replacing the cost-based selection of $\lambda$ by the smallest
-$\lambda$ that fits above the reserve (tier selection) costs $+0.010$, almost entirely in
-\emph{tight} ($+0.054$), since it cannot trade a small reserve shortfall against mission time.
-Removing the degradation cost ($w_D = 0$, Lag-RLS) increases the cost by $0.005$ ($[+0.004, +0.006]$),
-although the return does not contain the degradation itself: Lag-RLS drives 3.3\% faster (21.7
-vs.\ 22.4~min) but ends below the reserve more often (5.7\% vs.\ 4.0\%), in particular with an aged
-battery, and its capacity loss per mission is higher (30.86 vs.\ 30.64~ppm); the effect of $w_D$ on
-battery life is discussed in Section~\ref{sec:exp:longterm}. The remaining components are not shown in
-the figure. Removing the \ac{SOH} estimation costs $+0.005$ (see the battery-state information
-below). Speed probing has a small effect on average ($+0.012$) and pays off under plant mismatch
-($+0.024$ in \emph{combined}), whereas with the nominal plant its 90~s of off-optimal speeds cost
-slightly more than they gain; the loss factor has no measurable effect ($+0.0002$).
+become noisier; the loss is largest in \emph{switch} ($+0.176$), the \ac{QoS} violations rise
+from 0.07\% to 0.57\%, and the reserve violations from 4.3\% to 8.5\%. Without \ac{RLS}, the charge
+budget relies on the nominal model and fails under mismatch ($+0.093$ in \emph{combined}; reserve
+violations 8.8\%); with the nominal plant (\emph{tight}, \emph{degradation}), the variant is
+slightly better or on par ($-0.005$ and $0.000$), since the on-line correction then only adds estimation
+noise. Replacing the Lagrangian price by switching between fixed driving modes (fast,
+energy-optimal, and budget, as in BA-EPD, but on the same models and estimators) costs $+0.059$,
+mostly under plant mismatch ($+0.084$ in \emph{mismatch}, $+0.080$ in \emph{combined}; $-0.028$ in
+\emph{switch}), and raises the
+\ac{QoS} violations from 0.07\% to 0.17\%; the fixed modes also leave no room for the degradation
+prices. Replacing the expected \ac{QoS} cost \eqref{eq:qos_cost} by the fixed complexity allowance
+of the baselines costs $+0.025$ and raises the \ac{QoS} violations from 0.07\% to 1.06\%, since a
+fixed allowance is either too small at high load or wastes power at low load. Replacing the
+cost-based selection of $\lambda$ by the smallest $\lambda$ that fits above the reserve (tier
+selection) costs $+0.009$, almost entirely in \emph{tight} ($+0.051$), since it cannot trade a small
+reserve shortfall against mission time. Removing the degradation cost ($w_D = 0$, Lag-RLS) increases
+the cost by $0.006$ ($[+0.005, +0.007]$), although the return does not contain the degradation
+itself: Lag-RLS drives 3.0\% faster (21.7 vs.\ 22.4~min) but ends below the reserve more often
+(5.9\% vs.\ 4.3\%), in particular with an aged battery, and its capacity loss per mission is higher
+(30.86 vs.\ 30.66~ppm); only in \emph{switch}, where the charge is not binding, is the faster
+Lag-RLS better ($-0.015$). The effect of $w_D$ on battery life is discussed in
+Section~\ref{sec:exp:longterm}. The remaining components are not shown in the figure. Removing the
+\ac{SOH} estimation costs $+0.004$ (see the battery-state information below). Speed probing costs
+$+0.015$ on average when removed and pays off in \emph{combined} ($+0.030$), whereas with the
+nominal plant its 90~s of off-optimal speeds cost slightly more than they gain ($-0.008$ in
+\emph{tight}, $-0.006$ in \emph{degradation}); the loss factor has a negligible effect
+($+0.0003$).
 
 \paragraph{Sensors}
 We also give DARO sensors that a rover may have but our design does not require. With separate
 measurements of the motor and the computing power (1\% noise each), the \ac{RLS} fits the motor and
-the \ac{CPU} terms independently, yet the cost is unchanged ($-0.0002$, $[-0.0007, +0.0003]$). The
+the \ac{CPU} terms independently, yet the cost is practically unchanged ($-0.0006$, $[-0.0010, -0.0001]$). The
 total power $VI$ already identifies all three coefficients because the speed and the \ac{DVFS}
 level vary independently, and the remaining error of the motor coefficients comes from the thermal
 transient of the motor, which a separate measurement does not remove. Replacing the event count
 by the complexity inverted from the throughput model (linear in $f$, hence invertible for $c$ at
-$v > 0$) changes the cost by \textbf{XX} (\textbf{[XX, XX]}): both measurements identify the complexity
+$v > 0$) changes the cost by $-0.0001$ ($[-0.0004, +0.0002]$): both measurements identify the complexity
 level, and the remaining uncertainty is the step-to-step variation of the complexity, which neither
 measurement can predict. Hence the proposed methods need only the battery voltage and current and
 the event count per batch.
@@ -393,36 +406,37 @@ the event count per batch.
 \paragraph{Ablation under aging}
 Fig.~\ref{fig:exp_ablation_soh} shows how the variants of Fig.~\ref{fig:exp_ablation} behave as the
 battery ages. Down to \ac{SOH}~=~85\%, none of them ends below the reserve, and the cost of each
-variant rises in parallel with that of DARO. The differences appear at \ac{SOH}~$\leq$~82.5\%, where
-the energy-optimal mission ends close to the reserve. The degradation cost matters most here: DARO
-drives slower from the start and ends below the reserve in only 3\% of the missions at
-\ac{SOH}~=~80\%, whereas without it the violations rise to 30\% (cost 0.304 vs.\ 0.279). Without the
-Lagrangian price, the fixed modes violate the reserve in 10\% of the missions already at
-\ac{SOH}~=~82.5\% and in 30\% at \ac{SOH}~=~80\%; without change detection, the noisier energy
-forecast gives 10\% and 20\%. Tier selection of $\lambda$ ends below the reserve in 13\% of the
-missions at \ac{SOH}~=~80\% (cost 0.302): it keeps the fastest tier that fits the estimated budget.
-Without the expected \ac{QoS} cost, DARO avoids the reserve violations but at a higher cost in every
-\ac{SOH} level. Without \ac{RLS}, DARO has a slightly lower cost down to \ac{SOH}~=~85\% (0.247 vs.\
-0.249 at \ac{SOH}~=~100\%), since the plant is nominal and the on-line correction only adds estimation
-noise; its benefit lies in the \emph{mismatch} families.
+variant rises in parallel with that of DARO. The differences appear at \ac{SOH}~=~82.5\% and 80\%,
+where the energy-optimal mission approaches the reserve. The Lagrangian price and the degradation
+cost matter most here: DARO drives slower from the start and never ends below the reserve, whereas
+without the Lagrangian price, the fixed modes end below it in 17\% and 33\% of the missions (cost
+0.285 vs.\ 0.238 at \ac{SOH}~=~80\%), and without the degradation cost the violations rise to 30\%
+at \ac{SOH}~=~80\% (cost 0.265). Without change detection, the noisier energy forecast gives 13\%
+(cost 0.313), and tier selection of $\lambda$ gives 7\% (cost 0.242): it keeps the fastest tier
+that fits the estimated budget. Without the expected \ac{QoS} cost, the reserve is never violated,
+but the cost is higher at every \ac{SOH} level (0.240--0.262).
+Without \ac{RLS}, DARO drives slower (24.1 vs.\ 22.9~min) and has a slightly lower or equal cost down to
+\ac{SOH}~=~85\% (0.208 vs.\ 0.209 at \ac{SOH}~=~100\%), since the plant is nominal and the on-line
+correction only adds estimation noise; its benefit lies in the \emph{mismatch} families.
 
 \paragraph{Battery-state information}
 The value of the \ac{SOH} estimate is separated by DARO without it and with the true battery state
 (not shown in the figures). Without the estimate, DARO assumes \ac{SOH}~=~1 and overestimates the
-remaining energy; it ends below the reserve in 13\% of the missions at \ac{SOH}~=~80\% (3\% with the
-estimate), and its cost over all scenarios rises by $0.005$, mostly in the charge-limited
-\emph{tight} family ($+0.027$). The loss is small because the degradation cost already slows DARO down
-on an aged, deeply discharged battery (without it, the violations at \ac{SOH}~=~80\% reach 67\%). DARO with the true \ac{SOC} and
-\ac{SOH} avoids the reserve violations at \ac{SOH}~=~80\% completely, but its cost over all scenarios
-is only $0.001$ lower (reserve violations 3.8\% vs.\ 4.0\%), which quantifies the cost of estimating
-the battery state from noisy measurements of a mismatched cell.
+remaining energy; it ends below the reserve in 3\% of the missions at \ac{SOH}~=~80\% (none with the
+estimate), and its cost over all scenarios rises by $0.004$, mostly in the charge-limited
+\emph{tight} family ($+0.026$). Without the degradation cost as well (Lag-RLS w/o \ac{SOH}
+estimation), the violations at \ac{SOH}~=~80\% reach 67\%. DARO with the true \ac{SOC} and \ac{SOH}
+has no reserve violations at \ac{SOH}~=~80\% either, and its cost over all scenarios is only $0.001$
+lower (reserve violations 3.9\% vs.\ 4.3\%), which quantifies the cost of estimating the battery
+state from noisy measurements of a mismatched cell.
 
 % ---------------------------------------------------------------------
 \subsection{Computational Cost}
 \label{sec:exp:cost}
 
-The mean decision time of DARO is \textbf{XX}~ms per step in our Python implementation
-(\textbf{XX}~ms without the degradation cost). Tabulating the expected \ac{QoS} cost over $v\hat c$
-reduces the decision time by a factor of about 4 without changing any decision; the \ac{SOH}
+The mean decision time of DARO is 1.9~ms per step in our Python implementation
+(1.8~ms without the degradation cost; 1.2~ms for BA-EPD+SOH), measured with 18 benchmark processes
+in parallel on one desktop \ac{CPU}. Tabulating the expected \ac{QoS} cost over $v\hat c$
+reduces the decision time by a factor of 4--6 without changing any decision; the \ac{SOH}
 estimator and the planner account for most of the remaining time. The decision time is
-\textbf{two orders} of magnitude below the 1~s control period.
+more than two orders of magnitude below the 1~s control period.

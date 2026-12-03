@@ -1,37 +1,39 @@
-"""Measured perception workload (paper Table II): events per batch vs complexity and speed.
+"""Measured perception workload: events per batch of the event camera vs complexity and speed.
 
-    complexity   1.0   2.0   3.0   4.0   5.0  m/s
-    low (c=1)    12k   18k   24k   30k   36k
-    medium (c=2) 16k   24k   32k   40k   48k
-    high (c=3)   30k   40k   50k   60k   70k
+    speed [m/s]     0.5    1.0    1.5    2.0    2.5    3.0    3.5    4.0    4.5    5.0
+    low (c=1)      12.0   12.3   12.8   12.9   13.5   14.0   14.7   16.0   17.5   18.5  k
+    moderate (c=2) 15.7   16.6   17.4   18.4   20.0   21.3   23.4   27.3   34.0   40.7  k
+    high (c=3)     27.7   30.0   32.5   33.9   36.8   38.8   41.6   44.0   47.9   50.1  k
 
-Each row is linear in the speed, N = a_c + b_c v (a = 6k/8k/20k, b = 6k/8k/10k per m/s).
-Between levels the coefficients are interpolated linearly in c.
+Same table as envs/robot_env.py (EVENT_V, EVENT_N). Piecewise linear in the speed (linear
+extrapolation outside 0.5..5 m/s) and in the complexity (clipped to [1, 3]).
 """
 
 from __future__ import annotations
 
 import numpy as np
 
-SPEEDS = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
+SPEEDS = np.array([0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0])
 EVENTS_PER_BATCH = {
-    1.0: np.array([12e3, 18e3, 24e3, 30e3, 36e3]),
-    2.0: np.array([16e3, 24e3, 32e3, 40e3, 48e3]),
-    3.0: np.array([30e3, 40e3, 50e3, 60e3, 70e3]),
+    1.0: 1e3 * np.array([12.00, 12.27, 12.80, 12.87, 13.47, 14.00, 14.67, 16.00, 17.47, 18.53]),
+    2.0: 1e3 * np.array([15.73, 16.60, 17.40, 18.40, 20.00, 21.27, 23.40, 27.27, 34.00, 40.73]),
+    3.0: 1e3 * np.array([27.73, 30.00, 32.53, 33.87, 36.80, 38.80, 41.60, 44.00, 47.87, 50.13]),
 }
 ZONE_C = {'low': 1.0, 'medium': 2.0, 'high': 3.0}
 
-# Linear fit per level (exact for Table II): N = a + b v
-_COEF = {c: np.polyfit(SPEEDS, n, 1)[::-1] for c, n in EVENTS_PER_BATCH.items()}   # (a, b)
+
+def _interp_extrap(x: float, xp: np.ndarray, fp: np.ndarray) -> float:
+    i = int(np.clip(np.searchsorted(xp, x) - 1, 0, len(xp) - 2))
+    return float(fp[i] + (fp[i + 1] - fp[i]) * (x - xp[i]) / (xp[i + 1] - xp[i]))
 
 
 def target_events_per_batch(speed: float, complexity: float) -> float:
-    """Table II workload at any speed >= 0 and complexity in [1, 3] (clipped)."""
-    levels = np.array(sorted(_COEF))
+    """Measured workload at any speed >= 0 and complexity in [1, 3] (clipped)."""
+    levels = np.array(sorted(EVENTS_PER_BATCH))
     c = float(np.clip(complexity, levels[0], levels[-1]))
-    a = np.interp(c, levels, [_COEF[k][0] for k in levels])
-    b = np.interp(c, levels, [_COEF[k][1] for k in levels])
-    return float(max(0.0, a + b * max(0.0, float(speed))))
+    v = max(0.0, float(speed))
+    n = np.array([_interp_extrap(v, SPEEDS, EVENTS_PER_BATCH[k]) for k in levels])
+    return float(max(0.0, np.interp(c, levels, n)))
 
 
 def resample_events(ev: np.ndarray, n_target: int, width: int, height: int,

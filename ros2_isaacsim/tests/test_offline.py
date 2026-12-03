@@ -104,7 +104,7 @@ def test_workload_table():
     for c, row in EVENTS_PER_BATCH.items():
         for v, n in zip(SPEEDS, row):
             assert abs(target_events_per_batch(v, c) - n) < 1e-6, (c, v)
-    assert abs(target_events_per_batch(3.0, 2.5) - 41e3) < 1e-6
+    assert abs(target_events_per_batch(3.0, 2.5) - 0.5 * (21.27e3 + 38.80e3)) < 1e-6
     rng = np.random.default_rng(0)
     ev = np.zeros(1000, dtype=proto.EVENT_DTYPE)
     ev['t'] = np.sort(rng.random(1000) * 0.04)

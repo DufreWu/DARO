@@ -58,6 +58,11 @@ Network: PC and TX2 on the same wired LAN (the event stream is a few MB/s).
    ISAAC_PYTHON=~/miniconda3/envs/env_isaacsim/bin/python \
      bash simulator/launch_daro_sim.sh medium --headless
    ```
+   The route is a counter-clockwise circle (radius 9.5 m × `--route-scale` 2.5 = 23.75 m,
+   lap 149 m, start at (−R, 0) heading along the circle). `--circle-radius` changes the
+   radius; `--route-shape rect` restores the rounded rectangle of the AsyncMEC demo
+   (lap 152 m). Object counts scale with the lap length, so the density per metre is the
+   same for both shapes.
 3. **PC, nodes** (event camera + missions; arguments go to `pc/mission_node.py`):
    ```bash
    TX2_HOST=192.168.1.20 bash pc/launch_pc_nodes.sh \
@@ -138,11 +143,14 @@ End-to-end with a fake simulator (synthetic camera) and the TX2 agent in dry-run
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-python3 tx2/daro_tx2_agent.py --dry-run &
-python3 tests/fake_isaac_node.py --zone-order medium &
-python3 pc/event_camera_node.py --tx2-host 127.0.0.1 &
-python3 pc/mission_node.py --tx2-host 127.0.0.1 --policies Lag-RLS --seeds 0 --distance 150 --out /tmp/hil_test
+/usr/bin/python3 tx2/daro_tx2_agent.py --dry-run &
+/usr/bin/python3 tests/fake_isaac_node.py --zone-order medium &
+/usr/bin/python3 pc/event_camera_node.py --tx2-host 127.0.0.1 &
+/usr/bin/python3 pc/mission_node.py --tx2-host 127.0.0.1 --policies Lag-RLS --seeds 0 --distance 150 --out /tmp/hil_test
 ```
+
+Use the system Python (`/usr/bin/python3`, 3.12) with ROS sourced for all PC nodes: with
+conda active, `python3` is conda's interpreter, which has no `rclpy`.
 
 `pc/mission_node.py --no-tx2` replaces the TX2 by the throughput and power models
 (software-in-the-loop with Isaac Sim dynamics).

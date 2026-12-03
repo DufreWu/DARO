@@ -11,7 +11,7 @@ set -u
 export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-20}"
 export RMW_IMPLEMENTATION="${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}"
 TX2_HOST="${TX2_HOST:-192.168.1.20}"
-PC_PYTHON="${PC_PYTHON:-python3}"
+PC_PYTHON="${PC_PYTHON:-/usr/bin/python3}"   # system Python: rclpy (Jazzy) is built for 3.12, not conda
 DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 "${PC_PYTHON}" "${DIR}/event_camera_node.py" --tx2-host "${TX2_HOST}" --match-table &

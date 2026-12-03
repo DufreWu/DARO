@@ -219,9 +219,10 @@ class RobotParams:
     qos_ref: list[float] = field(default_factory=lambda: [25.0, 25.0])
     # Reward (see RobotEnv.reward_terms). E_d is energy per mission metre:
     #   E_d = w_energy * E_t / L   [J/m], so sum(E_d) = w_energy * (mission J/m).
-    # w_energy [1/(J/m)] = 3 / e_ref, with e_ref = 5.37 J/m (= 1.49 Wh/km, minimum
-    # cell-side energy per metre at C = 1 with the 'measured' P_comp(f, u) model, 3.3 m/s;
-    # was 5.17 J/m with the P_comp(v, c) table and 3.96 J/m with the legacy model).
+    # w_energy [1/(J/m)] = 3 / e_ref, with e_ref = 5.23 J/m (= 1.45 Wh/km, minimum
+    # energy per metre at C = 1 with the hybrid 'measured' P_comp(v, f, c) model and the
+    # measured event counts, 3.16 m/s; 5.22 J/m with the utilization-only P_comp(f, u) model,
+    # 5.37 J/m with that model and the linear event model, 3.96 J/m with the legacy model).
     # Then sum(E_d) ~ 3 at the energy-optimal speed for ANY L, and the per-second (myopic) optimum equals the per-mission
     # energy optimum: d/dv [w_U v - w_E P(v)] = 0  <=>  P'(v) = e_ref = P/v.
     # Stress normalised per mission: S_ref = stress_ref_s_per_km * L / 1000.
@@ -233,7 +234,7 @@ class RobotParams:
     # Progress utility: sum(U_t) = w_utility for a completed mission (pure progress,
     # no QoS factor; QoS is penalised separately by Q_d).
     w_utility: float = 2.0
-    w_energy: float = 3.0 / 5.37  # [1/(J/m)] = 3 / e_ref  (~0.559; was 3 / 5.17)
+    w_energy: float = 3.0 / 5.23  # [1/(J/m)] = 3 / e_ref  (~0.574; was 3 / 5.22)
     # Battery-stress proxy D_d: OFF in the main reward. It is not calibrated (low-SOC
     # gain is illustrative; C-rate aging is negligible at this pack's ~0.15 C) and it
     # would make the policy slow down at low SOC / SOH even when the charge suffices.
@@ -292,7 +293,7 @@ class RobotParams:
     # Acceleration term is NOT part of the fit (illustrative); 0 disables it.
     motor_accel_w_per_mps2: float = 1.5
     # Non-motor power model (see non_motor_power):
-    #   'measured' : P_comp(f, u) fitted to the energy-modelling tool (COMP_TABLE_*), which
+    #   'measured' : P_comp(v, f, c) from the energy-modelling tool table (COMP_TABLE_*), which
     #                covers the whole compute board incl. auxiliaries (aux_power_w unused);
     #                u = CPU utilization from the event load (cpu_utilization).
     #   'legacy'   : compute_base_w + compute_dynamic_w (f/2)^3 + aux_power_w.
@@ -440,14 +441,20 @@ COMP_TABLE_W = np.array([
     [9.54, 9.57, 9.57, 9.59, 10.09, 10.78, 10.79, 10.83, 11.68, 11.57],  # high
 ])
 
-# Computing power model P_comp(f, u) = P0 + K_U u f + compute_dynamic_w (f / 2)^3, with the CPU
-# utilization u = min(1, q_s N / (C f)): q_s = min(q_ref, q) batches/s served, N events per
-# batch, C events per second per GHz (the largest load of the table is u = 1). P0 and K_U are
-# fitted to COMP_TABLE_W at the QoS frequency f_q(v, c) (fit_compute_power; RMSE 0.52 W, max
-# 1.26 W). The table holds only f = f_q(v, c), so the frequency term at fixed utilization is not
-# identifiable from it: its coefficient is the DVFS slope of the earlier model (compute_dynamic_w).
-COMP_P0_W = 6.743                      # [W] board + auxiliaries
-COMP_K_U_W_PER_GHZ = 3.930             # [W/GHz] busy power per GHz at u = 1
+# Computing power model (hybrid): the measured table at the QoS frequency, corrected for the
+# served load and the DVFS level,
+#   P_comp(v, f, c) = P_tab(v, c) + K_U N(v, c) (q_s - q_ref) / C
+#                     + compute_dynamic_w [(f / 2)^3 - (f_q / 2)^3],
+# P_tab interpolated in v and c (clipped to the table range), f_q(v, c) the lowest DVFS level
+# meeting q_ref (the operating point of the table), q_s = min(q_ref, q(v, f, c)) the batches/s
+# served and N(v, c) the events per batch. Whenever the QoS is met, q_s = q_ref and the load term
+# vanishes (u f = q_ref N / C is fixed), so the table is reproduced exactly at f_q and only the
+# DVFS term changes with f; the load term lowers the power when the CPU cannot keep up.
+# K_U and C are from the utilization fit to the table (fit_compute_power: P0 + K_U u f +
+# compute_dynamic_w (f/2)^3, u = q_s N / (C f); RMSE 0.42 W), which a single workload-only
+# model cannot fit closer; the table holds only f = f_q, so the DVFS slope is compute_dynamic_w.
+COMP_P0_W = 6.583                      # [W] board + auxiliaries
+COMP_K_U_W_PER_GHZ = 5.535             # [W/GHz] busy power per GHz at u = 1
 EVENT_CAP_PER_GHZ = 1.5024e6           # [events/s/GHz] event-processing capacity C
 
 
@@ -461,14 +468,23 @@ def cpu_utilization(speed, freq_ghz, complexity, qos_ref: float):
 
 
 def measured_compute_power(speed, freq_ghz, complexity, p: 'RobotParams'):
-    """Compute-board power [W] P_comp(f, u) (see above), times compute_scale.
+    """Compute-board power [W] P_comp(v, f, c) (hybrid model, see above), times compute_scale.
 
     Accepts arrays in speed / freq_ghz (complexity scalar).
     """
+    v = np.maximum(0.0, np.asarray(speed, dtype=float))
     f = np.maximum(0.0, np.asarray(freq_ghz, dtype=float))
-    u = cpu_utilization(speed, f, complexity, max(p.qos_ref))
-    out = p.compute_scale * (COMP_P0_W + COMP_K_U_W_PER_GHZ * u * f
-                             + p.compute_dynamic_w * (f / 2.0) ** 3)
+    q_ref = float(max(p.qos_ref))
+    vc = np.clip(v, COMP_TABLE_V[0], COMP_TABLE_V[-1])
+    cc = float(np.clip(complexity, COMP_TABLE_C[0], COMP_TABLE_C[-1]))
+    rows = [np.interp(vc, COMP_TABLE_V, r) for r in COMP_TABLE_W]
+    k = min(int(np.searchsorted(COMP_TABLE_C, cc, side='right')) - 1, len(COMP_TABLE_C) - 2)
+    w = (cc - COMP_TABLE_C[k]) / (COMP_TABLE_C[k + 1] - COMP_TABLE_C[k])
+    p_tab = (1.0 - w) * rows[k] + w * rows[k + 1]
+    f_q = quantize_freq(throughput_freq_required(v, q_ref, cc))
+    q_s = np.minimum(q_ref, compute_throughput(v, np.maximum(f, 1e-3), complexity))
+    load = COMP_K_U_W_PER_GHZ * events_per_batch(v, complexity) * (q_s - q_ref) / EVENT_CAP_PER_GHZ
+    out = p.compute_scale * (p_tab + load + p.compute_dynamic_w * ((f / 2.0) ** 3 - (f_q / 2.0) ** 3))
     return float(out) if np.ndim(out) == 0 else out
 
 
@@ -552,26 +568,41 @@ def throughput_complexity(speed: float, freq_ghz: float, thr: float) -> Optional
     return float(_thr_load(freq_ghz, thr)) * THR_C_REF / speed
 
 
-# --- Perception workload: events per batch (paper Table II) -------------------------
-# Measured events per batch of the event camera at complexity c in {1, 2, 3} and speed v:
-# N = a(c) + b(c) v, exact for Table II (ros2_isaacsim/pc/daro_hil/workload.py). Between
-# and beyond the measured levels a and b are piecewise linear in c (linear extrapolation,
-# so that the per-step complexity c_t = c_bar u_t outside [1, 3] stays distinguishable).
+# --- Perception workload: events per batch (measured) ---------------------------------
+# Measured events per batch of the event camera at complexity c in {1, 2, 3} (low / moderate /
+# high) and speed v in 0.5..5 m/s (read off the measurement figure). N grows convexly with the
+# speed (moderate: 23k at 3.5 m/s, 41k at 5 m/s). In v and in c the table is interpolated
+# piecewise linearly and extrapolated linearly beyond its range, so that the per-step
+# complexity c_t = c_bar u_t outside [1, 3] stays distinguishable. N increases with c at every
+# speed, so c is identifiable from N (also at standstill).
+EVENT_V = np.array([0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0])
 EVENT_C = np.array([1.0, 2.0, 3.0])
-EVENT_A = np.array([6e3, 8e3, 20e3])    # events per batch at standstill
-EVENT_B = np.array([6e3, 8e3, 10e3])    # events per batch per m/s
+EVENT_N = 1e3 * np.array([
+    [12.00, 12.27, 12.80, 12.87, 13.47, 14.00, 14.67, 16.00, 17.47, 18.53],   # low
+    [15.73, 16.60, 17.40, 18.40, 20.00, 21.27, 23.40, 27.27, 34.00, 40.73],   # moderate
+    [27.73, 30.00, 32.53, 33.87, 36.80, 38.80, 41.60, 44.00, 47.87, 50.13],   # high
+])
 
 
-def _lin_extrap(x: float, xp: np.ndarray, fp: np.ndarray) -> float:
-    i = int(np.clip(np.searchsorted(xp, x) - 1, 0, len(xp) - 2))
-    return float(fp[i] + (fp[i + 1] - fp[i]) * (x - xp[i]) / (xp[i + 1] - xp[i]))
+def _interp_extrap(x, xp: np.ndarray, fp: np.ndarray):
+    """Piecewise-linear interpolation with linear extrapolation beyond [xp[0], xp[-1]]."""
+    x = np.asarray(x, dtype=float)
+    i = np.clip(np.searchsorted(xp, x) - 1, 0, len(xp) - 2)
+    return fp[i] + (fp[i + 1] - fp[i]) * (x - xp[i]) / (xp[i + 1] - xp[i])
+
+
+def _event_levels(speed):
+    """Events per batch of the three measured levels at the speed(s): shape (3,) + shape(speed)."""
+    v = np.maximum(0.0, np.asarray(speed, dtype=float))
+    return np.stack([_interp_extrap(v, EVENT_V, row) for row in EVENT_N])
 
 
 def events_per_batch(speed, complexity: float):
     """Events per batch the perception pipeline receives at (speed, complexity); arrays in speed."""
-    a = _lin_extrap(float(complexity), EVENT_C, EVENT_A)
-    b = _lin_extrap(float(complexity), EVENT_C, EVENT_B)
-    out = np.maximum(0.0, a + b * np.maximum(0.0, np.asarray(speed, dtype=float)))
+    lv = _event_levels(speed)
+    i = int(np.clip(np.searchsorted(EVENT_C, float(complexity)) - 1, 0, len(EVENT_C) - 2))
+    w = (float(complexity) - EVENT_C[i]) / (EVENT_C[i + 1] - EVENT_C[i])
+    out = np.maximum(0.0, lv[i] + w * (lv[i + 1] - lv[i]))
     return float(out) if np.ndim(out) == 0 else out
 
 
@@ -582,8 +613,7 @@ def events_complexity(speed: float, n_events: float) -> Optional[float]:
     """
     if not (n_events > 0.0 and math.isfinite(n_events)):
         return None
-    knots = EVENT_A + EVENT_B * max(0.0, float(speed))
-    return _lin_extrap(float(n_events), knots, EVENT_C)
+    return float(_interp_extrap(float(n_events), _event_levels(float(speed)), EVENT_C))
 
 class ECMBattery:
     """Constant-power 2RC ECM with exact first-order RC transitions."""

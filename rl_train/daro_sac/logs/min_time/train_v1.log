@@ -1,0 +1,26 @@
+[seed 1] step    9851 ep    20 L=1000 SOH=0.93 T/Tmin=1.88 done=1 qos=0.225 V=0.000 I=0.069 soc_end=0.054 lam=[1.0, 1.0, 1.0, 1.0] alpha=0.100 (1s)
+[seed 0] step   18484 ep    20 L=2000 SOH=0.85 T/Tmin=2.24 done=1 qos=0.001 V=0.000 I=0.000 soc_end=0.443 lam=[6.67, 1.99, 2.85, 6.81] alpha=0.019 (42s)
+[seed 2] step   22364 ep    20 L=2000 SOH=0.88 T/Tmin=1.87 done=1 qos=0.000 V=0.000 I=0.000 soc_end=0.592 lam=[6.29, 3.33, 2.7, 10.49] alpha=0.032 (62s)
+[seed 1] VAL step 25000: T/Tmin=2.844 done=0.78 qos=0.0238 V=0.0516 I=0.0001 soc=0.667 feasible=False score=389.583  *best*
+[seed 0] VAL step 25000: T/Tmin=3.643 done=0.72 qos=0.0000 V=0.0943 I=0.0000 soc=0.500 feasible=False score=335.926  *best*
+[seed 2] VAL step 25000: T/Tmin=3.004 done=0.67 qos=0.0000 V=0.1145 I=0.0000 soc=0.500 feasible=False score=355.485  *best*
+[seed 1] step   28235 ep    40 L=1000 SOH=0.88 T/Tmin=1.43 done=1 qos=0.000 V=0.000 I=0.024 soc_end=0.857 lam=[10.99, 3.33, 3.88, 13.87] alpha=0.042 (94s)
+[seed 2] step   47426 ep    40 L=2000 SOH=0.81 T/Tmin=1.58 done=1 qos=0.002 V=0.133 I=0.201 soc_end=0.041 lam=[8.25, 9.91, 9.78, 27.49] alpha=0.283 (187s)
+[seed 0] VAL step 50000: T/Tmin=2.895 done=0.83 qos=0.0044 V=0.0662 I=0.0092 soc=0.500 feasible=False score=314.231  *best*
+[seed 1] VAL step 50000: T/Tmin=2.783 done=0.83 qos=0.0000 V=0.1004 I=0.0071 soc=0.500 feasible=False score=346.315  *best*
+[seed 1] step   50325 ep    60 L=2000 SOH=0.94 T/Tmin=2.45 done=1 qos=0.000 V=0.019 I=0.037 soc_end=0.040 lam=[10.35, 5.19, 4.42, 29.37] alpha=0.087 (210s)
+[seed 2] VAL step 50000: T/Tmin=3.483 done=0.67 qos=0.0614 V=0.0585 I=0.0170 soc=0.611 feasible=False score=421.908
+[seed 0] step   52820 ep    40 L=5000 SOH=0.80 T/Tmin=3.48 done=1 qos=0.000 V=0.000 I=0.000 soc_end=0.179 lam=[9.02, 5.16, 3.93, 25.56] alpha=0.127 (219s)
+[seed 2] step   69920 ep    60 L=2000 SOH=0.92 T/Tmin=2.06 done=1 qos=0.051 V=0.000 I=0.000 soc_end=0.401 lam=[8.49, 14.37, 13.82, 46.49] alpha=0.406 (319s)
+[seed 0] step   74691 ep    60 L=2000 SOH=0.98 T/Tmin=2.34 done=1 qos=0.005 V=0.013 I=0.083 soc_end=0.039 lam=[9.08, 8.6, 5.85, 44.06] alpha=0.246 (334s)
+[seed 1] VAL step 75000: T/Tmin=2.670 done=0.67 qos=0.0086 V=0.0851 I=0.0338 soc=0.500 feasible=False score=357.635
+[seed 0] VAL step 75000: T/Tmin=3.265 done=0.89 qos=0.0194 V=0.0811 I=0.0170 soc=0.556 feasible=False score=374.525
+[seed 2] VAL step 75000: T/Tmin=4.328 done=0.56 qos=0.0196 V=0.0682 I=0.0081 soc=0.667 feasible=False score=409.566
+[seed 1] step   87665 ep    80 L=2000 SOH=0.85 T/Tmin=3.19 done=1 qos=0.000 V=0.067 I=0.021 soc_end=0.040 lam=[9.68, 9.0, 4.83, 45.5] alpha=0.224 (403s)
+[seed 1] VAL step 100000: T/Tmin=3.209 done=0.67 qos=0.0017 V=0.0732 I=0.0038 soc=0.500 feasible=False score=316.187  *best*
+[seed 0] VAL step 100000: T/Tmin=3.916 done=0.50 qos=0.0029 V=0.0823 I=0.0105 soc=0.667 feasible=False score=416.078
+[seed 2] VAL step 100000: T/Tmin=4.573 done=0.33 qos=0.0024 V=0.0854 I=0.0006 soc=0.833 feasible=False score=494.593
+[seed 2] step  100337 ep    80 L=2000 SOH=0.81 T/Tmin=2.27 done=1 qos=0.000 V=0.090 I=0.010 soc_end=0.043 lam=[9.11, 20.24, 14.84, 74.61] alpha=0.718 (496s)
+[seed 0] step  103571 ep    80 L=2000 SOH=0.91 T/Tmin=3.01 done=1 qos=0.032 V=0.054 I=0.031 soc_end=0.039 lam=[9.27, 14.07, 7.81, 75.18] alpha=0.676 (503s)
+/home/chenwu/miniconda3/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 6 leaked semaphore objects to clean up at shutdown: {'/mp-rhb2smuu', '/mp-j0mskb2c', '/mp-hqj4dcgj', '/mp-jtpxevdo', '/mp-5vf60521', '/mp-2_0xgz2k'}
+  warnings.warn(

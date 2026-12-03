@@ -1,0 +1,109 @@
+% =====================================================================
+% Motivation section. Figures from figures/motivation_5.ipynb,
+% figures/motivation_1.ipynb (motivation_1_distance.pdf) and
+% figures/motivation_3.ipynb. All results use the models of
+% Section~\ref{sec:exp:setup}. Requires graphicx and the acronym package.
+% =====================================================================
+
+\section{Motivation}
+\label{sec:motivation}
+
+The driving and the on-board computing of a rover draw on the same battery, and both the
+speed and the \ac{CPU} frequency determine how fast its energy is spent. We use the models of
+Section~\ref{sec:exp:setup} to show three effects that motivate a controller that adapts both
+knobs jointly to the battery state: (i) aging shortens the operation of both subsystems,
+(ii) whether this matters depends on the charge relative to the mission, and (iii) the best
+speed and \ac{CPU} frequency change with both the \ac{SOH} and the environmental complexity.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/motivation_5.pdf}
+  \caption{Operating time of a fully charged battery (\ac{SOC} 100\% to the 5\% reserve) under a
+  constant load. (a) Mechanical subsystem: speed varied at a fixed computing power of 4~W.
+  (b) Computational subsystem: \ac{CPU} frequency varied at 3~m/s (medium complexity).
+  Note the different y-axis ranges.}
+  \label{fig:motivation_endurance}
+\end{figure}
+
+\paragraph{Aging shortens the operation of both subsystems}
+Fig.~\ref{fig:motivation_endurance} shows how long a fully charged battery sustains a constant
+load. In the mechanical subsystem (a), the speed dominates the load: with a fresh battery, the
+operating time falls from 10.8~h at 1~m/s to 5.9~h at 3~m/s and 2.5~h at 5~m/s. In the
+computational subsystem (b), raising the \ac{CPU} frequency from 0.50 to 2.04~GHz at 3~m/s
+shortens the operating time by about 10\% (from 4.35 to 3.93~h). Aging affects both subsystems in
+the same way: at \ac{SOH}~=~90\% and 80\%, every operating point loses about 11\% and 21\% of its
+operating time. The loss slightly exceeds the capacity fade, since the higher internal resistance
+of the aged cell also dissipates more energy, most at high loads (21.3\% at 5~m/s vs.\ 20.9\% at
+1~m/s for \ac{SOH}~=~80\%). Hence, the same speed and frequency cost an aged battery a larger share
+of its charge, and a controller that plans with the nominal capacity overestimates how long the
+rover can operate.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/motivation_1_distance.pdf}
+  \caption{Effect of the mission length from the same \ac{SOC} reading (0.33, medium
+  complexity, \ac{CPU} at the lowest frequency that meets the \ac{QoS}). (a) Feasible speed regions, i.e., the
+  speeds at which the battery completes the mission above the 5\% reserve (darkest: feasible at
+  every \ac{SOH}; lighter: only at \ac{SOH}~$\geq$~90\% or at 100\%; gray: infeasible at every \ac{SOH}); (b) minimum feasible
+  mission time, i.e., at the fastest feasible speed, up to the longest mission the battery can
+  complete ($\times$).
+  The bars above (b) classify the mission length per \ac{SOH} as energy-sufficient (the maximum
+  speed of 5~m/s is feasible), energy-constrained (the energy limits the feasible speeds), or
+  infeasible.}
+  \label{fig:motivation_distance}
+\end{figure}
+
+\paragraph{Aging matters when the charge is tight for the mission}
+Whether the reduced capacity changes the best decision depends on the short-term state, i.e., on
+the remaining charge relative to the mission. Fig.~\ref{fig:motivation_distance} starts every
+mission from the same \ac{SOC} reading of 0.33, as a battery management system that reports the
+\ac{SOC} relative to the actual capacity would show for a fresh and for an aged battery. For short
+missions, the \ac{SOH} is irrelevant: up to 5.5~km, every speed between 1 and 5~m/s completes the
+mission at every \ac{SOH}, and up to 7.6~km, the rover can drive at 5~m/s at every \ac{SOH}, so the
+minimum feasible mission time is the same (Fig.~\ref{fig:motivation_distance}(b)).
+As the mission gets longer, the feasible speeds shrink towards the energy-optimal speed of about
+3~m/s, at which the battery reaches its longest mission (13.0, 11.5 and 10.2~km at \ac{SOH}~=~100\%,
+90\% and 80\%). The fast speeds disappear first, and they disappear earlier the more the battery
+has aged: 5~m/s is feasible up to 9.8~km with a fresh battery but only up to 7.6~km at
+\ac{SOH}~=~80\%. For a 10~km mission, the feasible speeds shrink from 1.65--4.90~m/s at
+\ac{SOH}~=~100\% to 2.05--4.25~m/s at 90\% and 2.80--3.30~m/s at 80\%, so the speed that is best
+for a fresh battery drives the aged battery below its reserve. The \ac{SOH} must therefore be
+considered together with the \ac{SOC} and the mission, rather than through a fixed safety margin.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/motivation_3.pdf}
+  \caption{Energy per distance vs.\ throughput of the speed--frequency configurations for a 10~km
+  mission from the same \ac{SOC} reading (0.33) at (a) low, (b) medium and (c) high
+  complexity. Each point is one configuration (darker: higher \ac{CPU} frequency). Shaded:
+  \ac{QoS} requirement ($q \geq 25$~batch/s); dashed: energy per distance available above the 5\%
+  reserve at each \ac{SOH}; stars: fastest feasible configuration at each \ac{SOH}.}
+  \label{fig:motivation_config}
+\end{figure*}
+
+\paragraph{Speed and frequency must be co-adapted to the battery and the workload}
+Fig.~\ref{fig:motivation_config} shows every combination of speed and \ac{CPU} frequency for a
+10~km mission. A configuration is feasible if it meets the \ac{QoS} requirement (shaded) and its
+energy per distance lies below the budget of the battery (dashed). The perception workload sets
+the minimum frequency for each speed, because the number of events per batch grows with both
+the speed and the complexity; at 5~m/s, the \ac{QoS} requires 0.81, 1.27 and 1.88~GHz at low,
+medium and high complexity. The \ac{SOH} hardly changes the energy per distance of a configuration
+(by less than 1\%), but it lowers the budget from 7.16 to 6.37 and 5.63~J/m at \ac{SOH}~=~100\%,
+90\% and 80\%, and thus cuts the feasible region from above. As a result, the fastest feasible
+configuration (stars) differs in both speed and frequency for every \ac{SOH} and complexity level.
+At low complexity, it moves from 5.0~m/s at 0.81~GHz to 4.5~m/s and 4.0~m/s at 0.65~GHz; at
+medium complexity, from 5.0~m/s at 1.27~GHz to 4.0~m/s at 1.11~GHz and 3.0~m/s at 0.96~GHz. At
+high complexity, the computing load leaves little room: the fastest feasible configuration drops
+from 5.0~m/s at 1.88~GHz to 4.0~m/s at 1.42~GHz, and at \ac{SOH}~=~80\%, no configuration both
+meets the \ac{QoS} and completes the mission. The number of feasible configurations shrinks
+accordingly, e.g., from 52 to 32 and 3 of 55 \ac{QoS}-feasible configurations at medium complexity.
+Neither knob can therefore be tuned in isolation: lowering the speed reduces the required
+frequency, and the best trade-off depends on both the long-term battery state and the
+current workload.
+
+\paragraph{Summary}
+These observations call for a controller that (i) estimates the \ac{SOH} on-line and plans the
+remaining energy with the actual capacity and resistance, (ii) trades mission time against
+energy only as much as the remaining charge relative to the mission requires, and (iii) selects
+the speed and the \ac{CPU} frequency jointly for the current complexity. Section~\ref{sec:method}
+presents such a controller.

@@ -7,6 +7,7 @@
 %   A. Problem Formulation  B. Real-Time Loop (estimator, decision-making)
 %   C. Lagrangian Planner (safe energy budget, Lagrangian optimization)
 % =====================================================================
+\input{paper/method_estimation}
 
 \section{Methodology}
 \label{sec:method}
@@ -58,16 +59,21 @@ $q_{\mathrm{ref}}$ in at most a fraction $\rho = 5\%$ of the steps.
 \paragraph{Power and throughput models}
 The electrical load power $P$ is the sum of the motor power, which depends on the
 speed, and the computing and auxiliary power $P_{\mathrm{c}}$, which depends on the \ac{CPU}
-frequency and the \ac{CPU} utilization $\mathrm{util}$~\cite{REF},
+frequency and the \ac{CPU} utilization $\mathrm{util}$~\cite{REF}. It is measured at the
+\ac{QoS}-limited frequency $f_q(v, c)$, the lowest \ac{DVFS} level that meets $q_{\mathrm{ref}}$, as
+$\bar P_{\mathrm{c}}(v, c)$, and corrected for other frequencies,
 \begin{equation}
-  P_{\mathrm{c}}(f, \mathrm{util}) = P_0 + k_{\mathrm{util}}\, \mathrm{util}\, f + k_f f^3,
-  \qquad \mathrm{util} = \min\!\Big(1, \frac{q_{\mathrm{s}} N}{C f}\Big),
+  P_{\mathrm{c}}(v, f, c) = \bar P_{\mathrm{c}}(v, c)
+  + k_{\mathrm{util}} \big(\mathrm{util}\, f - \mathrm{util}_q f_q\big) + k_f \big(f^3 - f_q^3\big),
+  \qquad \mathrm{util} = \frac{q_{\mathrm{s}} N}{C f},
   \label{eq:pc}
 \end{equation}
 where $q_{\mathrm{s}} = \min(q, q_{\mathrm{ref}})$ is the processed batch rate, $N$ the number of
-events per batch (see the event model below), and $C$ the event-processing capacity per unit
-frequency. For a given workload, a higher frequency lowers the utilization but raises the
-frequency-dependent power, and the utilization grows with the speed and the complexity through $N$.
+events per batch (see the event model below), $C$ the event-processing capacity per unit
+frequency, and $\mathrm{util}_q = q_{\mathrm{ref}} N / (C f_q)$ the utilization at $f_q$. Since
+$\mathrm{util}\, f = q_{\mathrm{s}} N / C$, the utilization term vanishes whenever the \ac{QoS} is met:
+a higher frequency then lowers the utilization but raises the frequency-dependent power $k_f f^3$.
+Below $f_q$, the \ac{CPU} processes fewer batches and draws correspondingly less power.
 The throughput model
 $q = A - B s^{p} + (G + D s^{r})(f - f_{\mathrm{ref}})$, with the processing load
 $s = v c / c_{\mathrm{ref}}$, decreases with the speed and the complexity and increases linearly with $f$.
@@ -76,8 +82,8 @@ when the complexity fluctuates.
 
 \paragraph{Event model}
 The perception pipeline counts the events in every batch it processes. The number of events per
-batch grows with the complexity and the speed, $N = a(c) + b(c)\,v$, where $a(c)$ and $b(c)$ are
-increasing and piecewise linear in $c$ and fitted to measurements. Since $N$ increases strictly
+batch $N(v, c)$ grows with the complexity and the speed; it is measured at each complexity level
+on a speed grid and interpolated piecewise linearly in $v$ and $c$. Since $N$ increases strictly
 with $c$ at any speed, the model can be inverted for the complexity,
 \begin{equation}
   c = N^{-1}(v, N),
@@ -500,4 +506,4 @@ penalty \eqref{eq:qos_cost} is read from its table and updated only when $\hat c
 The planner repeats the search for $|\Lambda|$ prices every $T_p$ steps, and the \ac{SOH} estimator
 evaluates $|\mathcal{H}|$ voltage predictions per step. The cost per step is therefore
 $\mathcal{O}(|\mathcal{V}||\mathcal{F}| + |\mathcal{H}| + |\Lambda||\mathcal{V}||\mathcal{F}|/T_p)$, and the mean
-decision time in our Python implementation is about \textbf{XX}~ms, well below the 1~s control period.
+decision time in our Python implementation is about 1.9~ms, well below the 1~s control period.
