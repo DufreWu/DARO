@@ -9,7 +9,7 @@
 \label{sec:motivation}
 
 The driving and the on-board computing of a rover draw on the same battery, and both the
-speed and the \ac{CPU} frequency determine how fast its energy is spent. We use the models of
+speed and the \ac{CPU} frequency determine how fast its energy is spent. We use the simulation models of
 Section~\ref{sec:exp:setup} to show three effects that motivate a controller that adapts both
 knobs jointly to the battery state: (i) aging shortens the operation of both subsystems,
 (ii) whether this matters depends on the charge relative to the mission, and (iii) the best
@@ -17,7 +17,7 @@ speed and \ac{CPU} frequency change with both the \ac{SOH} and the environmental
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\columnwidth]{figures/motivation_5.pdf}
+  \includegraphics[width=\columnwidth]{motivation_5.pdf}
   \caption{Operating time of a fully charged battery (\ac{SOC} 100\% to the 5\% reserve) under a
   constant load. (a) Mechanical subsystem: speed varied at a fixed computing power of 4~W.
   (b) Computational subsystem: \ac{CPU} frequency varied at 3~m/s (medium complexity).
@@ -40,7 +40,7 @@ rover can operate.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\columnwidth]{figures/motivation_1_distance.pdf}
+  \includegraphics[width=\columnwidth]{motivation_1_distance.pdf}
   \caption{Effect of the mission length from the same \ac{SOC} reading (0.33, medium
   complexity, \ac{CPU} at the lowest frequency that meets the \ac{QoS}). (a) Feasible speed regions, i.e., the
   speeds at which the battery completes the mission above the 5\% reserve (darkest: feasible at
@@ -58,21 +58,21 @@ Whether the reduced capacity changes the best decision depends on the short-term
 the remaining charge relative to the mission. Fig.~\ref{fig:motivation_distance} starts every
 mission from the same \ac{SOC} reading of 0.33, as a battery management system that reports the
 \ac{SOC} relative to the actual capacity would show for a fresh and for an aged battery. For short
-missions, the \ac{SOH} is irrelevant: up to 5.5~km, every speed between 1 and 5~m/s completes the
-mission at every \ac{SOH}, and up to 7.6~km, the rover can drive at 5~m/s at every \ac{SOH}, so the
+missions, the \ac{SOH} is irrelevant: up to 5.6~km, every speed between 1 and 5~m/s completes the
+mission at every \ac{SOH}, and up to 8.2~km, the rover can drive at 5~m/s at every \ac{SOH}, so the
 minimum feasible mission time is the same (Fig.~\ref{fig:motivation_distance}(b)).
 As the mission gets longer, the feasible speeds shrink towards the energy-optimal speed of about
-3~m/s, at which the battery reaches its longest mission (13.0, 11.5 and 10.2~km at \ac{SOH}~=~100\%,
+3~m/s, at which the battery reaches its longest mission (13.0, 11.6 and 10.2~km at \ac{SOH}~=~100\%,
 90\% and 80\%). The fast speeds disappear first, and they disappear earlier the more the battery
-has aged: 5~m/s is feasible up to 9.8~km with a fresh battery but only up to 7.6~km at
-\ac{SOH}~=~80\%. For a 10~km mission, the feasible speeds shrink from 1.65--4.90~m/s at
-\ac{SOH}~=~100\% to 2.05--4.25~m/s at 90\% and 2.80--3.30~m/s at 80\%, so the speed that is best
+has aged: 5~m/s is feasible up to 10.6~km with a fresh battery but only up to 8.2~km at
+\ac{SOH}~=~80\%. For a 10~km mission, the feasible speeds shrink from 1.60--5.00~m/s at
+\ac{SOH}~=~100\% to 2.00--4.65~m/s at 90\% and 2.75--3.60~m/s at 80\%, so the speed that is best
 for a fresh battery drives the aged battery below its reserve. The \ac{SOH} must therefore be
 considered together with the \ac{SOC} and the mission, rather than through a fixed safety margin.
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/motivation_3.pdf}
+  \includegraphics[width=\textwidth]{motivation_3.pdf}
   \caption{Energy per distance vs.\ throughput of the speed--frequency configurations for a 10~km
   mission from the same \ac{SOC} reading (0.33) at (a) low, (b) medium and (c) high
   complexity. Each point is one configuration (darker: higher \ac{CPU} frequency). Shaded:

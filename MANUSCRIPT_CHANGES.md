@@ -1,5 +1,14 @@
 # Manuscript changes (T-ASE revision)
 
+> **Status (2026-12-05):** implemented in `paper/` in T-ASE format.
+> - Master file: `paper/main.tex` (IEEEtran journal, Note to Practitioners, Index Terms).
+> - New sections: `introduction.tex` and `conclusion.tex`.
+> - Bibliography: `references.bib`.
+> - New figures: `figures/tase_figures.py` (`*_tase.pdf`).
+> - Cluster-CI numbers: `logs/tase_p0_fixed/paper_numbers.md`.
+> - **Author decision: SOH-Grid is not included in the manuscript for now.** The code (`methods/budget_grid.py`) and its results remain in the repository, and the paragraphs below that mention SOH-Grid were not implemented.
+> - Open items: references marked `\citeneeded{...}` in red, four incomplete bib entries, authors and affiliation, and the page count (18 pages in the Latin Modern compile check; Times not installed locally).
+
 Every change below is backed by a P0 issue (`P0_ISSUES.md`) and by numbers from `logs/tase_p0_fixed/`.
 The repository contains only `paper/motivation.tex`, `paper/method.tex` and `paper/experiments.tex`. The title, abstract, introduction, conclusion and Note to Practitioners are therefore given as drafted replacement text.
 
