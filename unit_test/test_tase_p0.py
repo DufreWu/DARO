@@ -176,5 +176,25 @@ class Fallback(unittest.TestCase):
             self.assertGreater(pol.diag['budget_plans'], 0)
 
 
+@unittest.skipUnless(__import__('os').environ.get('TASE_SLOW'), 'slow (35 km mission); set TASE_SLOW=1')
+class AgedFullSoh(unittest.TestCase):
+    """P0-G5 (OPEN): on an aged, fully charged pack the low-biased SOH estimate drives DARO into
+    budget mode, which GT-SOH avoids. Marked expectedFailure until the estimator is fixed; when
+    this test starts passing (unexpected success), the issue is resolved."""
+
+    @unittest.expectedFailure
+    def test_estimated_soh_does_not_trigger_budget_mode(self):
+        from evaluation.robust_aged_full import suite, BASE_SEED
+        S = suite()
+        k = [s.name for s in S].index('soh0.80_c2_k1')
+        cls, over, _ = POLICIES['DA-Lag-RLS (w=16000)']
+        cfg = dict(EVAL_CONFIG, **over)
+        pol = cls(make_robot(cfg), cfg)
+        m = run_episode(make_env(cfg, S[k]), pol, seed=BASE_SEED + 1000 * k, charge_c_rate=cfg['charge_c_rate'],
+                        options=S[k].options())
+        self.assertEqual(pol.diag['budget_plans'], 0)
+        self.assertLess(m['qos_viol_pct'], 5.0)
+
+
 if __name__ == '__main__':
     unittest.main()

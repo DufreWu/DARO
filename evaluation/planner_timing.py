@@ -54,29 +54,37 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--every', type=int, default=8, help='use every k-th scenario')
     ap.add_argument('--out', default='logs/paper/benchmark_tp/timing.json')
+    ap.add_argument('--policies', nargs='+', default=None)
+    ap.add_argument('--deadline-ms', type=float, default=1000.0, help='control period')
     args = ap.parse_args()
     suite = build_suite()[::args.every]
     names = ['DARO Tp=1', 'DARO Tp=2', 'DARO Tp=5', 'DA-Lag-RLS (w=16000)', 'DARO Tp=20',
-             'DARO Tp=30', 'DARO Tp=60', 'DARO Tp=inf']
+             'DARO Tp=30', 'DARO Tp=60', 'DARO Tp=inf'] if args.policies is None else args.policies
     res = {}
     for n in names:
         cls, over, _ = POLICIES[n]
         cfg = dict(EVAL_CONFIG, **over)
         steps, plans, changes = [], [], []
         for k, sc in enumerate(suite):
-            pr = _Probe(cls(make_robot(cfg), cfg))
+            pol = cls(make_robot(cfg), cfg)
+            pr = _Probe(pol) if hasattr(pol, '_plan_lag') else _Probe.__new__(_Probe)
+            if not hasattr(pol, '_plan_lag'):             # baselines: step timing only
+                pr.pol, pr.steps, pr.plans, pr.lams = pol, [], [], []
             run_episode(make_env(cfg, sc), pr, seed=EVAL_CONFIG['seed'] + 1000 * k,
                         charge_c_rate=cfg['charge_c_rate'], options=sc.options())
             steps += pr.steps
             plans += pr.plans
             changes.append(sum(a != b for a, b in zip(pr.lams, pr.lams[1:])))
-        s, p = 1e3 * np.array(steps), 1e3 * np.array(plans)
-        res[n] = dict(step_mean_ms=float(s.mean()), step_p99_ms=float(np.percentile(s, 99)),
-                      step_max_ms=float(s.max()), plan_mean_ms=float(p.mean()),
-                      plans_per_step=len(p) / len(s), n_steps=len(s),
+        s, p = 1e3 * np.array(steps), 1e3 * np.array(plans if plans else [np.nan])
+        res[n] = dict(step_mean_ms=float(s.mean()), step_median_ms=float(np.median(s)),
+                      step_p95_ms=float(np.percentile(s, 95)), step_p99_ms=float(np.percentile(s, 99)),
+                      step_max_ms=float(s.max()), plan_mean_ms=float(np.nanmean(p)),
+                      plan_p99_ms=float(np.nanpercentile(p, 99)) if plans else float('nan'),
+                      deadline_misses=int((s > args.deadline_ms).sum()),
+                      plans_per_step=len(plans) / len(s), n_steps=len(s),
                       lam_changes_per_mission=float(np.mean(changes)), n_missions=len(changes))
         print(f"{n:<22} step {s.mean():.2f} ms (p99 {np.percentile(s, 99):.2f}, max {s.max():.1f})"
-              f"  plan {p.mean():.2f} ms x {len(p) / len(s):.3f}/step"
+              f"  plan {np.nanmean(p):.2f} ms x {len(plans) / len(s):.3f}/step"
               f"  lam changes {np.mean(changes):.1f}/mission", flush=True)
     with open(args.out, 'w') as f:
         json.dump(res, f, indent=1)

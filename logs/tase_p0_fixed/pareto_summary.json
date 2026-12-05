@@ -1,0 +1,51 @@
+{
+ "QoS-EPD": {
+  "time_completed_min": 20.773672222222224,
+  "reserve_viol": 5.666666666666666,
+  "energy_kj": 23.369326582030435,
+  "qos_viol_pct": 1.8797729954397255,
+  "delta_soh_ppm": 33.85843095590869
+ },
+ "BA-EPD": {
+  "time_completed_min": 17.426847222222225,
+  "reserve_viol": 14.0,
+  "energy_kj": 24.36077048065343,
+  "qos_viol_pct": 1.5068608572840025,
+  "delta_soh_ppm": 34.80772756653507
+ },
+ "BA-EPD+SOH": {
+  "time_completed_min": 17.846979320987653,
+  "reserve_viol": 10.24074074074074,
+  "energy_kj": 24.23269583986333,
+  "qos_viol_pct": 1.592133522921777,
+  "delta_soh_ppm": 34.7106761164639
+ },
+ "SOH-Grid": {
+  "time_completed_min": 14.38317239103256,
+  "reserve_viol": 31.01111111111111,
+  "energy_kj": 27.40245565597335,
+  "qos_viol_pct": 1.1575208250294353,
+  "delta_soh_ppm": 38.02108156053496
+ },
+ "Lag-RLS": {
+  "time_completed_min": 18.19349290123457,
+  "reserve_viol": 6.772222222222223,
+  "energy_kj": 23.92381266727974,
+  "qos_viol_pct": 0.36981627387350197,
+  "delta_soh_ppm": 34.39755699285285
+ },
+ "DARO": {
+  "time_completed_min": 18.9042737654321,
+  "reserve_viol": 5.238888888888889,
+  "energy_kj": 23.67287933201505,
+  "qos_viol_pct": 0.3871983048358867,
+  "delta_soh_ppm": 34.151721640092674
+ },
+ "Oracle (privileged)": {
+  "time_completed_min": 18.85611666666667,
+  "reserve_viol": 5.044444444444444,
+  "energy_kj": 23.528343218770427,
+  "qos_viol_pct": 0.4264341593156358,
+  "delta_soh_ppm": 33.97614818929523
+ }
+}
