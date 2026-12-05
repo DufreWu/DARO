@@ -80,6 +80,11 @@ POLICIES = {
     'DARO split power':    (DegAwareLagRLS, dict(BMS, deg_weight=16000.0, lag_power='split'), 'variant'),
     'DARO throughput c':   (DegAwareLagRLS, dict(BMS, deg_weight=16000.0, c_source='throughput'), 'variant'),
     'DARO (full info)':    (DegAwareLagRLS, dict(FULL, deg_weight=16000.0, lag_soh='obs'), 'variant'),
+    # planner-period sensitivity (T_p = baseline_replan_s steps; T_p = 10 is DA-Lag-RLS (w=16000));
+    # 'inf' plans lam once at mission start. Run separately: --out logs/paper/benchmark_tp
+    **{f'DARO Tp={tp}': (DegAwareLagRLS, dict(BMS, deg_weight=16000.0,
+                                               baseline_replan_s=10**9 if tp == 'inf' else tp), 'variant')
+       for tp in (1, 2, 5, 20, 30, 60, 'inf')},
     'BA-EPD (full info)':  (BatteryAwareEPD, FULL, 'reference'),
     'Lag-RLS (full info)': (LagRLSEPD, dict(FULL, lag_soh='obs'), 'reference'),
     'Oracle-obs':          ('oracle', dict(BMS, observe_c=True), 'reference'),
@@ -114,9 +119,9 @@ class _Timed:
         return a
 
 
-def _episode(name, sc, k, i, n_seed_base):
+def _episode(name, sc, k, i, n_seed_base, extra=None):
     cls, over, _ = POLICIES[name]
-    cfg = dict(EVAL_CONFIG, **{x: y for x, y in over.items() if x != 'observe_c'})
+    cfg = dict(EVAL_CONFIG, **{x: y for x, y in over.items() if x != 'observe_c'}, **(extra or {}))
     seed = n_seed_base + 1000 * k + i
     if cls == 'oracle':
         best = None
@@ -140,15 +145,15 @@ def _episode(name, sc, k, i, n_seed_base):
 
 
 def _scenario_job(args):
-    k, names, n_eps, families, seed = args
+    k, names, n_eps, families, seed, extra = args
     sc = build_suite(families)[k]
-    return [_episode(n, sc, k, i, seed) for n in names for i in range(n_eps)]
+    return [_episode(n, sc, k, i, seed, extra) for n in names for i in range(n_eps)]
 
 
-def run(n_eps: int, out: str, workers: int, families, names, seed=None):
+def run(n_eps: int, out: str, workers: int, families, names, seed=None, extra=None):
     suite = build_suite(families)
     seed = EVAL_CONFIG['seed'] if seed is None else seed
-    jobs = [(k, names, n_eps, families, seed) for k in range(len(suite))]
+    jobs = [(k, names, n_eps, families, seed, extra) for k in range(len(suite))]
     t0 = time.time()
     rows = []
     with Pool(workers) as p:
@@ -289,6 +294,8 @@ def main():
     ap.add_argument('--ref', default='BA-EPD+SOH', help='reference for paired differences')
     ap.add_argument('--seed', type=int, default=None,
                     help=f"base seed (default test seed {EVAL_CONFIG['seed']}; validation: 2024)")
+    ap.add_argument('--set', nargs='+', default=[], metavar='KEY=VAL',
+                    help='config overrides for all policies and the environment, e.g. w_energy=0.29')
     ap.add_argument('--report-only', action='store_true')
     ap.add_argument('--inputs', nargs='+', default=None,
                     help='report-only: merge raw.jsonl of several runs (same seeds)')
@@ -304,7 +311,11 @@ def main():
     else:
         print(f'{len(build_suite(args.families))} scenarios x {len(args.policies)} policies x '
               f'{args.episodes} seeds, {args.workers} workers')
-        rows = run(args.episodes, args.out, args.workers, args.families, args.policies, args.seed)
+        extra = {kv.split('=', 1)[0]: float(kv.split('=', 1)[1]) for kv in args.set}
+        if extra:
+            print(f'overrides: {extra}')
+        rows = run(args.episodes, args.out, args.workers, args.families, args.policies, args.seed,
+                   extra)
     report(rows, args.families, args.ref, args.out)
 
 

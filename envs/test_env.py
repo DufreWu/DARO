@@ -83,6 +83,9 @@ def make_robot(config: dict) -> RobotParams:
             lo, hi = robot.cell_aging_shape
             robot.cell_aging_shape = (1.0 + k * (lo - 1.0), 1.0 + k * (hi - 1.0))
     robot.mission_distance_m = float(config.get('mission_distance_m', robot.mission_distance_m))
+    for k in ('w_time', 'w_energy', 'w_qos', 'w_reserve'):   # cost weights (sensitivity study)
+        if k in config:
+            setattr(robot, k, float(config[k]))
     robot.max_steps = episode_max_steps(config, robot)
     return robot
 

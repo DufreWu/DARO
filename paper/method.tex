@@ -20,6 +20,9 @@ estimates the battery loss factor, the complexity level and the battery state (\
 and the \ac{DVFS} level that minimize a cost per meter.
 The \emph{Lagrangian planner} runs every 10~steps: it computes the safe energy budget from the
 estimated \ac{SOC} and \ac{SOH} and selects the energy price $\lambda^\ast$ used by the decision-making.
+The split follows the timescales of the information: the complexity changes from step to step,
+whereas the charge budget and the \ac{SOH} that determine $\lambda^\ast$ change over minutes
+(the planner period is examined in Section~\ref{sec:exp:tp}).
 We first formulate the problem (Section~\ref{sec:method:problem}) and then describe the
 real-time loop (Section~\ref{sec:method:rt}) and the planner (Section~\ref{sec:method:planner}).
 
@@ -240,15 +243,15 @@ The mission objective trades travel time, energy, \ac{QoS} shortfalls and the te
 \end{aligned}
   \label{eq:objective}
 \end{equation}
-where $T_m$ is the mission time, $T_{\mathrm{ref}} = L / v_{\mathrm{ref}}$, $E = \int P\,dt$ is the
-load energy, $\psi_t = \mathbb{1}[q_t < q_{\mathrm{ref}}] + [1 - q_t/q_{\mathrm{ref}}]^+$ penalizes
-each \ac{QoS} shortfall by its occurrence and its depth, $\mathrm{SOC}_{\mathrm{cut}}$ is the cutoff \ac{SOC} at which the battery
+where $T_m$ is the mission time, $T_{\mathrm{ref}} = L / v_{\mathrm{ref}}$, $E = \int V_{\mathrm{oc}} I\,dt$ is the
+energy drawn from the cell (the load energy $\int P\,dt$ plus the losses in the cell resistances), $\psi_t = \mathbb{1}[q_t < q_{\mathrm{ref}}] + [1 - q_t/q_{\mathrm{ref}}]^+$ penalizes
+each \ac{QoS} shortfall by its occurrence and its depth, $\mathrm{SOC}_{\mathrm{cut}} = 2\%$ is the cutoff \ac{SOC} at which the battery
 is considered depleted and the mission fails, and
 $\phi(\mathrm{SOC}_{\mathrm{end}}) = \min\!\big(1, \max(0, \mathrm{SOC}_{\mathrm{res}} - \mathrm{SOC}_{\mathrm{end}}) / \mathrm{SOC}_{\mathrm{res}}\big)$
 penalizes ending the mission below the reserve $\mathrm{SOC}_{\mathrm{res}} = 5\%$.
 Writing time and energy as integrals over the travelled distance $s$,
-$T_m = \int_0^L ds / v$ and $E = \int_0^L e\,ds$ with the energy per meter
-$e = P / v$, makes the problem a distance-domain optimal control problem.
+$T_m = \int_0^L ds / v$ and $E = \int_0^L \eta\, e\,ds$ with the load energy per meter
+$e = P / v$ and the ratio $\eta$ of cell to load energy (estimated in Section~\ref{sec:method:estimation}), makes the problem a distance-domain optimal control problem.
 
 \paragraph{Degradation-aware objective}
 The objective \eqref{eq:objective} only covers the current mission. To account for the
@@ -260,6 +263,9 @@ battery's long-term cost, DARO adds the predicted capacity loss of the mission,
 where $w_D$ is the cost of one full battery life (from \ac{SOH}~=~1 to the end-of-life
 $\mathrm{SOH}_{\mathrm{EOL}}$) and $\Delta\mathrm{SOH}$ is the capacity loss \eqref{eq:dsoh} of the
 mission and the subsequent recharge. For $w_D = 0$, DARO reduces to Lag-RLS.
+$J_{\mathrm{DA}}$ is the objective of the controller only: all methods, including DARO, are
+evaluated by $J$ (Section~\ref{sec:exp:setup}), and the capacity loss is reported separately, so
+the degradation term does not enter the comparison in DARO's favor.
 
 \paragraph{Decomposition}
 The \ac{SOC} constraint couples all steps of the mission, whereas the \ac{QoS} constraint and the

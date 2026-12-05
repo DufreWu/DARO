@@ -87,9 +87,29 @@ varies by $\pm 10\%$ (uniform, $\delta = 0.1$) from step to step around its leve
 The complexity level is not known to the controllers and may change during a mission
 (\emph{switch} family); the controllers estimate it on-line from the measured event count as the
 estimated complexity level $\hat c$ (Section~\ref{sec:method:estimation}).
-The cost weights are $w_T = 1$, $w_E = 3/e_{\mathrm{ref}}$ with $e_{\mathrm{ref}} = 5.23$~J/m,
-$w_Q = 3$, and $w_R = 5$, and the \ac{QoS} may be violated in at most $\rho = 5\%$ of the steps.
-We report the return $R = -J$ (higher is better) and, in the figures, the cost $-R$.
+The \ac{QoS} may be violated in at most $\rho = 5\%$ of the steps.
+
+\paragraph{Evaluation cost}
+All methods are evaluated by the objective $J$ of \eqref{eq:objective}, without the degradation
+term of $J_{\mathrm{DA}}$, plus a penalty for an incomplete mission:
+\begin{equation}
+  J_{\mathrm{eval}} = J + w_U \Big(1 - \frac{d}{L}\Big) + w_F\, \mathbb{1}[\text{fail}],
+  \label{eq:jeval}
+\end{equation}
+where $d \leq L$ is the travelled distance, and a mission fails if the \ac{SOC} reaches
+$\mathrm{SOC}_{\mathrm{cut}}$, a current or voltage limit of the battery is hit, or the time limit
+$1.2\,L / v_{\min}$ is exceeded. Each term is normalized per mission so that it does not depend on
+$L$: the time term is $T_m / T_{\mathrm{ref}}$ with $T_{\mathrm{ref}} = L / v_{\mathrm{ref}}$ and
+$v_{\mathrm{ref}} = 3.3$~m/s (the energy-optimal speed at $c = 1$), the energy term is $w_E E / L$ with
+$w_E = 3 / e_{\mathrm{ref}}$ and $e_{\mathrm{ref}} = 5.23$~J/m (the minimum energy per meter), so that
+it equals 3 for energy-optimal driving, and the \ac{QoS} and reserve terms are dimensionless. The weights
+are $w_T = 1$, $w_Q = 3$, $w_R = 5$, $w_U = 2$, and $w_F = 12$. We report the return
+$R = 4 - J_{\mathrm{eval}}$ (higher is better), where the constant comes from the reward of the simulator
+and cancels in every comparison, and, in the figures, the cost $-R = J_{\mathrm{eval}} - 4$.
+DARO and Lag-RLS use $w_T$, $w_E$, and $w_R$ in their planner, whereas the rule-based baselines
+have no weights; Table~\ref{tab:metrics} therefore also reports the time, energy, \ac{QoS}
+violations, reserve violations, and capacity loss separately, and Table~\ref{tab:weights} repeats the comparison with
+other weights.
 
 \paragraph{Measurement realism}
 All controllers observe the battery as a deployed system would. The \ac{SOC} is coulomb-counted
@@ -252,6 +272,49 @@ gain comes from the joint speed--frequency selection with the expected \ac{QoS} 
 complexity change detection. In \emph{degradation} ($+0.019$; $+0.051$ over BA-EPD), DARO has the
 lowest cost at every \ac{SOH}, and the difference grows with the most aged batteries, where the
 charge becomes the binding constraint (Section~\ref{sec:exp:aging}).
+
+% Numbers from logs/paper/weights/report.md (logs/paper/weights/run.sh; python -m evaluation.weight_sensitivity).
+\begin{table}[t]
+\centering
+\caption{Sensitivity to the cost weights: each weight of $J_{\mathrm{eval}}$ halved or doubled, in
+DARO's planner and in the evaluation (1590 missions each). Cost $-R$ of DARO and of the best baseline,
+and their paired difference (95\% confidence interval; $< 0$ = DARO better).}
+\label{tab:weights}
+\footnotesize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Weights & DARO & Best baseline & $\Delta$ (95\% CI) \\
+\midrule
+Nominal & 0.467 & 0.555 (QoS-EPD) & $-0.088$ $[-0.094, -0.082]$ \\
+$w_T \times 0.5$ & $-0.020$ & 0.041 (QoS-EPD) & $-0.061$ $[-0.066, -0.055]$ \\
+$w_T \times 2$ & 1.380 & 1.501 (BA-EPD+SOH) & $-0.120$ $[-0.134, -0.108]$ \\
+$w_E \times 0.5$ & $-1.284$ & $-1.186$ (BA-EPD+SOH) & $-0.098$ $[-0.110, -0.086]$ \\
+$w_E \times 2$ & 3.922 & 4.005 (QoS-EPD) & $-0.083$ $[-0.090, -0.077]$ \\
+$w_Q \times 0.5$ & 0.466 & 0.539 (QoS-EPD) & $-0.073$ $[-0.079, -0.068]$ \\
+$w_Q \times 2$ & 0.469 & 0.586 (QoS-EPD) & $-0.117$ $[-0.125, -0.110]$ \\
+$w_R \times 0.5$ & 0.447 & 0.532 (QoS-EPD) & $-0.085$ $[-0.090, -0.081]$ \\
+$w_R \times 2$ & 0.505 & 0.600 (QoS-EPD) & $-0.095$ $[-0.105, -0.087]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Sensitivity to the cost weights}
+Since DARO plans with the weights of the evaluation cost, whereas the rule-based baselines have no
+weights, we repeat the comparison with each of $w_T$, $w_E$, $w_Q$, and $w_R$ halved or doubled, in both
+DARO's planner and the evaluation (Table~\ref{tab:weights}). The trajectories of the baselines do
+not change; only their cost does. DARO has the lowest cost in all nine settings, and its paired
+difference to every baseline is negative with a confidence interval that excludes zero; the smallest
+margin is $-0.061$ against QoS-EPD when time is cheap ($w_T \times 0.5$). The best baseline changes
+with the weights: QoS-EPD, which drives energy-optimally, is the best baseline when time is cheap or
+energy is expensive, and BA-EPD+SOH, which drives fast, when time is expensive or energy is cheap. DARO
+follows the weights instead: it drives slower and uses less energy when time is cheap or energy is
+expensive (23.2 and 23.0~min), and faster when time is expensive (20.9~min), where using part of the
+reserve is worth the time saved (reserve violations 9.4\%). The \ac{QoS} and reserve weights hardly
+change DARO's operation, since it rarely violates the \ac{QoS} (0.07\% of the steps) and its reserve
+violations occur mostly in \emph{tight}, where in part of the scenarios even the energy-optimal mission
+does not fit above the reserve.
+The gain of DARO is therefore not an artifact of a particular weighting.
 
 % ---------------------------------------------------------------------
 \subsection{Adaptation to Battery Aging}
@@ -429,6 +492,54 @@ estimation), the violations at \ac{SOH}~=~80\% reach 67\%. DARO with the true \a
 has no reserve violations at \ac{SOH}~=~80\% either, and its cost over all scenarios is only $0.001$
 lower (reserve violations 3.9\% vs.\ 4.3\%), which quantifies the cost of estimating the battery
 state from noisy measurements of a mismatched cell.
+
+% ---------------------------------------------------------------------
+% Numbers from logs/paper/benchmark_tp (python -m evaluation.benchmark --out logs/paper/benchmark_tp
+% --policies 'DA-Lag-RLS (w=16000)' 'DARO Tp=1' ... 'DARO Tp=inf'; T_p = 10 reproduces
+% benchmark_events exactly) and logs/paper/benchmark_tp/timing.json (python -m evaluation.planner_timing).
+\subsection{Planner Period}
+\label{sec:exp:tp}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/exp_tp.pdf}
+  \caption{DARO ($w_D = 16000$) vs.\ the planner period $T_p$ ($T_p = \infty$: $\lambda^\ast$ selected
+  once at the mission start). Tested periods: $T_p \in \{1, 2, 5, 10, 20, 30, 60, \infty\}$~s. (a) Change in cost
+  $\Delta(-R)$ relative to $T_p = 10$~s (paired over all 1590 missions, 95\% confidence interval;
+  positive = worse) and (b) mean decision time per step (single process; every eighth scenario,
+  one seed).}
+  \label{fig:exp_tp}
+\end{figure}
+
+The two timescales follow from the information each layer uses. The speed and the \ac{DVFS} level
+must follow the complexity, which changes from step to step, whereas the energy price
+$\lambda^\ast$ depends on the remaining distance, the charge budget above the reserve, and the
+\ac{SOH}, which change over minutes. To test whether this separation is necessary, we vary the planner
+period $T_p$ from one control step (a single timescale) to a price selected only once at the mission start
+($T_p = \infty$, i.e., an offline plan executed by the real-time loop), with the same scenarios and seeds
+(Fig.~\ref{fig:exp_tp}).
+
+Without replanning ($T_p = \infty$), the cost rises by $0.0076$ and the reserve violations by
+almost half (4.3\% to 6.2\%). The price chosen at the start relies on the initial estimates
+($\widehat{\mathrm{SOH}} = 1$, nominal power model, before the speed probing) and is never corrected, so the rover
+drives faster (22.10 vs.\ 22.35~min) and overspends the charge once the estimates converge: the
+reserve violations rise from 0.8\% to 3.8\% in \emph{combined}, where the plant differs from the
+nominal model, the cost rises by $0.041$ in \emph{tight}, and at \ac{SOH}~=~80\% 3.3\% of the
+missions end below the reserve (none for $T_p \leq 60$~s). The mission-level loop must therefore be closed on the
+estimated battery state.
+
+Replanning at every step ($T_p = 1$~s) does not help either: the cost is $0.0034$ higher than at
+$T_p = 10$~s ($[+0.0028, +0.0040]$), and it decreases monotonically up to $T_p = 10$~s. At every step the price
+follows the step-to-step noise of $\hat c$, $\hat\eta$, and $\widehat{\mathrm{SOC}}$, so $\lambda^\ast$ changes
+49 times per mission instead of 16 at $T_p = 10$~s and 3.7 at $T_p = 60$~s (every eighth scenario, one seed), and the speed
+command chatters between neighboring schedules without a better forecast of the remaining energy.
+Between $T_p = 5$ and 60~s, the cost changes by less than $0.0004$, and the mission time and the
+reserve violations are practically unchanged, so the result does not depend on a tuned period; we use
+$T_p = 10$~s, which reacts to a change of the complexity level or the battery state within 10~s
+in a mission of about 20~min. The planner call takes 2.4~ms; at $T_p = 1$~s it triples the
+mean decision time (3.15 vs.\ 1.05~ms, Fig.~\ref{fig:exp_tp}b), whereas the 99th percentile, the step that contains a planner call, is about
+3.3~ms for every finite $T_p$. On our desktop \ac{CPU} the computation is therefore not what limits $T_p$;
+on an embedded processor, the factor of three in the mean load remains.
 
 % ---------------------------------------------------------------------
 \subsection{Computational Cost}

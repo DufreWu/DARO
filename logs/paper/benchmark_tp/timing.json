@@ -1,0 +1,82 @@
+{
+ "DARO Tp=1": {
+  "step_mean_ms": 3.154432051542663,
+  "step_p99_ms": 3.402050733566284,
+  "step_max_ms": 147.32789294794202,
+  "plan_mean_ms": 2.353326147554367,
+  "plans_per_step": 1.0,
+  "n_steps": 26494,
+  "lam_changes_per_mission": 48.95,
+  "n_missions": 20
+ },
+ "DARO Tp=2": {
+  "step_mean_ms": 1.9899898592254541,
+  "step_p99_ms": 3.375173937529325,
+  "step_max_ms": 8.705517742782831,
+  "plan_mean_ms": 2.3718081765984196,
+  "plans_per_step": 0.5001698946653075,
+  "n_steps": 26487,
+  "lam_changes_per_mission": 43.05,
+  "n_missions": 20
+ },
+ "DARO Tp=5": {
+  "step_mean_ms": 1.2872200184247813,
+  "step_p99_ms": 3.3481665328145023,
+  "step_max_ms": 10.013484861701727,
+  "plan_mean_ms": 2.3968485116412186,
+  "plans_per_step": 0.20027186225645674,
+  "n_steps": 26484,
+  "lam_changes_per_mission": 28.4,
+  "n_missions": 20
+ },
+ "DA-Lag-RLS (w=16000)": {
+  "step_mean_ms": 1.0469262249241327,
+  "step_p99_ms": 3.3355773612856865,
+  "step_max_ms": 11.679141316562891,
+  "plan_mean_ms": 2.399669065622849,
+  "plans_per_step": 0.10039675042508975,
+  "n_steps": 26465,
+  "lam_changes_per_mission": 16.2,
+  "n_missions": 20
+ },
+ "DARO Tp=20": {
+  "step_mean_ms": 0.9287238957055202,
+  "step_p99_ms": 3.3101142430678006,
+  "step_max_ms": 17.862186301499605,
+  "plan_mean_ms": 2.4111411073820643,
+  "plans_per_step": 0.050445888754534464,
+  "n_steps": 26464,
+  "lam_changes_per_mission": 7.4,
+  "n_missions": 20
+ },
+ "DARO Tp=30": {
+  "step_mean_ms": 0.8928389357477122,
+  "step_p99_ms": 3.3080364763736725,
+  "step_max_ms": 9.05401911586523,
+  "plan_mean_ms": 2.429424887397765,
+  "plans_per_step": 0.03371381056769219,
+  "n_steps": 26458,
+  "lam_changes_per_mission": 5.75,
+  "n_missions": 20
+ },
+ "DARO Tp=60": {
+  "step_mean_ms": 0.8525990195457158,
+  "step_p99_ms": 3.2584851887077093,
+  "step_max_ms": 9.322445839643478,
+  "plan_mean_ms": 2.4378897830332935,
+  "plans_per_step": 0.017090139140955838,
+  "n_steps": 26448,
+  "lam_changes_per_mission": 3.7,
+  "n_missions": 20
+ },
+ "DARO Tp=inf": {
+  "step_mean_ms": 0.812036272423774,
+  "step_p99_ms": 0.9220149414613841,
+  "step_max_ms": 11.647917330265045,
+  "plan_mean_ms": 2.4836851749569178,
+  "plans_per_step": 0.0007676953784738216,
+  "n_steps": 26052,
+  "lam_changes_per_mission": 0.0,
+  "n_missions": 20
+ }
+}

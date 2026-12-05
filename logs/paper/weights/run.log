@@ -1,0 +1,225 @@
+=== wT_x0.5: w_time=0.5
+159 scenarios x 5 policies x 10 seeds, 18 workers
+overrides: {'w_time': 0.5}
+  20/159 scenarios (84 s)
+  40/159 scenarios (135 s)
+  60/159 scenarios (228 s)
+  80/159 scenarios (322 s)
+  100/159 scenarios (403 s)
+  120/159 scenarios (487 s)
+  140/159 scenarios (570 s)
+7950 episodes -> logs/paper/weights/wT_x0.5/raw.jsonl (635 s)
+## Return per family (mean [95% CI]); higher is better
+
+
+## Paired difference in return vs BA-EPD+SOH (mean [95% CI]); > 0 = better than BA-EPD+SOH
+
+
+## Short-term and long-term metrics (all scenarios)
+
+
+## Long term: ageing battery, same mission and charge (degradation family)
+
+
+## Charge-limited missions (tight family): R / reserve viol % by SOH x k
+
+
+## Long-term objective J = return - w * dSOH / (1 - SOH_EOL) (mean over all scenarios)
+
+=== wT_x2: w_time=2.0
+159 scenarios x 5 policies x 10 seeds, 18 workers
+overrides: {'w_time': 2.0}
+  20/159 scenarios (104 s)
+  40/159 scenarios (148 s)
+  60/159 scenarios (228 s)
+  80/159 scenarios (320 s)
+  100/159 scenarios (411 s)
+  120/159 scenarios (482 s)
+  140/159 scenarios (566 s)
+7950 episodes -> logs/paper/weights/wT_x2/raw.jsonl (618 s)
+## Return per family (mean [95% CI]); higher is better
+
+
+## Paired difference in return vs BA-EPD+SOH (mean [95% CI]); > 0 = better than BA-EPD+SOH
+
+
+## Short-term and long-term metrics (all scenarios)
+
+
+## Long term: ageing battery, same mission and charge (degradation family)
+
+
+## Charge-limited missions (tight family): R / reserve viol % by SOH x k
+
+
+## Long-term objective J = return - w * dSOH / (1 - SOH_EOL) (mean over all scenarios)
+
+=== wE_x0.5: w_energy=0.2868068833652007
+159 scenarios x 5 policies x 10 seeds, 18 workers
+overrides: {'w_energy': 0.2868068833652007}
+  20/159 scenarios (112 s)
+  40/159 scenarios (153 s)
+  60/159 scenarios (237 s)
+  80/159 scenarios (322 s)
+  100/159 scenarios (399 s)
+  120/159 scenarios (503 s)
+  140/159 scenarios (645 s)
+7950 episodes -> logs/paper/weights/wE_x0.5/raw.jsonl (718 s)
+## Return per family (mean [95% CI]); higher is better
+
+
+## Paired difference in return vs BA-EPD+SOH (mean [95% CI]); > 0 = better than BA-EPD+SOH
+
+
+## Short-term and long-term metrics (all scenarios)
+
+
+## Long term: ageing battery, same mission and charge (degradation family)
+
+
+## Charge-limited missions (tight family): R / reserve viol % by SOH x k
+
+
+## Long-term objective J = return - w * dSOH / (1 - SOH_EOL) (mean over all scenarios)
+
+=== wE_x2: w_energy=1.1472275334608029
+159 scenarios x 5 policies x 10 seeds, 18 workers
+overrides: {'w_energy': 1.1472275334608029}
+  20/159 scenarios (140 s)
+  40/159 scenarios (179 s)
+  60/159 scenarios (287 s)
+  80/159 scenarios (397 s)
+  100/159 scenarios (466 s)
+  120/159 scenarios (548 s)
+  140/159 scenarios (645 s)
+7950 episodes -> logs/paper/weights/wE_x2/raw.jsonl (711 s)
+## Return per family (mean [95% CI]); higher is better
+
+
+## Paired difference in return vs BA-EPD+SOH (mean [95% CI]); > 0 = better than BA-EPD+SOH
+
+
+## Short-term and long-term metrics (all scenarios)
+
+
+## Long term: ageing battery, same mission and charge (degradation family)
+
+
+## Charge-limited missions (tight family): R / reserve viol % by SOH x k
+
+
+## Long-term objective J = return - w * dSOH / (1 - SOH_EOL) (mean over all scenarios)
+
+=== wQ_x0.5: w_qos=1.5
+159 scenarios x 5 policies x 10 seeds, 18 workers
+overrides: {'w_qos': 1.5}
+  20/159 scenarios (122 s)
+  40/159 scenarios (155 s)
+  60/159 scenarios (245 s)
+  80/159 scenarios (361 s)
+  100/159 scenarios (498 s)
+  120/159 scenarios (609 s)
+  140/159 scenarios (703 s)
+7950 episodes -> logs/paper/weights/wQ_x0.5/raw.jsonl (772 s)
+## Return per family (mean [95% CI]); higher is better
+
+
+## Paired difference in return vs BA-EPD+SOH (mean [95% CI]); > 0 = better than BA-EPD+SOH
+
+
+## Short-term and long-term metrics (all scenarios)
+
+
+## Long term: ageing battery, same mission and charge (degradation family)
+
+
+## Charge-limited missions (tight family): R / reserve viol % by SOH x k
+
+
+## Long-term objective J = return - w * dSOH / (1 - SOH_EOL) (mean over all scenarios)
+
+=== wQ_x2: w_qos=6.0
+159 scenarios x 5 policies x 10 seeds, 18 workers
+overrides: {'w_qos': 6.0}
+  20/159 scenarios (121 s)
+  40/159 scenarios (164 s)
+  60/159 scenarios (253 s)
+  80/159 scenarios (348 s)
+  100/159 scenarios (428 s)
+  120/159 scenarios (522 s)
+  140/159 scenarios (605 s)
+7950 episodes -> logs/paper/weights/wQ_x2/raw.jsonl (664 s)
+## Return per family (mean [95% CI]); higher is better
+
+
+## Paired difference in return vs BA-EPD+SOH (mean [95% CI]); > 0 = better than BA-EPD+SOH
+
+
+## Short-term and long-term metrics (all scenarios)
+
+
+## Long term: ageing battery, same mission and charge (degradation family)
+
+
+## Charge-limited missions (tight family): R / reserve viol % by SOH x k
+
+
+## Long-term objective J = return - w * dSOH / (1 - SOH_EOL) (mean over all scenarios)
+
+=== wR_x0.5: w_reserve=2.5
+159 scenarios x 5 policies x 10 seeds, 18 workers
+overrides: {'w_reserve': 2.5}
+  20/159 scenarios (111 s)
+  40/159 scenarios (145 s)
+  60/159 scenarios (231 s)
+  80/159 scenarios (316 s)
+  100/159 scenarios (394 s)
+  120/159 scenarios (482 s)
+  140/159 scenarios (560 s)
+7950 episodes -> logs/paper/weights/wR_x0.5/raw.jsonl (618 s)
+## Return per family (mean [95% CI]); higher is better
+
+
+## Paired difference in return vs BA-EPD+SOH (mean [95% CI]); > 0 = better than BA-EPD+SOH
+
+
+## Short-term and long-term metrics (all scenarios)
+
+
+## Long term: ageing battery, same mission and charge (degradation family)
+
+
+## Charge-limited missions (tight family): R / reserve viol % by SOH x k
+
+
+## Long-term objective J = return - w * dSOH / (1 - SOH_EOL) (mean over all scenarios)
+
+=== wR_x2: w_reserve=10.0
+159 scenarios x 5 policies x 10 seeds, 18 workers
+overrides: {'w_reserve': 10.0}
+  20/159 scenarios (112 s)
+  40/159 scenarios (148 s)
+  60/159 scenarios (231 s)
+  80/159 scenarios (318 s)
+  100/159 scenarios (397 s)
+  120/159 scenarios (481 s)
+  140/159 scenarios (561 s)
+7950 episodes -> logs/paper/weights/wR_x2/raw.jsonl (621 s)
+## Return per family (mean [95% CI]); higher is better
+
+
+## Paired difference in return vs BA-EPD+SOH (mean [95% CI]); > 0 = better than BA-EPD+SOH
+
+
+## Short-term and long-term metrics (all scenarios)
+
+
+## Long term: ageing battery, same mission and charge (degradation family)
+
+
+## Charge-limited missions (tight family): R / reserve viol % by SOH x k
+
+
+## Long-term objective J = return - w * dSOH / (1 - SOH_EOL) (mean over all scenarios)
+
+ALL_DONE
