@@ -74,6 +74,7 @@ def make_robot(config: dict) -> RobotParams:
         robot.meas_voltage_noise_v = float(config.get('meas_voltage_noise_v', 0.015))
         robot.meas_current_noise_frac = float(config.get('meas_current_noise_frac', 0.01))
         robot.bms_current_gain_err = float(config.get('bms_current_gain_err', 0.01))
+        robot.bms_soc0_err = float(config.get('bms_soc0_err', 0.0))
         robot.cell_variation = True
         k = float(config.get('cell_var_scale', 1.0))   # scales the cell-variation ranges
         if k != 1.0:

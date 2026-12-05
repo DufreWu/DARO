@@ -278,6 +278,8 @@ class RobotParams:
     meas_voltage_noise_v: float = 0.0       # terminal-voltage sensor noise (std) [V]
     meas_current_noise_frac: float = 0.0    # current sensor noise (std, fraction of |I|)
     bms_current_gain_err: float = 0.0       # BMS coulomb-counter gain error ~ U(+-x) per episode
+    bms_soc0_err: float = 0.0               # [T-ASE robustness] BMS initial-SOC error ~ U(+-x) per
+                                            # episode (0 = exact SOC0 at rest, the legacy setting)
     # Per-episode true-cell variation (controllers only know the nominal ECM / OCV):
     cell_variation: bool = False
     cell_r0_scale: tuple = (0.8, 1.3)       # R0 multiplier ~ U
@@ -807,6 +809,8 @@ class RobotEnv(_Base):
                               aging_shape=float(r.uniform(*p.cell_aging_shape)))
         self._i_gain = (1.0 + float(r.uniform(-p.bms_current_gain_err, p.bms_current_gain_err))
                         if p.bms_current_gain_err > 0 else 1.0)
+        self._soc0_err = (float(r.uniform(-p.bms_soc0_err, p.bms_soc0_err))
+                          if p.bms_soc0_err > 0 else 0.0)   # drawn only if enabled: legacy RNG stream kept
         if options and 'cell' in options:
             self._cell = dict(options['cell'] or {})
         if options:
@@ -859,7 +863,7 @@ class RobotEnv(_Base):
         L = max(float(self.robot.mission_distance_m), 1e-9)
         vals += [L, max(0.0, L - self.distance_m) / L]
         if self.robot.battery_obs == 'bms':
-            vals[2] = float(np.clip(self.soc_init - self.charge_drawn_as
+            vals[2] = float(np.clip(self.soc_init + getattr(self, '_soc0_err', 0.0) - self.charge_drawn_as
                                     / (self.ecm_params.eta * self.robot.Q_n), 0.0, 1.0))
             vals[3] = 1.0   # SOH unknown: nominal
         elif self.robot.battery_obs != 'true':

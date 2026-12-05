@@ -36,6 +36,7 @@ import numpy as np
 from . import EVAL_CONFIG
 from methods import ASMFBaseline, QoSAwareEPD, BatteryAwareEPD, BAEPDSohEstimate, LagRLSEPD
 from methods.degradation_aware import DegAwareLagRLS
+from methods.budget_grid import SohBudgetGrid
 from .lifetime import missions_to_eol
 from .metrics import run_episode
 from methods.oracle import LagrangianOracle, LAM_GRID
@@ -85,6 +86,13 @@ POLICIES = {
     **{f'DARO Tp={tp}': (DegAwareLagRLS, dict(BMS, deg_weight=16000.0,
                                                baseline_replan_s=10**9 if tp == 'inf' else tp), 'variant')
        for tp in (1, 2, 5, 20, 30, 60, 'inf')},
+    # --- T-ASE P0 additions (run: --out logs/tase_p0_fixed/...) ---------------------
+    'DARO GT-SOH':         (DegAwareLagRLS, dict(BMS, deg_weight=16000.0, lag_soh='truth'), 'variant'),
+    'DARO fixed lambda=0': (DegAwareLagRLS, dict(BMS, deg_weight=16000.0, lag_lambda_fixed=0.0), 'variant'),
+    'DARO w/o deg prices': (DegAwareLagRLS, dict(BMS, deg_weight=16000.0, deg_prices=False), 'variant'),
+    'DARO w/o deg planner': (DegAwareLagRLS, dict(BMS, deg_weight=16000.0, deg_plan=False), 'variant'),
+    'SOH-Grid':            (SohBudgetGrid, BMS, 'baseline'),
+    'DARO legacy fallback': (DegAwareLagRLS, dict(BMS, deg_weight=16000.0, lag_fallback='legacy'), 'variant'),
     'BA-EPD (full info)':  (BatteryAwareEPD, FULL, 'reference'),
     'Lag-RLS (full info)': (LagRLSEPD, dict(FULL, lag_soh='obs'), 'reference'),
     'Oracle-obs':          ('oracle', dict(BMS, observe_c=True), 'reference'),
@@ -92,6 +100,9 @@ POLICIES = {
 }
 METRICS = ('return', 'completed', 'mission_time_s', 'energy_kj', 'qos_viol_pct',
            'reserve_viol', 'final_soc', 'delta_soh_ppm', 'fd_cycle')
+# T-ASE P0-C/F separated metrics (evaluation/metrics.separated_metrics); recorded when present.
+METRICS_EXTRA = ('j_time', 'j_energy', 'j_qos', 'j_reserve', 'j_exec', 'j_da', 'reserve_short',
+                 'min_soc', 'qos_depth_mean', 'qos_viol_max_run_s', 'ok_all')
 
 
 class _Timed:
@@ -131,14 +142,20 @@ def _episode(name, sc, k, i, n_seed_base, extra=None):
                             seed=seed, charge_c_rate=cfg['charge_c_rate'], options=sc.options())
             if best is None or m['return'] > best['return']:
                 best = m
-        m, dt = best, float('nan')
+        m, dt, diag = best, float('nan'), None
     else:
         pol = _Timed(cls(make_robot(cfg), cfg))
         env = make_env(cfg, sc)
         m = run_episode(env, pol, seed=seed, charge_c_rate=cfg['charge_c_rate'],
                         options=sc.options())
         dt = 1e6 * pol.t / max(pol.n, 1)
+        diag = getattr(pol.pol, 'diag', None)
     row = {x: float(m[x]) for x in METRICS}
+    row.update({x: float(m[x]) for x in METRICS_EXTRA if x in m})
+    if 'fail_reason' in m:
+        row['fail_reason'] = m['fail_reason']
+    if diag:
+        row['diag'] = dict(diag)
     row.update(policy=name, family=sc.family, scenario=sc.name, tags=sc.tags, seed_i=i,
                decision_us=dt)
     return row

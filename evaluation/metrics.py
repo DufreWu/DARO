@@ -47,6 +47,60 @@ def xu_mission_fd(env: RobotEnv, charge_c_rate: float) -> dict:
             'delta_soh': soh0 * (1.0 - math.exp(-fd))}
 
 
+# Degradation weight used to price capacity loss in the full mission cost J_DA (same for
+# every method; = DARO's w_D so that J_DA is the objective DARO optimises).
+EVAL_W_DEG = 16000.0
+
+
+def separated_metrics(env: RobotEnv, steps: int, viol_steps: int, fade: dict) -> dict:
+    """T-ASE P0-C/F: separately defined metrics (the legacy 'return' is unchanged).
+
+    j_time, j_energy, j_qos, j_reserve: the terms of the mission objective J (eq. objective),
+        summed from the env's own per-step reward terms (identical weights for all methods);
+    j_exec = j_time + j_energy + j_qos + j_reserve: mission execution cost (no completion
+        bonus / failure penalty / progress utility);
+    j_da = j_exec + EVAL_W_DEG * dSOH / (1 - SOH_EOL): full degradation-aware cost;
+    legacy return R = 2 d / L + (2 if completed else -10) - j_exec (stress term is 0);
+    fail_reason: 'none' | 'soc_cutoff' | 'battery_limit' | 'timeout';
+    reserve_short: SOC points below the reserve at the end (magnitude, >= 0);
+    min_soc: lowest SOC; qos_depth_mean: mean shortfall 1 - q/q_ref over all steps;
+    qos_viol_max_run_s: longest run of consecutive violating steps;
+    ok_all: completed AND no reserve violation AND QoS-violation share <= rho (5 %).
+    """
+    tr, p = env.trajectory, env.robot
+    if not tr:
+        return {}
+    last = tr[-1]
+    j_t = float(sum(s['T_d'] for s in tr))
+    j_e = float(sum(s['E_d'] for s in tr))
+    j_q = float(sum(s['Q_d'] for s in tr))
+    soc_end = float(env.battery.soc)
+    j_r = float(p.w_reserve * np.clip((p.soc_reserve - soc_end) / p.soc_reserve, 0.0, 1.0)) \
+        if p.soc_reserve > 0 else 0.0
+    j_exec = j_t + j_e + j_q + j_r
+    if last['completed']:
+        reason = 'none'
+    elif last['battery_limit']:
+        reason = 'battery_limit'
+    elif soc_end <= 0.02:
+        reason = 'soc_cutoff'
+    else:
+        reason = 'timeout'
+    run = best = 0
+    for s in tr:
+        run = run + 1 if s['qos_violation'] > 0 else 0
+        best = max(best, run)
+    qpct = 100.0 * viol_steps / max(steps, 1)
+    rv = soc_end < p.soc_reserve - 1e-9
+    return dict(j_time=j_t, j_energy=j_e, j_qos=j_q, j_reserve=j_r, j_exec=j_exec,
+                j_da=j_exec + EVAL_W_DEG * fade['delta_soh'] / max(1.0 - p.SOH_EOL, 1e-6),
+                fail_reason=reason, reserve_short=max(0.0, p.soc_reserve - soc_end),
+                min_soc=float(min(s['soc'] for s in tr)),
+                qos_depth_mean=float(np.mean([s['qos_violation'] for s in tr])),
+                qos_viol_max_run_s=float(best),
+                ok_all=float(bool(last['completed']) and not rv and qpct <= 5.0 + 1e-9))
+
+
 def run_episode(env: RobotEnv, policy, seed: Optional[int] = None,
                 deterministic: bool = True, charge_c_rate: float = 1.0,
                 options: Optional[dict] = None) -> dict:
@@ -84,6 +138,7 @@ def run_episode(env: RobotEnv, policy, seed: Optional[int] = None,
         'peak_temp_c':    max((s['temperature_c'] for s in env.trajectory),
                               default=env.robot.T_amb),
         'steps':          steps,
+        **separated_metrics(env, steps, viol_steps, fade),
     }
 
 

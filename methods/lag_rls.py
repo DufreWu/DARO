@@ -82,8 +82,15 @@ class LagRLSEPD(BatteryAwareEPD):
 
     Ablation switches (config): lag_soh 'estimate' | 'obs' (use the observation as is:
     true SOH with battery_obs='true', SOH = 1 with 'bms'), lag_rls, lag_probe, lag_eta,
-    lag_cd, lag_lambda (False: BA-EPD fast / optimal / budget modes on the same models),
-    lag_select 'cost' | 'tier'.
+    lag_cd, lag_lambda (False: BA-EPD fast / optimal / budget modes on the same models;
+    note this replaces the whole decision rule -- expected-QoS DVFS, loss factor in the
+    budget and, for DARO, the degradation prices -- so it is an architecture replacement,
+    not a single-component ablation), lag_select 'cost' | 'tier'.
+    T-ASE P0 additions: lag_lambda_fixed = x (energy price held at x, i.e. no price
+    optimisation; the planner still checks feasibility and falls back to budget mode),
+    lag_soh 'truth' (privileged reference: the TRUE SOH, read from the simulator, replaces
+    the estimate; SOC is still corrected from the BMS count). self.diag counts planner
+    calls, budget-mode (QoS-relaxing) plans / steps and price changes per mission.
     """
 
     name = 'Lag-RLS'
@@ -99,6 +106,9 @@ class LagRLSEPD(BatteryAwareEPD):
         # lam selection: 'tier' = smallest lam fitting above the reserve, else above the
         # cutoff; 'cost' = minimum predicted remaining cost incl. the reserve penalty.
         self.select = str(config.get('lag_select', 'cost'))
+        self.fallback = str(config.get('lag_fallback', 'eta'))
+        lf = config.get('lag_lambda_fixed', None)
+        self.lam_fixed = None if lf is None else float(lf)
         self.qos_mode = str(config.get('lag_qos', 'expected'))
         self.jit_raw = float(config.get('test_complexity_jitter', 0.0))   # known disturbance
         self.rho = float(config.get('qos_viol_target', 0.0))
@@ -133,11 +143,17 @@ class LagRLSEPD(BatteryAwareEPD):
             self._level, self._seg, self._pend = None, [], []
             self._c_sum, self._c_n = 0.0, 0
             self._soc0, self._e_load, self._eta = None, 0.0, 1.0
+            self.diag = dict(plans=0, budget_plans=0, budget_steps=0, lam_changes=0,
+                             relin_fix=0, relin_budget=0)
 
     # --- extra sensors (variants) ---------------------------------------------
     @property
     def needs_sensors(self) -> bool:
-        return self.power_sensing == 'split' or super().needs_sensors
+        return self.power_sensing == 'split' or self.soh_mode == 'truth' or super().needs_sensors
+
+    def _lams(self):
+        """Candidate energy prices: the grid, or the fixed price (ablation)."""
+        return self.LAMS if self.lam_fixed is None else (self.lam_fixed,)
 
     # --- on-line power model (RLS) ---------------------------------------
     def _apply(self):
@@ -298,11 +314,41 @@ class LagRLSEPD(BatteryAwareEPD):
             return self._plan_cost(q_ref, c_safe, c_fc, d)
         for floor, safety in ((self.soc_reserve, self.safety), (self.soc_floor, self.last_safety)):
             e_av = self._usable_energy_j(floor)
-            for lam in self.LAMS:
+            for lam in self._lams():
                 if self._eta * (1.0 + safety) * self._schedule(c_fc, q_ref, lam)[2] * d <= e_av:
                     return 'lag', lam
-        mode, action = BatteryAwareEPD._plan(self, q_ref, c_safe)   # QoS must be relaxed
-        return ('budget', action) if mode == 'budget' else ('lag', self.LAMS[-1])
+        return self._fallback(q_ref, c_safe)
+
+    def _fallback(self, q_ref, c_safe):
+        """No price is predicted feasible: budget mode (QoS relaxed; completion first).
+
+        T-ASE P0-E fix: the legacy code delegated to BA-EPD's mode check, which ignores the
+        loss factor eta, so it often returned 'optimal' and the controller drove lam = 1e3
+        although its own (eta-scaled) prediction crossed the SOC cutoff, i.e. neither the
+        constraint nor the stated budget-mode fallback held. The budget is now the same
+        eta-scaled cell-energy budget as the planner's constraint; the QoS relaxation is
+        counted in self.diag (budget_plans / budget_steps). config lag_fallback='legacy'
+        restores the old behaviour for comparison.
+        """
+        self.diag['infeasible_plans'] = self.diag.get('infeasible_plans', 0) + 1
+        if self.fallback == 'legacy':
+            mode, action = BatteryAwareEPD._plan(self, q_ref, c_safe)
+            return ('budget', action) if mode == 'budget' else ('lag', self._lams()[-1])
+        p, d = self.p, self._d_rem
+        k = self._eta * (1.0 + self.last_safety)
+        budget = self._usable_energy_j(self.soc_floor) / max(k * d, 1e-9)
+        best, best_key = None, None
+        for f in self.F_GRID:
+            e = (self._p_motor + non_motor_power(self.v_grid, f, c_safe, p)) / self.v_grid
+            ratio = np.minimum(compute_throughput(self.v_grid, f, c_safe) / q_ref, 1.0)
+            for i in np.flatnonzero(e <= budget):
+                key = (ratio[i], -e[i])
+                if best_key is None or key > best_key:
+                    best_key, best = key, (float(self.v_grid[i]), float(f))
+        if best is None:   # nothing fits: minimum energy, get as far as possible
+            e = (self._p_motor + non_motor_power(self.v_grid, p.f_min, c_safe, p)) / self.v_grid
+            best = (float(self.v_grid[int(np.argmin(e))]), float(p.f_min))
+        return 'budget', best
 
     def _plan_cost(self, q_ref, c_safe, c_fc, d):
         """lam minimising the predicted remaining cost (time + energy + terminal reserve
@@ -316,7 +362,7 @@ class LagRLSEPD(BatteryAwareEPD):
         # Energy per unit SOC just below the reserve (shortfall -> SOC).
         j_per_soc = p.Q_n * self._soh * _voc(self.soc_reserve, self._soh)
         best, best_cost = None, np.inf
-        for lam in self.LAMS:
+        for lam in self._lams():
             v, _, e = self._schedule(c_fc, q_ref, lam)
             e_cell = self._eta * (1.0 + self.safety) * e * d
             if self._eta * (1.0 + self.last_safety) * e * d > e_cut:
@@ -328,21 +374,25 @@ class LagRLSEPD(BatteryAwareEPD):
                 best, best_cost = lam, cost
         if best is not None:
             return 'lag', best
-        mode, action = BatteryAwareEPD._plan(self, q_ref, c_safe)   # QoS must be relaxed
-        return ('budget', action) if mode == 'budget' else ('lag', self.LAMS[-1])
+        return self._fallback(q_ref, c_safe)
 
     def optimise(self, q_ref: float, c: float):
         if not self.use_lambda:                       # ablation: BA-EPD modes on our models
             v, f = BatteryAwareEPD.optimise(self, q_ref, c)
         else:
             if self._k % self.replan_s == 0:
+                prev = (self._mode, self._lam)
                 self._mode, x = self._plan_lag(q_ref, c)
+                self.diag['plans'] += 1
                 if self._mode == 'budget':
                     self._action = x
+                    self.diag['budget_plans'] += 1
                 else:
                     self._lam = x
+                self.diag['lam_changes'] += int(self.diag['plans'] > 1 and (self._mode, self._lam) != prev)
             self._k += 1
             if self._mode == 'budget':
+                self.diag['budget_steps'] += 1
                 return self._action
             v, f = self._schedule(self.c_hat or 1.0, q_ref, self._lam)[:2]
         ph = (self._k - 1) // self.probe_s
@@ -361,6 +411,12 @@ class LagRLSEPD(BatteryAwareEPD):
         self._L = float(obs[-2])   # mission length (observation)
         if self.soh_mode == 'estimate':
             self.soh_est.update(obs)
+            o = self.soh_est.corrected(obs)
+        elif self.soh_mode == 'truth':      # privileged reference (simulator ground truth)
+            if self._sensor_env is None:
+                raise RuntimeError("lag_soh='truth' needs attach_sensors(env)")
+            self.soh_est.update(obs)
+            self.soh_est.soh = float(self._sensor_env.battery.soh)
             o = self.soh_est.corrected(obs)
         else:
             o = np.asarray(obs, dtype=np.float32)

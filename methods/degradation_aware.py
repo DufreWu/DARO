@@ -25,6 +25,15 @@ remaining time. Two places use it:
         v = argmin_v [((1 + lam) w_E / L + eta mu_E) e(v, c) + (w_T / T_ref + mu_t)] / v.
 
 deg_weight = 0 reduces exactly to Lag-RLS.
+
+Single-component ablations (T-ASE P0-D): deg_prices=False keeps the degradation cost in
+the lam selection but sets mu_E = mu_t = 0 in the per-step rule; deg_plan=False keeps
+mu_E, mu_t but drops the degradation cost from the lam selection. Both False = Lag-RLS.
+
+Feasibility after re-linearisation (T-ASE P0-B): the prices are re-linearised at the
+selected lam, which changes the per-step schedule; if the schedule of the selected lam
+is then predicted to cross the SOC cutoff, the next larger feasible lam is used (or
+budget mode if none), so the executed plan always satisfies the planner's constraint.
 """
 
 from __future__ import annotations
@@ -73,6 +82,8 @@ class DegAwareLagRLS(LagRLSEPD):
         self.w_deg = float(config.get('deg_weight', 1000.0))
         self.deg = XuMissionModel(robot, config.get('charge_c_rate', 1.0))
         self.soh_eol = float(robot.SOH_EOL)
+        self.use_deg_prices = bool(config.get('deg_prices', True))
+        self.use_deg_plan = bool(config.get('deg_plan', True))
         super().__init__(robot, config, n_grid)
 
     def reset(self):
@@ -107,7 +118,7 @@ class DegAwareLagRLS(LagRLSEPD):
 
     def _update_prices(self, e_cell_rem: float, t_rem: float):
         """Linearise the degradation cost into per-joule and per-second prices."""
-        if self.w_deg <= 0:
+        if self.w_deg <= 0 or not self.use_deg_prices:
             self._mu_E = self._mu_t = 0.0
             return
         c0 = self._deg_cost(e_cell_rem, t_rem)
@@ -129,6 +140,22 @@ class DegAwareLagRLS(LagRLSEPD):
         from envs.robot_env import non_motor_power
         return non_motor_power(self.v_grid, f, c, self.p)
 
+    def _plan_deg_cost(self, e_cell_rem: float, t_rem: float) -> float:
+        return self._deg_cost(e_cell_rem, t_rem) if self.use_deg_plan else 0.0
+
+    def _feasible_after_relin(self, lam, c_fc, q_ref, d):
+        """Re-check the planner constraint for the schedule with the re-linearised
+        prices; step to the next larger feasible lam if it is violated."""
+        e_cut = self._usable_energy_j(self.soc_floor)
+        lams = [x for x in self._lams() if x >= lam]
+        for j, x in enumerate(lams):
+            e = self._schedule(c_fc, q_ref, x)[2]
+            if self._eta * (1.0 + self.last_safety) * e * d <= e_cut:
+                if j:
+                    self.diag['relin_fix'] += 1
+                return x
+        return None
+
     def _plan_lag(self, q_ref, c_safe):
         """lag_select='tier' (ablation): the tier rule on the schedules with the degradation
         prices (linearised at the current plan, then re-linearised at the chosen lam)."""
@@ -144,6 +171,11 @@ class DegAwareLagRLS(LagRLSEPD):
         if mode == 'lag':
             v, _, e = self._schedule(c_fc, q_ref, x)
             self._update_prices(self._eta * e * d, d / v)
+            x2 = self._feasible_after_relin(x, c_fc, q_ref, d)
+            if x2 is None:
+                self.diag['relin_budget'] += 1
+                return self._fallback(q_ref, c_safe)
+            x = x2
         return mode, x
 
     def _plan_cost(self, q_ref, c_safe, c_fc, d):
@@ -159,18 +191,20 @@ class DegAwareLagRLS(LagRLSEPD):
         v0, _, e0 = self._schedule(c_fc, q_ref, self._lam)
         self._update_prices(self._eta * e0 * d, d / v0)
         best, best_cost, best_ve = None, np.inf, None
-        for lam in self.LAMS:
+        for lam in self._lams():
             v, _, e = self._schedule(c_fc, q_ref, lam)
             if self._eta * (1.0 + self.last_safety) * e * d > e_cut:
                 continue                                   # predicted failure
             e_cell = self._eta * (1.0 + self.safety) * e * d
             short = max(0.0, e_cell - e_res) / j_per_soc / max(p.soc_reserve, 1e-6)
             cost = (p.w_time * (d / v) / T_ref + p.w_energy * self._eta * e * d / L
-                    + p.w_reserve * min(1.0, short) + self._deg_cost(self._eta * e * d, d / v))
+                    + p.w_reserve * min(1.0, short) + self._plan_deg_cost(self._eta * e * d, d / v))
             if cost < best_cost:
                 best, best_cost, best_ve = lam, cost, (v, e)
         if best is not None:
             self._update_prices(self._eta * best_ve[1] * d, d / best_ve[0])
-            return 'lag', best
-        mode, action = BatteryAwareEPD._plan(self, q_ref, c_safe)   # QoS must be relaxed
-        return ('budget', action) if mode == 'budget' else ('lag', self.LAMS[-1])
+            x = self._feasible_after_relin(best, c_fc, q_ref, d)
+            if x is not None:
+                return 'lag', x
+            self.diag['relin_budget'] += 1
+        return self._fallback(q_ref, c_safe)
