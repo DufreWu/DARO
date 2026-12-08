@@ -69,6 +69,14 @@ class EventCameraNode(Node):
         self.width, self.height = args.width, args.height
         self.rng = np.random.default_rng(args.seed)
         self.speed, self.c = 0.0, None
+        self.t_odom = float('nan')
+        self.save_dir = Path(args.save_dir) if args.save_dir else None
+        if self.save_dir is not None:
+            import cv2
+            self.cv2 = cv2
+            self.save_dir.mkdir(parents=True, exist_ok=True)
+            self.index = open(self.save_dir / 'index.csv', 'a')
+            self.n_saved = 0
         self._n_sum, self._n_raw, self._n_batches, self._t_last_pub = 0, 0, 0, None
         self.get_logger().info(
             f'{args.image_topic} -> events {args.width}x{args.height}, C={args.threshold}, '
@@ -76,6 +84,7 @@ class EventCameraNode(Node):
 
     def _odom_cb(self, msg: Odometry):
         self.speed = float(np.hypot(msg.twist.twist.linear.x, msg.twist.twist.linear.y))
+        self.t_odom = msg.header.stamp.sec + 1e-9 * msg.header.stamp.nanosec
 
     def _zone_cb(self, msg: String):
         self.c = ZONE_C.get(msg.data)
@@ -90,6 +99,8 @@ class EventCameraNode(Node):
                 ev = resample_events(ev, int(round(n)), self.width, self.height, self.batch_dt, self.rng)
             if self.sender is not None:
                 self.sender.submit(ev, t_start, self.batch_dt)
+            if self.save_dir is not None:
+                self._save_frame(ev)
             self._n_sum += len(ev)
             self._n_batches += 1
         if self._t_last_pub is None:
@@ -98,6 +109,20 @@ class EventCameraNode(Node):
             self.epb_pub.publish(Float32(data=float(self._n_sum / self._n_batches)))
             self.epb_raw_pub.publish(Float32(data=float(self._n_raw / self._n_batches)))
             self._n_sum, self._n_raw, self._n_batches, self._t_last_pub = 0, 0, 0, t
+
+
+    def _save_frame(self, ev):
+        """Event frame of one batch: ON events red, OFF events blue, on black."""
+        img = np.zeros((self.height, self.width, 3), np.uint8)
+        x, y, p = ev['x'].astype(int), ev['y'].astype(int), ev['p'] > 0
+        img[y[p], x[p]] = (60, 60, 255)      # BGR
+        img[y[~p], x[~p]] = (255, 160, 40)
+        name = f'{self.n_saved:07d}.jpg'
+        self.cv2.imwrite(str(self.save_dir / name), img, [self.cv2.IMWRITE_JPEG_QUALITY, 90])
+        self.index.write(f'{self.t_odom:.4f},{len(ev)},{name}\n')
+        self.n_saved += 1
+        if self.n_saved % 25 == 0:
+            self.index.flush()
 
 
 def main():
@@ -116,6 +141,8 @@ def main():
     ap.add_argument('--odom-topic', default='/odom')
     ap.add_argument('--zone-topic', default='/daro/scene_zone')
     ap.add_argument('--seed', type=int, default=0)
+    ap.add_argument('--save-dir', default='',
+                    help='also save every batch as an event frame (JPEG) with the odometry time, for videos')
     args = ap.parse_args()
     rclpy.init()
     node = EventCameraNode(args)

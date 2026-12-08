@@ -1,0 +1,1144 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%2345678901234567890123456789012345678901234567890123456789012345678901234567890
+%        1         2         3         4         5         6         7         8
+
+\documentclass[lettersize,journal]{IEEEtran}  % Comment this line out if you need a4paper
+
+\usepackage{graphicx}
+\graphicspath{ {./images/} }
+\graphicspath{ {./authors/} }
+\usepackage{amsmath,amsfonts}
+\usepackage{array}
+\usepackage[caption=false,font=normalsize,labelfont=sf,textfont=sf]{subfig}
+% \usepackage{caption}
+% \usepackage[font=footnotesize]{caption}
+\usepackage{url}
+\usepackage{verbatim}
+\usepackage{xcolor}
+\usepackage[normalem]{ulem}
+\usepackage{verbatim}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{acronym}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{diagbox}
+\usepackage{cite}
+\usepackage{makecell}
+\usepackage{paralist}
+\usepackage{array}
+\usepackage{wrapfig}
+\usepackage{textcomp}
+\usepackage{stfloats}
+\usepackage[percent]{overpic}
+\usepackage{pict2e}
+\usepackage[normalem]{ulem}
+
+\usepackage{todonotes}\setlength {\marginparwidth }{2cm}
+\hyphenation{op-tical net-works semi-conduc-tor IEEE-Xplore}
+% updated with editorial comments 8/9/2021
+
+\usepackage{circuitikz}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\usetikzlibrary{
+    calc,       % <-- to calculate the legend position
+    pgfplots.groupplots,
+}
+\pgfplotsset{compat=1.18}
+
+\def\argmin{\mathop{\text{\rm arg\,min}}}
+\def\argmax{\mathop{\text{\rm arg\,max}}}
+
+\definecolor{Yellow}{rgb}{1,0.9,0.7}
+\definecolor{Pink}{rgb}{1,0.85,0.85}
+\definecolor{AntiqueWhite}{rgb}{0.9,0.9,0.9}
+
+\newcommand{\red}{\textcolor{red}}
+\newcommand{\blue}{\textcolor{blue}}
+
+% \newcommand{\ins}[1]{#1}
+% \newcommand{\modi}[1]{\textcolor{purple}{{#1}}}
+% \newcommand{\del}[1]{} %\textcolor{red}{\sout{#1}}}  
+
+\newcommand{\ins}[1]{\textcolor{blue}{{#1}}}
+\newcommand{\modi}[1]{\textcolor{purple}{{#1}}}
+\newcommand{\del}[1]{\textcolor{red}{\sout{#1}}} % 
+
+\newcommand\hcancel[2][red]{\setbox0=\hbox{$#2$}%
+\rlap{\raisebox{.2\ht0}{\textcolor{#1}{\rule{\wd0}{1pt}}}}#2} 
+
+\newcommand{\NOTE}[1]%
+{
+\noindent
+\fboxsep=2mm\fcolorbox{black}{AntiqueWhite}{\parbox{0.90\columnwidth}
+{\textbf{NOTE: } #1}
+}
+}
+\newenvironment{redpar}{\par\color{red}}{\par}
+\newenvironment{bluepar}{\par\color{blue}}{\par}
+
+\acrodef{DVFS}[DVFS]{Dynamic Voltage/Frequency Scaling}
+\acrodef{LiPo}[LiPo]{Lithium Polymer}
+\acrodef{GPU}[GPU]{Graphics Processing Unit}
+\acrodef{PWM}[PWM]{Pulse-Width Modulation}
+\acrodef{QoS}[QoS]{Quality of Service}
+\acrodef{HMP}[HMP]{Heterogeneous Multi-Processing}
+\acrodef{PID}[PID]{Proportional–Integral–Derivative}
+\acrodef{ESC}[ESC]{Electronic Speed Controller}
+\acrodef{FCU}[FCU]{Flight Controller Unit}
+\acrodef{BEC}[BEC]{Battery Eliminator Circuit}
+\acrodef{AS-MF}[AS-MF]{Average Speed and Maximum Frequency}
+% \acrodef{SO}[SO]{Separate Optimization}
+\acrodef{HC}[HC]{Hill Climbing}
+\acrodef{BACO}[BACO]{Battery-Aware Co-Optimization}
+\acrodef{HB}[HB]{HeartBeat}
+\acrodef{SOC}[SOC]{State Of Charge}
+\acrodef{SOH}[SOH]{State Of Health}
+\acrodef{mSOC}[mSOC]{mean State Of Charge}
+\acrodef{DOD}[DOD]{Depth Of Discharge}
+\acrodef{BOL}[BOL]{Beginning Of Life}
+\acrodef{EOL}[EOL]{End Of Life}
+\acrodef{BMS}[BMS]{Battery Management Systems}
+\acrodef{LiPo}[LiPo]{Lithium Polymer}
+\acrodef{FC}[FC]{Fully Connected}
+\acrodef{ML}[ML]{Machine Learning}
+\acrodef{EV}[EV]{Electric Vehicle}
+\acrodef{HIL}[HIL]{Hardware In the Loop}
+\acrodef{DARO}[DARO]{Degradation-Adaptive Runtime Optimization}
+\acrodef{ECM}[ECM]{Equivalent Circuit Model}
+\acrodef{RC}[RC]{Resistor-Capacitor}
+\acrodef{EKF}[EKF]{Extended Kalman Filter}
+\acrodef{RLS}[RLS]{Recursive Least Squares}
+\acrodef{SEI}[SEI]{Solid Electrolyte Interphase}
+\acrodef{OCV}[OCV]{Open-Circuit Voltage}
+\acrodef{QoSVR}[QoSVR]{Quality of Service Violation Rate}
+\acrodef{BRVR}[BRVR]{Battery Reserve Violation Rate}
+\acrodef{MCR}[MCR]{Mission Complete Rate}
+\acrodef{RMSE}[RMSE]{Root Mean Square Error}
+\acrodef{HPPC}[HPPC]{Hybrid Pulse Power Characterization}
+ 
+\begin{document}
+
+\title{\LARGE \bf
+DARO: Battery Degradation-Aware Runtime Optimization of Mechanical and Computing Resources for Mobile Robots
+}
+
+% \author{
+% Chen Wu$^{1}$, Sajad~Shahsavari$^{1}$, Antonio Miele$^{2}$, Hadis
+% Mohammadi Kamizji$^{1}$, 
+% Juha Plosila$^{1}$, and Hashem Haghbayan$^{1}$ % <-this % stops a space
+% \thanks{$^{1}$Chen Wu, Hadis Mohammadi Kamizji, Juha Plosila, and Hashem Haghbayan are with Autonomous System Laboratory (ASL), University of Turku, 20500, Turku, Finland
+%         {\tt\small \tt\small \{chenwu,sajsha,hmokam,juplos, mohhag\}@utu.fi 
+%         % \tt\small @utu.fi, \tt\small hmokam@utu.fi, \tt\small @utu.fi
+%         }}%
+% \thanks{$^{2}$Antonio Miele is with the Dipartimento di Elettronica, Informazione e Bioingegneria, Politecnico di Milano, Italy
+%         {\tt\small antonio.miele@polimi.it}}%
+% }
+\maketitle
+
+
+% \NOTE{I would not put the two acronyms in the title since not commonly known. I suggest to replace with "battery charge/aging" \blue{OK, but SOC not battery charge. @Hadis, could you confirm?}}
+
+\begin{abstract}
+Battery degradation reduces the available energy of mobile robots: operating configurations that are feasible with a fresh battery may violate the battery reserve with an aged one, while conservative energy-minimizing operation unnecessarily prolongs missions.
+This paper proposes \ac{DARO}, a degradation-aware framework that minimizes mission completion time by jointly managing robot speed and CPU frequency subject to application \ac{QoS} and battery reserve constraints.
+A mission-level planner updates an energy price from the estimated \ac{SOH}, \ac{SOC}, and remaining distance, and a real-time scheduler selects the configuration with an online-adapted power model; an optional degradation cost accounts for long-term capacity fade.
+The design approximates a Lagrangian decomposition and enforces battery limits through a predicted constraint with safety margins and a fallback mode, without formal guarantees.
+In simulations of 159 scenarios, \ac{DARO} reduces mission completion time by 8.0\% compared with the \ac{QoS}-constrained energy-minimizing baseline at 0.9\% additional energy and lowers the evaluation cost relative to four rule-based baselines (95\% cluster-bootstrap confidence intervals exclude zero).
+As the \ac{SOH} decreases from 100\% to 80\%, its mission time increases only from 22.9 to 23.6~min without reserve violations, whereas a rule-based baseline with \ac{SOH} estimation violates the reserve in 23\% of the missions.
+On a rover with fresh and aged (83.6\% \ac{SOH}) batteries, \ac{DARO} shortens mission time by 10.5\% and 8.9\% relative to the energy-minimizing baseline while maintaining the reserve.
+Limitations include a conservative \ac{SOH} estimate on fully charged aged batteries and a small model-predicted lifetime benefit of the degradation cost (0.4--1.6\%).
+The source code is available at 
+\red{\textcolor{magenta}{https://anonymous.4open.science/r/xxx}}
+
+\medskip
+\noindent\textbf{\textit{Note to Practitioners}}---As the batteries of mobile robots age, a speed and computing configuration that completes a mission with a fresh battery may deplete an aged one below its reserve, whereas always operating at the energy-minimizing configuration wastes mission time. This paper presents a runtime manager that selects robot speed and onboard CPU frequency to complete missions as fast as the current battery health allows, while maintaining perception performance and the battery reserve. It requires only battery voltage and current, the remaining mission distance, and a workload measurement, adapts its power model online, and takes about 1~ms per decision on a desktop CPU. It is most beneficial under tight energy budgets with aged batteries; on fully charged aged batteries, the battery-health estimate converges slowly and the manager behaves conservatively.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Mobile robots, energy-aware control, dynamic voltage and frequency scaling, battery state of health, battery degradation, runtime resource management.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Battery-powered mobile robots are increasingly deployed in industrial and real-world applications, including logistics, surveillance, and delivery~\cite{loganathan2023systematic}.
+At the short timescale, runtime resource management aims to optimize performance indicators such as instantaneous power, energy consumption, and mission completion time through governors that adjust high- and low-level actuators~\cite{liu2023open,shahsavari2024coordinated,chen2025runtime}. 
+At the long timescale, repeated operation of robots leads to gradual degradation of hardware components over months or years. Rechargeable batteries are a major life-limiting component of mobile robots~\cite{liu2025capbot,chavan2022towards,wu2024health}.
+
+Runtime energy optimization in mobile robotics has primarily focused on high-level mission and path planning~\cite{michel2023energy,zhang2023energy}, or lower-level motion control~\cite{jaramillo2025energy,liu2013minimizing}.
+Recent studies have proposed the joint co-management methods of the mechanical and computing resource~\cite{shahsavari2024coordinated}, recognizing that onboard perception and locomotion jointly determine application performance and energy consumption. Subsequent work has further extended this approach by incorporating battery dynamics, particularly \ac{SOC}, into runtime resource optimization~\cite{chen2025runtime}.
+
+Battery degradation arises from electrochemical aging during operation and storage~\cite{vermeer2021comprehensive}, reducing available charge capacity and increasing internal resistance. These effects reduce available energy budget and limit power delivery, thereby constraining feasible operation configurations~\cite{kim2026motion}. 
+Existing degradation-aware control approaches primarily manage tasks, charging, or motion to mitigate battery aging~\cite{chavan2022towards,atik2024maintenance,salinascamus2023battery,li2025constrained}. 
+Despite these advances, existing approaches do not explicitly address how battery degradation alters the relationship between available energy, feasible resource configurations, and achievable mission performance.
+
+\begin{figure}[tb]
+\centerline{\includegraphics[width=.95\columnwidth]{images/intro.pdf}}
+\caption{Battery aging effect for robot available energy and feasible robot operating configurations.}
+\label{fig:introduction}
+\end{figure}
+
+As illustrated in Fig.~\ref{fig:introduction}, battery aging reduces available energy and restricts feasible mechanical and computing configurations.
+Under tight energy budgets, operating configurations that are feasible with a fresh battery become infeasible with an aged battery, limiting the achievable mission performance. Conversely, operating at the energy-minimizing configuration unnecessarily prolongs mission completion when sufficient battery energy is available to support faster configurations.
+To this end, we propose \acf{DARO}, an integrated degradation-aware runtime optimization framework that jointly manages robot speed and CPU frequency. 
+\ac{DARO} employs a two-timescale control architecture consisting of a mission-level planner and a real-time scheduler.
+The former periodically updates the energy price and marginal degradation costs based on estimated battery states and remaining mission distance, while the latter selects mechanical and computing configurations through online estimation model. Although evaluated in a ground rover scenario, the framework is designed for battery-powered mobile robots with runtime-configurable mechanical and computing resources.
+
+In summary, this paper makes the following contributions:
+\begin{itemize}
+    \item We investigate the impact of battery degradation on the available energy budget, feasible operating configurations, and mission completion time of mobile robots under different computational workloads.
+    \item We propose \ac{DARO}, a two-timescale runtime optimization framework that minimizes mission completion time under an \ac{SOH}-dependent energy budget by coordinating mechanical and computing resources, integrating degradation-aware energy budgeting, online power model adaptation, and real-time configuration selection.
+    \item We evaluate \ac{DARO} in simulation across 159 scenarios with paired cluster-bootstrap statistics, ablations, a privileged reference, alternative aging models, and stress tests of the \ac{SOH} estimate, and on a rover with fresh and aged batteries, showing shorter missions than rule-based baselines while maintaining the battery reserve as the battery degrades.
+\end{itemize}
+
+\section{Working Scenario and Motivations}\label{sec:background}
+\subsection{Working Scenario}
+The robotic system used in this study is depicted in Fig.~\ref{fig:rover_platform} and can be divided into three main components: \begin{inparaenum}[1)]
+    \item mechanical part including rover structure, electric motors and low-level motion controllers, 
+    \item high-level computing unit and vision sensor enabling the perception software stack, and
+    \item battery subsystem including the battery and sensory modules.
+\end{inparaenum} The first two components contribute to short-term energy consumption, and the last one exhibits long-term degradation dynamics.
+
+\begin{figure}[htb]
+    \centerline{\includegraphics[width=.75\columnwidth]{images/rover.pdf}}
+    \caption{The rover platform viewed from the top (left) and side (right).}
+    \label{fig:rover_platform}
+\end{figure}
+
+\noindent \textbf{Mechanical Part:} The rover uses a 3000KV brushless DC motor and a steering servo controlled by a Pixhawk flight controller, which receives speed commands from the computing unit.
+
+\noindent \textbf{Computing Unit and Software Stack:} The computing unit is an NVIDIA Jetson TX2 with a quad-core ARM Cortex-A57 and a dual-core Denver CPU cluster, whose frequency is managed through \ac{DVFS} from 0.5\,GHz to 2.0\,GHz. It is connected to a DAVIS-346 event camera, whose asynchronous pixel-level events are packed in batches of variable size depending on the environmental complexity~\cite{shahsavari2024coordinated}; the camera power is included in the board power.
+Each application is assigned a required throughput, i.e., the minimum number of event batches per second it must process to satisfy its \ac{QoS} requirement, which is essential for reliable operation since a loss of perceptual information may lead to hazardous situations. The workload consists of two applications:
+\begin{inparaenum}[i)]
+\item detection and tracking~\cite{he2021fast} (\texttt{APP-DT}), and
+\item optical flow computation~\cite{Brebion2022RealTimeOF} (\texttt{APP-OP}).
+\end{inparaenum}
+
+\noindent \textbf{Battery and Power Modules:} The power to the overall system is supplied by a 4S1P \ac{LiPo} battery with a nominal voltage of 14.8\,V, a rated capacity of 5\,Ah, and a maximum continuous discharge rate of 60\,C.
+A dual-output converter supplies 7.4\,V and 12\,V to the motors and the Jetson TX2, and a power management board measures the voltage and current of each component.
+
+\medskip
+In this scenario, we jointly manage the mechanical and computing actuators in the rover system to:
+\begin{inparaenum}[1)]
+\item minimize mission completion time,
+\item satisfy application \ac{QoS} and battery energy constraints, and
+\item account for long-term battery degradation.
+\end{inparaenum} 
+We consider two control knobs to coordinately actuate on the mechanical and computing parts of the robotic system: motion speed and CPU \ac{DVFS}. They are among the main contributors to the energy consumption~\cite{liu2023open} and to the application \ac{QoS}~\cite{shahsavari2024coordinated}: the CPU frequency directly affects the throughput, and higher speeds increase the number of events per batch and hence the computational demand. Both knobs also affect battery discharge and long-term degradation~\cite{yang2021review}.
+
+
+\subsection{Motivational Discussion}
+We consider a fresh battery (100\% \ac{SOH}) and take 80\% \ac{SOH} as the \ac{EOL} threshold~\cite{farmann2015critical}, with rover speeds of 1.0--5.0\,m/s, CPU frequencies of 0.5--2.0\,GHz, and three levels of environmental complexity (low, medium, and high average number of events per batch)~\cite{shahsavari2024coordinated}. Battery degradation shortens the operating time of both subsystems; e.g., at 1.0\,m/s with idle computing, it decreases from 10.8\,h at 100\% \ac{SOH} to 8.6\,h at 80\% \ac{SOH}.
+
+\begin{figure}[ht]
+\centerline{\includegraphics[width=.95\columnwidth]
+{images/motivation_1_distance.pdf}}
+\caption{Impact of battery degradation on (a) feasible speed regions and (b) minimum feasible mission time at an initial \ac{SOC} of 0.3. Darker green indicates feasibility across more \ac{SOH} levels. Horizontal bars denote operating regimes, and cross markers ($\times$) indicate maximum feasible mission distances.}
+\label{fig:movi_soh_effect_energy}
+\end{figure}
+
+Fig.~\ref{fig:movi_soh_effect_energy} illustrates the feasible speed regions and minimum feasible mission completion time as a function of mission distance, starting from an initial \ac{SOC} of 0.3.
+For each rover speed, the CPU frequency is set to the minimum level that satisfies the application throughput requirement~\cite{angioletti2019runtime}.
+%
+As shown in Fig.~\ref{fig:movi_soh_effect_energy}(a), for relatively short missions (e.g., 5~km), the entire speed range remains feasible across all considered \ac{SOH} levels.
+As the mission distance increases, the feasible speed region progressively shrinks, particularly at lower \ac{SOH} levels.
+Consequently, the maximum feasible mission distance decreases from approximately 13~km at 100\% \ac{SOH} to 10~km at 80\% \ac{SOH}.
+%
+Based on these observations, three operating regimes can be identified, as illustrated in Fig.~\ref{fig:movi_soh_effect_energy}(b). In the energy-sufficient region, the maximum speed remains feasible; in the energy-constrained region, the rover must slow down; and in the infeasible region, no constant-speed configuration satisfies both the energy and \ac{QoS} constraints. These boundaries shift toward shorter distances as the battery degrades, so the same mission may require different operating strategies depending on battery health.
+
+
+\begin{figure*}[tb]
+\centerline{\includegraphics[width=.98\linewidth]{images/motivation_3.pdf}}
+\caption{Energy per meter versus throughput for joint speed--frequency configurations over a 10\,km mission under three environmental complexity levels. Marker shape and color denote speed and CPU frequency, respectively. Dashed lines indicate \ac{SOH}-dependent energy budgets, shaded regions denote \ac{QoS} satisfaction, and stars mark mission-time-optimal feasible configurations.}
+\label{fig:movi_soh_complexity_energy}
+\end{figure*}
+
+Finally, Fig.~\ref{fig:movi_soh_complexity_energy} evaluates combinations of rover speeds (2.0--5.0\,m/s) and CPU frequencies (0.50--2.04\,GHz) over a 10~km mission under three levels of environmental complexity.
+%
+Battery degradation substantially reduces the available energy budget, which decreases from 7.16~J/m at 100\% \ac{SOH} to 6.37~J/m and 5.63~J/m at 90\% and 80\% \ac{SOH}, respectively.
+%
+Under low environmental complexity, the mission-time-optimal 
+feasible configuration shifts from 5.0\,m/s at 0.81\,GHz to 4.5\,m/s at 0.65\,GHz and further to 4.0\,m/s at 0.65\,GHz as \ac{SOH} decreases from 100\% to 90\% and 80\%, respectively.
+Under medium complexity, the increased computational demand requires higher CPU frequencies to satisfy the application \ac{QoS} requirement.
+Consequently, the optimal configuration shifts from 5.0\,m/s at 1.27\,GHz to 4.0\,m/s at 1.11\,GHz and 3.0\,m/s at 0.96\,GHz.
+Under high complexity, no evaluated configuration simultaneously satisfies the energy and \ac{QoS} constraints at 80\% \ac{SOH}.
+%
+In summary, battery aging reduces the available energy budget, whereas environmental complexity determines the computational resources required at a given speed; together they restrict mission feasibility and alter the mission-time-optimal configuration.
+These observations motivate a degradation-aware runtime optimization strategy that dynamically coordinates rover speed and CPU frequency according to battery health, remaining mission distance, and computational workload, aiming to minimize mission completion time while satisfying battery energy and application \ac{QoS} constraints.
+
+\section{Related Work}\label{sec:related}
+
+% energy model 
+\subsection{Energy consumption modeling}
+Traditional approaches primarily estimate the mechanical energy required for locomotion~\cite{zhang2023energy,michel2023energy}. 
+The analysis in~\cite{heredia2023ecdp} indicate that locomotion accounts for only about 50\% of the total power consumption of a robot, the remainder consumed by onboard computation and detection. 
+Liu et al.~\cite{liu2023open} integrated mechanical and computational loads in one energy model, and others used lumped battery-centric energy metrics~\cite{seewald2024energy}. However, mission feasibility under degradation also depends on the battery health and internal losses, which our work integrates with online power model adaptation.
+
+\subsection{Battery lifetime–aware optimization} 
+Degradation-aware power allocation has been studied extensively for \acp{EV}~\cite{el2025multi}, but not for the coupled control of locomotion, computing, and \ac{QoS}. In robotics, existing methods schedule robot tasks and charging to extend fleet battery lifetime~\cite{chavan2022towards,atik2024maintenance}, 
+or incorporate battery aging into rover path planning~\cite{salinascamus2023battery,li2025constrained}. 
+Recent work has further assessed how motion-specific current profiles drive distinct degradation pathways in 
+quadrotors~\cite{kim2026motion}.
+These approaches operate at the task, charging, or route level; \ac{DARO} addresses the complementary runtime coordination of mechanical and computing resources, where instantaneous decisions jointly affect mission progress, \ac{QoS}, energy, and degradation.
+
+\subsection{Runtime energy-efficient strategies} 
+Researchers have investigated energy efficiency in mobile robots by focusing independently on mechanical parts~\cite {jaramillo2025energy}, computational workloads~\cite{angioletti2019runtime}, and battery-aware techniques~\cite{liu2025capbot,wu2024health}. 
+More recent research has aimed at co-optimizing mechanical and computing energy consumption~\cite{shahsavari2024coordinated} without considering battery status. 
+A notable advancement was the \ac{BACO} proposed in~\cite{chen2025runtime}, which jointly optimizes motor speed and CPU frequency by exploring the configuration space with respect to battery \ac{SOC}. 
+However, its energy model does not capture battery degradation, and its objective is energy minimization rather than mission time. In contrast, \ac{DARO} incorporates both \ac{SOC} and \ac{SOH} into runtime energy budgeting with online power model adaptation to minimize mission time under energy, \ac{QoS}, and degradation considerations.
+
+\section{Methodology}\label{sec:methods}
+Fig.~\ref{fig:method_framework} illustrates the \ac{DARO} framework, consisting of a hierarchical battery model and a two-timescale runtime controller.
+
+\begin{figure}[tb]
+\centerline{\includegraphics[width=.7\columnwidth]{images/framework.pdf}}
+\caption{Overview of \ac{DARO} integrated into the working scenario.}
+\label{fig:method_framework}
+\end{figure}
+
+\subsection{Problem Formulation}\label{sec:problem}
+At each control step $t$, the controller selects
+an action $\mathbf{u}_t=(v_t,f_t)$, where
+$v_t\in[v_{\min},v_{\max}]$ is the rover speed
+and $f_t\in\mathcal{F}$ is the CPU frequency.
+Given a mission of length $L$, the primary objective
+is to minimize mission completion time while
+respecting battery energy and application \ac{QoS}
+requirements:
+\begin{equation}
+\label{eq:problem_formulation}
+\begin{aligned}
+    \min_{\{v(s),f(s)\}}\quad
+    &\frac{1}{T_{\mathrm{m,ref}}}
+    \int_0^L\frac{1}{v(s)}\,ds\\
+    \mathrm{s.t.}\quad
+    &\frac{1}{N}\sum_{t=1}^{N}
+    \mathbb{I}[q_t<q_{\mathrm{ref}}]\leq\rho,\\
+    &\int_0^L\frac{P_{\mathrm{bat}}(s)}{v(s)}\,ds
+    \leq E_{\mathrm{safe}},\\
+    &\mathrm{SOC}_t\geq\mathrm{SOC}_{\mathrm{cut}},
+    \quad\forall t,
+\end{aligned}
+\end{equation}
+where $T_{\mathrm{m,ref}}=L/v_{\mathrm{ref}}$
+is the reference mission time, $N$ is the number
+of control steps, and $\rho=0.05$ is the target
+fraction of \ac{QoS} violations.
+$P_{\mathrm{bat}}$ denotes the battery-side power consumption,
+including internal losses, and $E_{\mathrm{safe}}$
+denotes the available battery energy above the
+operational cutoff.
+
+To additionally account for energy efficiency,
+\ac{QoS} shortfalls, battery reserve protection,
+and long-term degradation, we define the
+following degradation-aware mission cost:
+\begin{equation}\label{eq:da_objective}
+\begin{aligned}
+\mathcal J_{\mathrm{DA}}={}&
+w_T\frac{T_m}{T_{\mathrm{m,ref}}}
++w_E\frac{E_{\mathrm{pred}}}{L}+\frac{w_Q}{T_{\mathrm{m,ref}}}
+\int_0^{T_m}\psi_t\,dt\\
+&+w_R\phi(\mathrm{SOC}_{\mathrm{end}})
++w_D\frac{\Delta\mathrm{SOH}_{\mathrm{mission}}}
+{1-\mathrm{SOH}_{\mathrm{EOL}}}.
+\end{aligned}
+\end{equation}
+where $E_{\mathrm{pred}}$ is the predicted battery
+energy consumption, including internal losses,
+$\psi_t=\mathbb{1}[q_t<q_{\mathrm{ref}}]+\max(0,1-q_t/q_{\mathrm{ref}})$ penalizes \ac{QoS} shortfalls, and
+$\phi(\mathrm{SOC}_{\mathrm{end}})=\operatorname{clip}\big((\mathrm{SOC}_{\mathrm{rev}}-\mathrm{SOC}_{\mathrm{end}})/\mathrm{SOC}_{\mathrm{rev}},0,1\big)$
+is the terminal reserve penalty with the desired reserve $\mathrm{SOC}_{\mathrm{rev}}$.
+%
+$\Delta\mathrm{SOH}_{\mathrm{mission}}$ represents
+the predicted capacity loss during mission execution
+and subsequent recharging.
+%
+The weights $w_T$, $w_E$, $w_Q$, $w_R$, and $w_D$
+determine the trade-offs among cost components.
+
+
+\subsection{Hierarchical Battery Model}\label{sec:battery_model}
+
+\subsubsection{Short-Term \ac{SOC} Model}
+\label{sec:battery_dynamic_model}
+We employ a second-order electrical \ac{ECM}, consisting of an \ac{OCV} source, an ohmic resistance $R_0$, and two \ac{RC} networks,
+to characterize battery voltage and \ac{SOC}
+dynamics under varying load demands and
+battery health conditions~\cite{galeotti2023lipo}.
+%
+The polarization voltages evolve as
+\begin{equation}\label{eq:rc_dynamics}
+V_{j,t+1}=\alpha_jV_{j,t}
++R_j(1-\alpha_j)I_{b,t},
+\end{equation}
+where $\alpha_j=\exp(-\Delta t/(R_jC_j))$
+and $j\in\{1,2\}$.
+%
+The battery \ac{SOC} is updated as
+\begin{equation}\label{eq:soc_dynamics}
+\mathrm{SOC}_{t+1}
+=\mathrm{SOC}_t-
+\frac{I_{b,t}\Delta t}{Q_n\mathrm{SOH}},
+\end{equation}
+where $Q_n$ denotes the rated battery capacity.
+%
+The terminal voltage is expressed as
+\begin{equation}\label{eq:terminal_voltage}
+V_{\mathrm{term},t}
+=V_{\mathrm{OC}}(\mathrm{SOC}_t,\mathrm{SOH})
+-I_{b,t}R_0-V_{1,t}-V_{2,t}.
+\end{equation}
+where battery current is obtained from the terminal power
+balance $P_{\mathrm{load}, t}=V_{\mathrm{term},t}I_{b,t}$.
+
+Battery degradation affects the available capacity,
+internal resistance, and open-circuit voltage.
+%
+The \ac{ECM} resistances are adapted according to
+\begin{equation}
+R_j(\mathrm{SOC},\mathrm{SOH})
+=R_j^{\mathrm{nom}}(\mathrm{SOC})
+[1+\kappa_j(1-\mathrm{SOH})],
+\end{equation}
+where $\kappa_j$ is the resistance aging coefficient
+for $j\in\{0,1,2\}$.
+%
+The open-circuit voltage is interpolated between
+the characterized fresh and aged battery curves,
+while the RC time constants remain unchanged.
+
+\subsubsection{Long-Term \ac{SOH} Model}
+Battery degradation is governed by multiple stress factors,
+including temperature~($T$), \ac{DOD}~($\delta$),
+average \ac{SOC}~($\sigma$), and charge/discharge C-rate~\cite{vetter2005ageing}.
+In this work, we adopt the semi-empirical degradation model in~\cite{xu2016modeling}, which captures both cycle and calendar aging. Explicit C-rate-dependent degradation is neglected given the moderate discharge rates in the considered robotic scenario.
+%
+The battery is considered to reach its \ac{EOL} when its actual capacity decreases to 80\% of its rated capacity.
+%
+Accordingly, the battery \ac{SOH} is expressed as:
+\begin{equation}\label{eq:battery_soh_define}
+    SOH(t)=\frac{Q^{\mathrm{ag}}_{\mathrm{act}}(t)}{Q_n}
+    =SOH_0\exp(-f_d(t)),
+\end{equation}
+where $SOH_0$ denotes the initial battery health, and $f_d(t)$ represents the accumulated degradation, consisting of cycle and calendar aging:
+\begin{equation}\label{eq:battery_fd}
+    f_d(t)=f_{\mathrm{cyc}}(t)+f_{\mathrm{cal}}(t).
+\end{equation}
+%
+The accumulated cycle degradation is expressed as:
+\begin{equation}\label{eq:battery_fd_cyc}
+    f_{\mathrm{cyc}}(t)=k_{\mathrm{cyc}}
+    \sum_{i=1}^{N(t)}
+    n_i S_{\delta_i}S_{\sigma_i}S_{T_i},
+\end{equation}
+where $N(t)$ denotes the number of identified cycles, $k_{\mathrm{cyc}}$ is the calibrated cycle-aging scaling coefficient, and $n_i$ is the cycle-counting weight, equal to 1 for a full cycle and 0.5 for a half cycle.
+The terms $\delta_i$, $\sigma_i$, and $T_i$ represent the \ac{DOD}, average \ac{SOC}, and average absolute temperature of cycle $i$, respectively.
+The corresponding stress factors are defined as:
+\begin{subequations}\label{eq:battery_soh_factor}
+\begin{align}
+    S_{\delta_i} &= \frac{1}
+    {k_{\delta_1}\delta_i^{k_{\delta_2}}+k_{\delta_3}}, \\
+    S_{\sigma_i} &=
+    e^{k_\sigma(\sigma_i-\sigma_{\mathrm{ref}})}, \\
+    S_{T_i} &=
+    e^{k_T(T_i-T_{\mathrm{ref}})
+    \frac{T_{\mathrm{ref}}}{T_i}}.
+\end{align}
+\end{subequations}
+where $k_\sigma$, $k_T$, $k_{\delta_1}$, $k_{\delta_2}$, and $k_{\delta_3}$ are empirical stress-factor coefficients, while $\sigma_{\mathrm{ref}}$ and $T_{\mathrm{ref}}$ denote the reference \ac{SOC} and absolute temperature, respectively.
+%
+The calendar aging accumulates over time and depends on the instantaneous battery \ac{SOC} and temperature, expressed as:
+\begin{equation}\label{eq:battery_fd_cal}
+    f_{\mathrm{cal}}(t)=
+    k_t\int_0^t
+    S_\sigma(SOC(\tau))S_T(T(\tau))\,d\tau,
+\end{equation}
+where $k_t$ denotes the reference calendar-aging rate.
+
+The stress-factor parameters and the calendar-aging coefficient are adopted from~\cite{xu2016modeling}, while the cycle-aging scaling coefficient is calibrated using published \ac{LiPo} capacity fade data~\cite{galeotti2023lipo}. The degradation stress increases nonlinearly with cycle depth, monotonically with average \ac{SOC}, and exponentially with temperature according to an Arrhenius-based relationship~\cite{collath2022aging}.
+
+\subsection{Two-Timescale Runtime Controller}\label{sec:controller}
+The battery energy constraint couples runtime
+decisions across the mission, whereas the \ac{QoS}
+constraint and the remaining cost terms are local in distance.
+Relaxing the energy constraint with a multiplier
+$\lambda\geq0$, which acts as the price of battery energy,
+decouples the problem along the distance under idealized
+conditions (constant complexity, a deterministic plant, known
+battery states, and a continuous price): the minimizing action
+at every point then minimizes a cost per unit distance that depends
+on the mission only through $\lambda$. This is the structure of the
+equivalent consumption minimization strategy used in hybrid vehicles.
+\ac{DARO} uses this structure as an approximation and adopts a
+two-timescale control architecture, as illustrated
+in Fig.~\ref{fig:controller}.
+Since the idealizations do not hold in practice (switching
+complexity, estimated battery states, a nonconvex reserve penalty,
+and a finite price grid), we make no optimality claim for the
+resulting controller, and the battery limits are enforced through
+a predicted constraint with safety margins and a fallback mode
+rather than with formal guarantees.
+The real-time loop estimates system states and
+selects operating configurations every 1~s,
+while the mission-level planner updates the
+energy price and marginal degradation costs
+every 10~s.
+
+\begin{figure}[tb]
+\centerline{\includegraphics[width=\columnwidth]{images/controller.pdf}}
+\caption{Overview of the two-timescale controller.}
+\label{fig:controller}
+\end{figure}
+
+\subsubsection{Real-Time Loop}\label{sec:method:rt}
+At each control step, the real-time loop updates the system estimates and selects the operating configuration based on the parameters provided by the mission-level planner.
+
+\noindent \textbf{Online Estimator.}
+The online estimator collects battery voltage, current,
+temperature, rover speed, CPU frequency, CPU utilization,
+application throughput, and events per batch.
+%
+The \ac{SOH} is estimated by minimizing the residual between
+measured and \ac{ECM}-predicted steady-state terminal
+voltages under near-steady current conditions, over a
+candidate grid $\{0.70,0.71,\dots,1.00\}$.
+The \ac{SOC} is corrected by Coulomb counting using the
+estimated actual capacity $Q_n\widehat{\mathrm{SOH}}_t$.
+The estimate becomes informative only once the discharged
+charge separates the voltages predicted for the candidates:
+on the flat part of the \ac{OCV} curve at high \ac{SOC} it
+converges slowly, an error of the initial \ac{SOC} reading
+biases it, and values below the grid floor are not represented
+(Section~\ref{sec:exp:sohrobust}).
+
+The environmental complexity is estimated from the
+observed number of events per batch and rover
+speed following~\cite{shahsavari2024coordinated}. Changes exceeding 25\% trigger updates immediately for increases and after three consecutive observations for decreases; otherwise, observations are averaged within the current workload segment.
+%
+The energy loss factor is estimated as
+\begin{equation}\label{eq:loss_factor}
+\hat{\eta}_t
+=
+\frac{Q_n\widehat{\mathrm{SOH}}_t
+\displaystyle\int_{\widehat{\mathrm{SOC}}_t}
+^{\mathrm{SOC}_0}
+V_{\mathrm{OC}}(\sigma,\widehat{\mathrm{SOH}}_t)
+\,d\sigma}
+{\displaystyle\int_0^t V_{\mathrm{term}}I_b\,d\tau},
+\end{equation}
+where $\hat{\eta}$ converts terminal load energy into estimated battery-side energy consumption.
+
+To account for power model uncertainties, an online
+\ac{RLS} estimator adapts the nominal power model
+$\widehat{P}_t =
+\boldsymbol{\theta}_t^\top
+\boldsymbol{\phi}(v,f,\%\mathrm{Util.})$
+using the measured terminal power, where $\boldsymbol{\phi}$ is constructed from speed, CPU frequency, and observed CPU utilization.
+%
+% An initial speed-probing phase improves parameter
+% identification.
+
+\noindent \textbf{Decision-Making}
+Given the estimated system states, energy price
+$\lambda^*$, and marginal degradation costs
+$\mu_E$ and $\mu_T$, the scheduler jointly selects
+the rover speed and CPU frequency by minimizing
+the local cost per unit distance:
+\begin{equation}\label{eq:rt_decision}
+\begin{aligned}
+(v_t^*,f_t^*)=\arg\min_{v\in\mathcal V,f\in\mathcal F}
+\quad &\frac{1}{v}\bigg[
+\frac{w_T+w_Q\overline{\psi}_t}{T_{\mathrm{m,ref}}}
++\mu_T\\
+&+\left(
+\frac{(1+\lambda^*)w_E}{L}
++\widehat{\eta}_t\mu_E
+\right)\widehat{P}_t
+\bigg]\\
+\mathrm{s.t.}\quad&
+\Pr(q_t<q_{\mathrm{ref}})\leq\rho.
+\end{aligned}
+\end{equation}
+where $\mathcal V$ and $\mathcal F$ denote the candidate speed and CPU frequency sets, respectively.
+%
+The first two terms represent the time- and energy-related costs, incorporating battery energy availability and long-term degradation.
+%
+The selected configuration is applied to the rover
+until the next control step.
+
+\subsubsection{Mission-Level Planner}\label{sec:method:planner}
+The mission-level planner periodically updates the energy
+price and marginal degradation costs based on battery
+states and remaining mission requirements.
+
+\noindent \textbf{Safe Energy Budget.}
+The available battery energy above an \ac{SOC}
+threshold $\mathrm{SOC}_{\mathrm{th}}$ is estimated as
+\begin{equation}\label{eq:available_energy}
+E_{\mathrm{av}}(\mathrm{SOC}_{\mathrm{th}})
+=
+Q_n\widehat{\mathrm{SOH}}_t
+\int_{\mathrm{SOC}_{\mathrm{th}}}
+^{\widehat{\mathrm{SOC}}_t}
+V_{\mathrm{OC}}(\sigma,\widehat{\mathrm{SOH}}_t)
+\,d\sigma.
+\end{equation}
+%
+The planner evaluates the energy budget above both the
+desired reserve $\mathrm{SOC}_{\mathrm{rev}}$ and the
+planning floor $\mathrm{SOC}_{\mathrm{floor}}$, with
+the latter 0.5\% above the operational cutoff.
+%
+The corresponding load energy budget is
+$E_{\mathrm{av}}/\widehat{\eta}_t$.
+
+\noindent\textbf{Lagrangian Optimization.}
+The planner periodically adjusts the energy price
+$\lambda \geq 0$ according to the remaining mission
+distance and available battery energy, selecting it
+from a finite grid $\Lambda=\{0,0.05,\dots,30,10^3\}$
+of 15 values.
+For each $\lambda\in\Lambda$, a representative
+configuration $(v_\lambda,f_\lambda)$ is obtained
+using Eq.~\eqref{eq:rt_decision} at the historical
+mean complexity $\bar c_t$.
+The remaining mission time and battery energy
+consumption are predicted as
+\begin{equation}\label{eq:mission_prediction}
+\begin{aligned}
+    \widehat{T}_{\mathrm{rem}}(\lambda)
+    &=\frac{d_t}{v_\lambda},\\
+    \widehat{E}_{\mathrm{rem}}(\lambda)
+    &=\widehat{\eta}_t
+    \widehat{P}(v_\lambda,f_\lambda,u_t)
+    \widehat{T}_{\mathrm{rem}}(\lambda),
+\end{aligned}
+\end{equation}
+where $\widehat{\eta}_t$ accounts for battery
+internal energy losses and $u_t$ denotes the
+observed CPU utilization.
+%
+The optimal energy price is selected as
+\begin{equation}\label{eq:lambda_optimization}
+\begin{aligned}
+    \lambda^*=\arg\min_{\lambda\in\Lambda}\quad&
+    \widehat{\mathcal{J}}_{\mathrm{planner}}(\lambda)\\
+    \mathrm{s.t.}\quad&
+    (1+\epsilon_{\mathrm{f}})\widehat{E}_{\mathrm{rem}}(\lambda)
+    \leq E_{\mathrm{av}}(\mathrm{SOC}_{\mathrm{floor}}),
+\end{aligned}
+\end{equation}
+where $\widehat{\mathcal{J}}_{\mathrm{planner}}$
+accounts for the predicted mission time,
+energy consumption, terminal reserve penalty,
+and battery degradation, and $\epsilon_{\mathrm{f}}=1\%$ denotes
+the energy safety margin against the planning floor.
+The predicted reserve shortfall in the terminal reserve
+penalty is computed with a margin of $\epsilon_{\mathrm{r}}=5\%$,
+so that the planner uses the reserve only where the
+predicted time saving outweighs its penalty.
+Since $E_{\mathrm{av}}$ depends on the estimated \ac{SOH},
+the same \ac{SOC} yields a higher energy price for an aged
+battery, which lowers the speed and the CPU frequency.
+If no feasible $\lambda$ exists, the mission cannot be completed
+as required with the remaining charge, and an energy-budgeted
+fallback mode is invoked: it keeps the predicted energy within
+$E_{\mathrm{av}}(\mathrm{SOC}_{\mathrm{floor}})$, using the same
+$\widehat{\eta}_t$-consistent prediction as the constraint,
+and maximizes the achievable throughput ratio
+$\min(1,q_t/q_{\mathrm{ref}})$, i.e., mission completion takes
+priority over \ac{QoS}.
+%
+The marginal degradation costs $\mu_E$ and $\mu_T$
+are obtained from nonnegative finite differences
+of the predicted degradation cost with respect to
+battery energy consumption and mission duration,
+respectively.
+They are computed before the energy-price search
+and updated at the selected configuration.
+Because the updated costs change the configuration, the
+planner re-checks the constraint
+of~\eqref{eq:lambda_optimization} with them and, if it is
+violated, moves to the next feasible price in $\Lambda$ (or to
+the fallback mode).
+The resulting $\lambda^*$, $\mu_E$, and $\mu_T$
+remain fixed until the next planning cycle.
+
+% \subsubsection{Control Policy}
+
+% Algorithm~\ref{alg:controller_loop} summarizes the
+% proposed two-timescale control policy, with real-time
+% scheduling every 1~s and energy price updates every 10~s.
+
+
+% \begin{algorithm}[t]
+% \caption{\ac{DARO} Control Policy}
+% \label{alg:controller_loop}
+% \begin{algorithmic}[1]
+% \Require Mission length $L$, QoS requirement
+% $q_{\mathrm{ref}}$, candidate prices $\Lambda$,
+% planning interval $H$.
+% \Ensure Speed $v^*$, CPU frequency $f^*$
+
+% \State Initialize estimator and planner parameters
+% \State $t\gets0$, $\lambda^*\gets0$, $\mu_E,\mu_T\gets0$
+% \State $\mathrm{mode}\gets\mathrm{lag}$
+
+% \While{mission is not terminated}
+%     \State $\mathbf{o}_t\gets\text{Observe}()$
+%     \State $\widehat{\mathrm{SOC}}_t,
+%     \widehat{\mathrm{SOH}}_t
+%     \gets\text{BatteryEstimate}(\mathbf{o}_t)$
+%     \State $\widehat{\eta}_t\gets
+%     \text{LossEstimate}(\mathbf{o}_t)$
+%     \Comment{\eqref{eq:loss_factor}}
+%     \State $\widehat{P}_t\gets
+%     \text{UpdateRLS}(\mathbf{o}_t)$
+%     \State $\widehat{c}_t\gets
+%     \text{ComplexityEstimate}(\mathbf{o}_t)$
+
+%     \If{$t\bmod H=0$}
+%         \State $E_{\mathrm{av}}\gets
+%         \text{EnergyBudget}(\widehat{\mathrm{SOC}}_t,
+%         \widehat{\mathrm{SOH}}_t)$
+%         \Comment{\eqref{eq:available_energy}}
+%         \State $\mu_E,\mu_T\gets
+%         \text{DegradationPrices}(\lambda^*)$
+
+%         \ForAll{$\lambda\in\Lambda$}
+%             \State $\widehat{T}_{\mathrm{rem}}(\lambda),
+%             \widehat{E}_{\mathrm{rem}}(\lambda)
+%             \gets\text{PredictMission}(\lambda)$
+%             \Comment{\eqref{eq:mission_prediction}}
+%         \EndFor
+
+%         \State $\lambda^*,\mathrm{mode}\gets
+%         \text{OptimizePrice}(\Lambda)$
+%         \Comment{\eqref{eq:lambda_optimization}}
+
+%         \If{$\mathrm{mode}=\mathrm{lag}$}
+%             \State $\mu_E,\mu_T\gets
+%             \text{DegradationPrices}(\lambda^*)$
+%         \EndIf
+%     \EndIf
+
+%     \If{$\mathrm{mode}=\mathrm{budget}$}
+%         \State $(v^*,f^*)\gets\text{Fallback}()$
+%     \Else
+%         \State $(v^*,f^*)\gets
+%         \text{Schedule}(\lambda^*,\mu_E,\mu_T)$
+%         \Comment{\eqref{eq:rt_decision}}
+%     \EndIf
+
+%     \State $\text{ApplyConfig}(v^*,f^*)$
+%     \State $t\gets t+1$
+% \EndWhile
+% \end{algorithmic}
+% \end{algorithm}
+
+\section{Experimental Evaluation}\label{sec:experiment}
+\subsection{Experimental Setup} \label{subsec:experiment_setup}
+\noindent\textbf{Simulator:}
+The scenario-based evaluation is performed in simulation. The controllers are executed in a Python simulator of the rover, whose mechanical power, computing power, throughput, and battery models are fitted to published and digitized measurements; no hardware is in the loop. The motor power is a steady-speed fit with a temperature-dependent copper loss. The computing power and the application throughput are fitted to NVIDIA Jetson TX2 measurements of a previous study~\cite{shahsavari2024coordinated} (computing power and event counts read off its published figures) at 11 CPU \ac{DVFS} levels (0.50--2.04\,GHz) and three complexity levels; the throughput model fits the measured curves with a root-mean-square error of 0.43~batches/s.
+All controllers observe the battery as a deployed system would: the \ac{SOC} is Coulomb-counted against the rated capacity with a per-mission gain error of up to $\pm1\%$, the \ac{SOH} is not observed, and the voltage and current measurements carry 15\,mV and 1\% noise, respectively. Each mission also draws a different cell ($R_0$ scaled by $\mathcal{U}(0.8,1.3)$, an \ac{OCV} offset of up to $\pm20$\,mV, and the aging-induced \ac{OCV} change scaled by $\mathcal{U}(0.7,1.3)$), whereas the controllers know only the nominal \ac{ECM}.
+Every method drives the same missions with the same workload realizations and random seeds, enabling paired comparisons.
+
+
+\noindent\textbf{Battery Modeling and Calibration:}
+The considered rover is powered by a 4S1P, 5\,Ah \ac{LiPo} battery pack with a nominal voltage of 14.8\,V.
+Battery voltage and temperature are simulated using 
+a second-order \ac{ECM} and a thermal 
+model~\cite{daigle2013electrochemistry}, respectively.
+%
+The \ac{SOC}- and \ac{SOH}-dependent \ac{ECM} parameters are identified using 202 current pulses from the \ac{LiPo} aging dataset~\cite{galeotti2023lipo} and scaled to the battery pack.
+Validation on 91 pulses from an independent cell yields a median voltage RMSE of 12~mV.
+The fresh and aged \ac{OCV} curves are fitted to two pack discharge curves digitized from manufacturer data; since these are loaded (not open-circuit) curves and the aged curve is assigned to 85\% \ac{SOH} by scaling, the \ac{OCV} model is an approximation that has not been validated by low-rate measurements.
+%
+Battery degradation is evaluated by accounting for both cycle and calendar aging during mission execution and subsequent recharging at 1\,C.
+The coefficient $k_{\mathrm{cyc}}$ is calibrated to reproduce the measured capacity loss of $4.8\times10^{-4}$ per cycle under the dataset protocol; since all cells were cycled under a single protocol, the stress-factor shape is taken from~\cite{xu2016modeling}. The fade of the two fitting cells differs by a factor of 4.4, and on the held-out cell the fitted model has a capacity-fade RMSE of 6.7 percentage points ($R^2=0.46$). All capacity losses reported in this paper are therefore model-predicted, and Section~\ref{sec:exp:agingmodels} repeats the evaluation with alternative aging models. The parameters are summarized in Table~\ref{tb:battery_parameter}.
+
+\begin{table}[ht]
+\centering
+\caption{Battery model parameters (pack level) and validation results.}
+\label{tb:battery_parameter}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lr|lr@{}}
+\toprule
+$R_{0,1,2}$ (SOC 0.5) & 104, 31, 33~m$\Omega$ & $k_{\mathrm{cyc}}$ (fitted) & 12.0 \\
+$\tau_1, \tau_2$ & 25, 110~s & $k_\sigma, \sigma_{\mathrm{ref}}$ & 1.04, 0.5 \\
+$\kappa_{0,1,2}$ & 1.25, 0.89, 4.27 & $k_T$ & $6.93 \times 10^{-2}$~K$^{-1}$ \\
+Train/val.\ pulses & 202/91 & $T_{\mathrm{ref}}$ & 298.15~K \\
+Median RMSE & 12~mV & $k_{\delta_1}, k_{\delta_3}$ & $(1.40,-1.23)\times 10^5$ \\
+Fade per cycle & $4.8\times10^{-4}$ & $k_{\delta_2}$ & $-0.501$ \\
+Held-out fade RMSE & 6.7~pp & $k_t$ & $4.14 \times 10^{-10}$~s$^{-1}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Scenarios and Workload:}
+Table~\ref{tab:scenarios} summarizes five scenario families with 159 scenarios in total, each evaluated with 10 common random seeds (1590 missions per method), at three complexity levels $c\in\{1,2,3\}$~\cite{shahsavari2024coordinated}. 
+In energy-constrained scenarios, the initial \ac{SOC} is determined such that the available energy above the battery reserve equals $k$ times the minimum mission energy, where $k\in\{0.9,1.0,1.1,1.25\}$ for tight scenarios and $k\in\{1.0,1.1,1.25\}$ for combined scenarios.
+%
+Model mismatch is introduced through variations in payload (+50\%), terrain-dependent propulsion power ($2\times$ or $0.7\times$ the cubic speed-dependent term), and computing power ($1.3\times$ or $0.8\times$). Dynamic workloads are generated by switching environmental complexity every 10, 30, or 120~s.
+%
+In degradation scenarios, the distance and initial \ac{SOC} are fixed per complexity level, chosen such that energy-optimal operation reaches the reserve at 80\% \ac{SOH}, while \ac{SOH} decreases from 100\% to 80\% in steps of 2.5\%. Each application requires 25 event batches per second, and the controllers have no prior knowledge of workload variations.
+
+\begin{table}[ht]
+\centering
+\caption{Experimental scenarios with 10 seeds per scenario.}
+\label{tab:scenarios}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+{%
+\begin{tabular}{@{}lcccl@{}}
+\toprule
+\textbf{Family} & \textbf{\#} &
+\textbf{Dist.} & \textbf{SOC$_0$} &
+\textbf{Varied factors} \\
+\midrule
+Tight
+    & 24 & 5 km & Limited
+    & SOH, $c$, $k$ \\
+Switch
+    & 3 & 3 km & Full
+    & Switching interval \\
+Mismatch
+    & 15 & 2 km & Full
+    & Plant, $c$ \\
+Combined
+    & 90 & 5 km & Limited
+    & Plant, SOH, $c$, $k$ \\
+Degradation
+    & 27 & 5 km & Fixed
+    & SOH, $c$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+We compare \ac{DARO} ($w_D=16000$ unless stated otherwise) against four baselines:
+\begin{itemize}
+  \item \textit{AS-MF}: constant average speed (2.5~m/s) at the maximum CPU frequency, without considering \ac{QoS} requirements and battery dynamics.
+  \item \textit{QoS-EPD}: selects the speed that
+  minimizes energy consumption per meter while satisfying the \ac{QoS} constraints, without considering battery conditions~\cite{shahsavari2024coordinated}.
+  \item \textit{BA-EPD}: adapts the operating mode according to the observed \ac{SOC} and remaining mission energy requirements, assuming \ac{SOH}=100\%.
+  \item \textit{BA-EPD+SOH}: extends BA-EPD using the same online \ac{SOH} estimator as \ac{DARO}, enabling energy budgeting based on both \ac{SOC} and \ac{SOH}.
+\end{itemize}
+Two references are reported in addition. \textit{Lag-RLS} is \ac{DARO} without the degradation cost ($w_D=0$). The \textit{Oracle} is a privileged reference: it executes the same schedule with the true plant and the true current complexity level (but not its step-to-step variation) and selects, in hindsight, the best constant energy price in $\Lambda$ for each mission. It is a strong reference, not the optimum.
+
+\noindent\textbf{Metrics and Statistics:}
+All methods are evaluated with the same cost, the degradation-aware cost~\eqref{eq:da_objective} without its degradation term plus penalties for incomplete or failed missions; we report it as $-R$ (lower is better). Since the rule-based baselines have no weights, we also report time, energy, \ac{QoS} violations, reserve violations, and predicted capacity loss separately, and the success rate, i.e., the share of missions that are completed, end above the reserve, and violate the \ac{QoS} in at most $\rho=5\%$ of the steps.
+Differences between methods are paired over scenarios and seeds. Because the ten seeds of a scenario are correlated, all 95\% confidence intervals (CIs) are obtained by a scenario-cluster bootstrap stratified by family (2000 resamples). Since 90 of the 159 scenarios belong to the combined family, we report both the mean over all missions and the family-weighted mean, in which each family has the weight $1/5$.
+
+\subsection{Experimental Results}
+\subsubsection{Simulation Results}
+We evaluate \ac{DARO} from four perspectives: overall mission performance across different operating scenarios, adaptability to battery degradation, robustness of the \ac{SOH} estimate, and the trade-off between mission efficiency and long-term battery health.
+
+\noindent\textbf{Overall Performance.}
+Fig.~\ref{fig:exp_overall} compares the common evaluation cost across scenario families.
+Among the non-privileged methods, \ac{DARO} achieves the lowest mean cost in all five scenario families, with an overall cost of 0.467 (family-weighted 0.404), compared with 0.555 for QoS-EPD and 0.613 for BA-EPD+SOH, the strongest baselines. The paired improvement over QoS-EPD is 0.088 (95\% CI $[0.072,0.107]$), over BA-EPD+SOH 0.146 ($[0.108,0.192]$), and over BA-EPD 0.490 ($[0.235,0.834]$); family-weighted, the improvements are 0.097, 0.081, and 0.222, respectively, and all CIs exclude zero.
+Its advantages are particularly pronounced in combined scenarios, where limited battery energy and model uncertainties jointly affect mission execution: the baselines budget the charge with the nominal power model, whereas \ac{DARO} uses the \ac{RLS}-corrected model and the estimated loss factor.
+\ac{DARO} is 0.026 ($[0.023,0.028]$) worse than the privileged Oracle. Against Lag-RLS, i.e., the same controller without the degradation cost, the difference is small: 0.006 ($[0.004,0.008]$) over all missions, and not significant family-weighted (0.001, $[-0.002,0.003]$).
+%
+Table~\ref{tab:metrics} summarizes the short- and long-term performance across all evaluated missions. \ac{DARO} achieves a 100\% \ac{MCR} and the highest success rate among the non-privileged methods (95.7\%), with the lowest \ac{QoSVR} (0.07\%) and \ac{BRVR} (4.3\%) among the battery-aware strategies. Compared with QoS-EPD, \ac{DARO} reduces mission
+completion time by 8.0\%, with only a 0.9\% increase in energy consumption.
+Although BA-EPD and BA-EPD+SOH achieve shorter mission times, their \ac{BRVR} are higher (21.4\% and 16.1\%, respectively). BA-EPD also has a lower \ac{MCR} (97.7\%).
+In contrast, \ac{DARO} achieves a better balance between mission efficiency and constraint satisfaction.
+%
+Regarding long-term battery health, the energy-aware strategies exhibit comparable model-predicted capacity losses, ranging from 30.47 to 31.56~ppm per mission.
+The predicted capacity loss of \ac{DARO} is 30.66 ppm per mission, approximately 0.6\% higher than QoS-EPD and 0.6\% lower than Lag-RLS. Thus, the modeled degradation cost remains comparable while mission time is reduced.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.95\linewidth]{images/exp_overall_tase.pdf}
+    \caption{Evaluation cost ($-R$) across scenario families (lower is better). Bars represent mean values; error bars are 95\% scenario-cluster bootstrap CIs of each mean, which reflect the spread between scenarios; the paired differences between methods are much tighter (see text). Values exceeding the plotted range are annotated.}
+    \label{fig:exp_overall}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\caption{Short- and long-term metrics over 1590 missions per method. Succ.: completed, above the reserve, and \ac{QoS} violated in at most 5\% of the steps. $\Delta$\ac{SOH}: model-predicted capacity loss per mission. Lag-RLS is \ac{DARO} with $w_D=0$; the Oracle uses privileged information.}
+\label{tab:metrics}
+\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+       & \ac{MCR} & Succ. & Time & Energy & \ac{QoSVR} & \ac{BRVR} & $\Delta$\ac{SOH} \\
+Method & [\%] & [\%] & [min] & [kJ] & [\%] & [\%] & [ppm] \\
+\midrule
+AS-MF      & 97.1  & 56.2 & 31.21 & 31.78 & 0.00 & 43.8 & 33.18  \\
+QoS-EPD    & 100.0 & 93.5 & 24.29 & 28.13 & 1.00 & 5.7  & 30.47  \\
+BA-EPD     & 97.7  & 77.7 & 20.45 & 29.51 & 0.51 & 21.4 & 31.56  \\
+BA-EPD+SOH & 100.0 & 82.6 & 21.05 & 29.32 & 0.66 & 16.1 & 31.42  \\
+Lag-RLS    & 100.0 & 94.1 & 21.68 & 28.64 & 0.06 & 5.9  & 30.86  \\
+\ac{DARO}  & 100.0 & 95.7 & 22.35 & 28.38 & 0.07 & 4.3  & 30.66  \\
+\midrule
+Oracle     & 100.0 & 96.1 & 22.22 & 28.25 & 0.04 & 3.9  & 30.56  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent \textbf{Battery Degradation Adaptation.}
+Fig.~\ref{fig:exp_aging} illustrates the impact of battery degradation under fixed mission distances and initial \ac{SOC} for each complexity level. As \ac{SOH} decreases, the available battery energy becomes increasingly constrained.
+At \ac{SOH} levels down to 85\%, all strategies except AS-MF maintain the battery reserve with relatively small increases in evaluation cost. Below that, BA-EPD, which assumes a fresh battery, keeps its fast speed and exhibits a \ac{BRVR} of 33\% at 82.5\% \ac{SOH} and 67\% at 80\% \ac{SOH}, with its evaluation cost increasing from 0.217 to 0.532.
+QoS-EPD maintains the battery reserve but is the slowest method (25.9~min) and has the highest cost among them at every \ac{SOH} level down to 82.5\%. Although BA-EPD+SOH incorporates online \ac{SOH} estimation, its fixed driving-mode switching still results in a \ac{BRVR} of 10\% and 23\% at 82.5\% and 80\% \ac{SOH}, respectively.
+%
+In contrast, \ac{DARO} adaptively adjusts the energy price and operating configuration according to the remaining energy budget and predicted degradation cost. As \ac{SOH} decreases from 100\% to 80\%, its mission time increases only from 22.9 to 23.6~min, and it never ends below the reserve. At 80\% \ac{SOH}, its evaluation cost is 0.238, compared with 0.294 for BA-EPD+SOH and 0.532 for BA-EPD, and it rises by only 0.029 over the whole \ac{SOH} range, compared with 0.077 for BA-EPD+SOH.
+These results demonstrate the effectiveness of adaptive energy budgeting beyond battery health estimation alone. Note that in this family every mission starts at the same low \ac{SOC}, where the \ac{OCV} curve is steep and the \ac{SOH} becomes identifiable within minutes; the harder cases are examined next.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.95\linewidth]{images/exp_aging_tase.pdf}
+    \caption{Impact of battery degradation on (a) evaluation cost and (b) \ac{BRVR} under fixed mission distances and initial \ac{SOC}. Results are averaged over complexity levels and seeds. AS-MF is omitted for readability.}
+    \label{fig:exp_aging}
+\end{figure}
+
+\noindent\textbf{Robustness of the \ac{SOH} Estimate.}\label{sec:exp:sohrobust}
+Table~\ref{tab:soh} separates the value of the \ac{SOH} information. On the main suite, the estimate recovers most of the value of the true \ac{SOH}: without it ($\widehat{\mathrm{SOH}}\equiv1$), the cost rises by 0.004, almost entirely in tight scenarios (0.025), whereas the true \ac{SOH} lowers it by only 0.001. If the battery management system misreports the initial \ac{SOC} by up to $\pm2\%$ (uniform per mission), \ac{DARO} still completes every mission with 4.1\% \ac{BRVR}; the true \ac{SOH} is then no longer better than the estimate, because it is inconsistent with the biased \ac{SOC}, whereas the estimate absorbs part of the bias.
+
+\begin{table}[t]
+\centering
+\caption{\ac{SOH} information in \ac{DARO}: cost $-R$, \ac{BRVR}, and paired difference to \ac{DARO} with the estimate (95\% cluster CI; $>0$: estimate better), on the main suite and with a $\pm2\%$ error of the initial \ac{SOC} reading.}
+\label{tab:soh}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\ac{SOH} used & $-R$ & \ac{BRVR} [\%] & $\Delta(-R)$ vs.\ estimate \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Main suite}} \\
+$\equiv 1$ (none)  & 0.471 & 5.5 & $+0.004$ $[-0.000, +0.010]$ \\
+Estimate           & 0.467 & 4.3 & -- \\
+True (privileged)  & 0.466 & 3.9 & $-0.001$ $[-0.002, -0.000]$ \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Initial \ac{SOC} reading with $\pm 2\%$ error}} \\
+$\equiv 1$ (none)  & 0.478 & 5.7 & $+0.004$ $[+0.000, +0.010]$ \\
+Estimate           & 0.473 & 4.1 & -- \\
+True (privileged)  & 0.482 & 4.5 & $+0.009$ $[+0.002, +0.020]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Aged batteries at full charge ($\mathrm{SOC}_0=1$, \ac{SOH} $\in\{1,0.9,0.8\}$, $c\in\{1,2,3\}$, 31--46~km; 5 seeds, 45 missions per method).}
+\label{tab:agedfull}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Method & $-R$ & \ac{MCR} & \ac{BRVR} & \ac{QoSVR} & Fallback \\
+       &      & [\%] & [\%] & [\%] & [\% missions] \\
+\midrule
+QoS-EPD               & \textbf{0.306} & 100  & 0.0  & 0.90  & -- \\
+BA-EPD                & 3.829          & 77.8 & 44.4 & 0.50  & -- \\
+BA-EPD+SOH            & 0.562          & 100  & 6.7  & 8.68  & -- \\
+Lag-RLS               & 0.588          & 100  & 8.9  & 10.58 & 48.9 \\
+\ac{DARO}             & 0.567          & 100  & 0.0  & 9.45  & 55.6 \\
+\ac{DARO}, \ac{SOH}$\,\equiv 1$ & 0.314 & 100 & 0.0  & 1.76  & 15.6 \\
+\ac{DARO}, true \ac{SOH}        & 0.342 & 100 & 0.0  & 2.56  & 22.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The \ac{SOH} is hardest to identify on a fully charged battery, where the \ac{OCV} curve is flat, and no scenario of the main suite combines an aged battery with a full charge. We therefore evaluated an additional family, defined before the run and not used for any tuning, in which a fully charged battery with 100\%, 90\%, or 80\% \ac{SOH} drives a 31--46~km mission whose energy-optimal execution uses exactly the energy above the reserve (Table~\ref{tab:agedfull}). Here, the \ac{SOH} estimate is harmful: \ac{DARO} is significantly worse than \ac{DARO} without the estimate ($-0.254$, $[-0.461,-0.089]$), than \ac{DARO} with the true \ac{SOH} ($-0.225$, $[-0.380,-0.087]$), and than QoS-EPD ($-0.261$, $[-0.493,-0.043]$). In a typical mission at 80\% \ac{SOH}, the estimate falls to the grid floor of 0.70 within 15~min and recovers only after about 2.7~h; until then, the planner underestimates the available energy and operates in the fallback mode, which protects the battery but violates the \ac{QoS}. All \ac{DARO} variants complete every mission without reserve violations, but the estimate makes the controller conservative. A second, \ac{SOH}-independent effect appears at 100\% \ac{SOH} and medium complexity: without an energy margin, the planner raises the speed late in the mission and then has to switch to the fallback mode, whereas the fixed energy-optimal rule of QoS-EPD avoids both effects. An uncertainty-aware \ac{SOH} estimate is therefore an important extension (Section~\ref{sec:conclusion}).
+
+\noindent\textbf{Long-Term Battery Degradation.}
+All capacity losses and lifetimes in this part are predicted by the aging model of Section~\ref{sec:battery_model}, which the controller also uses.
+Fig.~\ref{fig:exp_longterm}(a) illustrates the trade-off between mission time and predicted battery capacity loss under different degradation weights.
+Increasing $w_D$ from 0 to 16000 reduces the predicted capacity loss from 30.86 to 30.66~ppm per mission (0.6\%), at the expense of a 0.67~min longer mission time; the evaluation cost improves slightly because the slower driving also avoids reserve violations (4.3\% vs.\ 5.9\%), but this improvement is not significant under family weighting.
+%
+Fig.~\ref{fig:exp_longterm}(b) compares the model-estimated travel distance to battery \ac{EOL}. Relative to BA-EPD, \ac{DARO} increases the estimated distance to \ac{EOL} by 1.0\% and 4.0\% under low and medium complexity, respectively, while achieving comparable performance under high complexity ($-0.4\%$).
+QoS-EPD achieves the longest estimated battery lifetime but requires longer mission times and exhibits more frequent \ac{QoS} violations.
+%
+The achievable degradation reduction is relatively limited because the fixed mission distance imposes a substantial baseline energy demand; only the speed-dependent part of the energy and the mission duration are controllable.
+Nevertheless, the degradation weight provides a mechanism for balancing mission efficiency, battery reserve protection, and long-term battery health according to operational priorities.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.95\linewidth]{images/exp_longterm.pdf}
+    \caption{Long-term battery degradation trade-offs (model-predicted): (a) capacity loss versus mission time for $w_D\in\{0,1000,4000,16000\}$; (b) estimated distance to \ac{EOL} relative to BA-EPD under different complexity levels.}
+    \label{fig:exp_longterm}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Model dependence of the predicted capacity loss: paired relative difference of \ac{DARO}'s $\Delta$\ac{SOH} per mission to each method [\%], recomputed from the logged trajectories under alternative aging models ($<0$: \ac{DARO} degrades less; BA+SOH: BA-EPD+SOH). All 95\% cluster CIs exclude zero.}
+\label{tab:agingmodels}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Aging model & vs.\ Lag-RLS [CI] & vs.\ QoS-EPD & vs.\ BA+SOH \\
+\midrule
+Xu~\cite{xu2016modeling} (controller) & $-0.62$ $[-0.73, -0.52]$ & $+0.55$ & $-1.92$ \\
+W\"ohler, $b = 1$       & $-0.91$ $[-1.08, -0.76]$ & $+0.89$ & $-2.65$ \\
+W\"ohler, $b = 1.5$     & $-1.32$ $[-1.56, -1.11]$ & $+1.23$ & $-3.87$ \\
+W\"ohler, $b = 2$       & $-1.55$ $[-1.84, -1.30]$ & $+1.20$ & $-4.74$ \\
+No \ac{SOC} stress      & $-0.68$ $[-0.80, -0.57]$ & $+0.61$ & $-2.13$ \\
+$2\times$ \ac{SOC} stress & $-0.56$ $[-0.66, -0.47]$ & $+0.49$ & $-1.71$ \\
+Recharge to 100\%       & $-0.42$ $[-0.49, -0.35]$ & $+0.39$ & $-1.47$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Dependence on the Aging Model.}\label{sec:exp:agingmodels}
+Because the controller and the evaluation share the aging model, its benefit could be an artifact of that model. Table~\ref{tab:agingmodels} therefore recomputes the capacity loss of every logged mission under six alternative models: a power-law (W\"ohler) \ac{DOD} stress with exponent $b\in\{1,1.5,2\}$, rescaled to the same fade at the dataset protocol, no or doubled average-\ac{SOC} stress, and recharging to 100\% instead of to the initial \ac{SOC}. The ranking of the methods is the same under every model: \ac{DARO} degrades the battery less than Lag-RLS by 0.4--1.6\% and less than BA-EPD+SOH by 1.5--4.7\%, whereas QoS-EPD degrades it 0.4--1.2\% less than \ac{DARO}. The direction of the effect is thus robust to the model, but its size is small and has not been validated by cycling experiments.
+
+\begin{table}[t]
+\centering
+\caption{Sensitivity to Evaluation Cost Weights (1590 missions each; 95\% scenario-cluster bootstrap CI).}
+\label{tab:weights}
+\footnotesize
+%\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Weights & DARO & Best BL & $\Delta$ & 95\% CI \\
+\midrule
+Nominal
+& \textbf{0.467} & 0.555 (Q) & $-0.088$
+& $[-0.107,-0.072]$ \\
+$w_T \times 0.5$
+& \textbf{$-0.020$} & 0.041 (Q) & $-0.061$
+& $[-0.080,-0.046]$ \\
+$w_T \times 2$
+& \textbf{1.380} & 1.501 (B) & $-0.120$
+& $[-0.158,-0.088]$ \\
+$w_E \times 0.5$
+& \textbf{$-1.284$} & $-1.186$ (B) & $-0.098$
+& $[-0.136,-0.066]$ \\
+$w_E \times 2$
+& \textbf{3.922} & 4.005 (Q) & $-0.083$
+& $[-0.106,-0.064]$ \\
+$w_Q \times 0.5$
+& \textbf{0.466} & 0.539 (Q) & $-0.073$
+& $[-0.091,-0.059]$ \\
+$w_Q \times 2$
+& \textbf{0.469} & 0.586 (Q) & $-0.117$
+& $[-0.140,-0.096]$ \\
+$w_R \times 0.5$
+& \textbf{0.447} & 0.532 (Q) & $-0.085$
+& $[-0.099,-0.072]$ \\
+$w_R \times 2$
+& \textbf{0.505} & 0.600 (Q) & $-0.095$
+& $[-0.127,-0.071]$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\parbox{\columnwidth}{\scriptsize
+Q: QoS-EPD; B: BA-EPD+SOH; BL: best baseline.
+$\Delta$: paired cost difference between DARO and BL.}
+\end{table}
+
+\noindent \textbf{Sensitivity to Cost Weights:}
+We independently halve and double each of $w_T$, $w_E$, $w_Q$, and $w_R$ in both the planner and the evaluation, while the baseline trajectories remain unchanged (Table~\ref{tab:weights}). \ac{DARO} achieves the lowest cost in all nine settings, with paired cluster CIs excluding zero; the family-weighted differences are also negative ($-0.054$ to $-0.146$). The best baseline varies with the weights (QoS-EPD when energy is prioritized, BA-EPD+SOH when time is prioritized), whereas \ac{DARO} follows them, e.g., 20.9~min when $w_T$ is doubled and 23.0~min when $w_E$ is doubled. Note that neither the weights nor $w_D$ were selected on a validation suite disjoint from the reported scenarios.
+
+\subsubsection{Ablation Study}\label{sec:exp:ablation}
+We remove or replace one component of \ac{DARO} at a time on the same scenarios and seeds (Fig.~\ref{fig:exp_ablation}). \emph{Single components}: change detection (replaced by exponential smoothing of the complexity), \ac{RLS} with the initial speed probing, probing alone, the expected \ac{QoS} cost (replaced by a fixed complexity allowance), the energy price (fixed $\lambda=0$, all else unchanged), cost-based selection of $\lambda$ (replaced by the smallest price whose plan ends above the reserve), the degradation cost ($w_D=0$, Lag-RLS), the marginal degradation costs or the planner degradation term, \ac{SOH} estimation, and the loss factor. The \emph{mode switch} replaces the price-based rule by the driving modes of BA-EPD; since it removes several components at once, it is an architecture replacement rather than a single-component ablation.
+
+Among the single components, change detection, \ac{RLS} with probing, and the expected \ac{QoS} cost contribute most (0.072 $[0.063,0.081]$, 0.054 $[0.030,0.083]$, and 0.025). Without change detection, the noisier complexity estimate affects both \ac{DVFS} selection and energy prediction (0.176 in switch scenarios; \ac{QoSVR} 0.58\%, \ac{BRVR} 8.5\%). Without \ac{RLS}, the charge is budgeted with the nominal model (0.093 in combined scenarios; \ac{BRVR} 8.8\%), whereas with the nominal plant the variant is on par, since the online correction then only adds noise. Without the expected \ac{QoS} cost, the \ac{QoSVR} rises to 1.08\%.
+The energy price contributes 0.009 ($[0.003,0.016]$), almost entirely in tight scenarios (0.052), and lowers the \ac{BRVR} from 6.3\% to 4.3\%; tier-based selection has the same effect. The mode switch costs 0.058 ($[0.045,0.075]$), mostly under model mismatch, largely due to the components removed together with the price.
+The degradation-related components have small effects: removing the degradation cost increases the evaluation cost by 0.006 ($[0.004,0.008]$) with a shorter mission time (21.7 vs.\ 22.4~min) but higher \ac{BRVR} (5.9\% vs.\ 4.3\%) and predicted capacity loss (30.86 vs.\ 30.66\,ppm); at 80\% \ac{SOH} in the degradation family, its \ac{BRVR} rises from 0\% to 30\%. The marginal degradation costs and the planner degradation term act as substitutes (0.001 each), \ac{SOH} estimation contributes 0.004 ($[-0.000,0.010]$), and the loss factor has no measurable effect.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.98\linewidth]{images/exp_ablation_tase.pdf}
+    \caption{Cost increase relative to \ac{DARO} when a single component is removed (green), when the decision rule is replaced (pink), and with privileged information (gray). Error bars represent paired 95\% scenario-cluster bootstrap CIs over 1590 missions; positive values are worse.}
+    \label{fig:exp_ablation}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.98\linewidth]{images/exp_tp_tase.pdf}
+    \caption{Impact of the planner period $T_p$ on (a) evaluation cost relative to $T_p=10$\,s (paired over 1590 missions, 95\% scenario-cluster bootstrap CI; positive values are worse) and (b) mean decision time (desktop CPU, single process). $T_p=\infty$ denotes planning without periodic updates.}
+    \label{fig:exp_tp}
+\end{figure}
+
+\noindent\textbf{Planner Period.} We vary the planner period $T_p$ at a fixed control period of 1\,s (Fig.~\ref{fig:exp_tp}). Planning at every step increases the cost by $3.4\times10^{-3}$ ($[2.3,4.6]\times10^{-3}$), since the price then follows the noise of the estimates, whereas periods of 5--60\,s perform comparably (differences below $4\times10^{-4}$). Without replanning ($T_p=\infty$), the cost increases by $7.6\times10^{-3}$ ($[2.2,13.9]\times10^{-3}$) and the \ac{BRVR} rises to 6.2\%, because the initial price is never corrected. The default $T_p=10$\,s reduces the mean decision time by about two thirds compared with $T_p=1$\,s.
+
+\begin{table}[t]
+\centering
+\caption{Decision time per control step [ms] of the Python implementation on a desktop CPU (single process; 20 missions). Plan: duration of a planner call.}
+\label{tab:timing}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Method & Mean & Median & p95 & p99 & Plan (p99) \\
+\midrule
+\ac{DARO} ($T_p = 10$~s) & 1.06 & 0.84 & 3.40 & 3.53 & 2.63 (2.80) \\
+\ac{DARO} ($T_p = 1$~s)  & 3.33 & 3.36 & 3.50 & 3.66 & 2.54 (2.78) \\
+Lag-RLS             & 0.99 & 0.85 & 2.69 & 2.76 & 1.85 (1.97) \\
+BA-EPD+SOH          & 0.60 & 0.59 & 1.03 & 1.20 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Computational Cost.}
+As shown in Table~\ref{tab:timing}, \ac{DARO} requires 1.06~ms per step on average and 3.5~ms at the 99th percentile, i.e., in steps with a planner call; the maximum was 135~ms in a single step, and no step exceeded the 1~s control period. The timing on the embedded computer has not yet been measured and is expected to be several times slower.
+
+% \subsubsection{Controller Overhead} \label{sec:exp:cost}
+% The mean decision time of \ac{DARO} is 20.1\,ms per step in our Python implementation (19.4\,ms without the degradation cost). Most of it is the joint speed--frequency search with the expected \ac{QoS} cost (1.9\,ms with the fixed allowance); the \ac{SOH} estimator accounts for about 1.4\,ms (18.1\,ms with the true battery state). The decision time is two orders of magnitude below the 1\,s control period, and the expected \ac{QoS} cost could be tabulated per complexity level for an embedded implementation.
+
+
+\subsubsection{Real-world Experiment}
+We evaluate \ac{DARO} on the ground rover shown in Fig.~\ref{fig:rover_platform} using fresh and aged batteries, whose \ac{SOH} levels are determined through constant-current discharge tests according to Eq.~\ref{eq:battery_soh_define}. 
+The \ac{OCV}--\ac{SOC} curve and \ac{ECM} parameters are identified from \ac{HPPC} tests~\cite{bialon2023hppc}, with the latter fitted using nonlinear least squares.
+Both batteries are evaluated on a 3\,km cyclic path-tracking mission with an initial \ac{SOC} of 15\% and a terminal \ac{SOC} reserve of 5\%, resulting in a tight energy budget for the aged battery.
+
+As shown in Table~\ref{tab:real_battery_comparison}, with the fresh battery, \ac{DARO} reduces mission completion time by 10.5\% compared with QoS-EPD, with only 1.1\% additional energy consumption.
+With the aged battery, AS-MF and BA-EPD violate the battery  reserve constraint, whereas \ac{DARO} achieves 8.9\% and 4.0\% shorter mission times than QoS-EPD and BA-EPD+SOH, respectively, while maintaining the required battery reserve. Furthermore, \ac{DARO} achieves zero \ac{QoSVR} under both battery health conditions.
+These results confirm the effectiveness of \ac{DARO} in balancing mission efficiency and constraint satisfaction in real-world robotic operations.
+
+\begin{table}[ht]
+\centering
+\caption{Real-world performance under different battery health conditions. $\dagger$ indicates a violation of the 5\% \ac{SOC} reserve.}
+\label{tab:real_battery_comparison}
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{llllll}
+\toprule
+\makecell{Battery \\ \ac{SOH}} &
+Method &
+\makecell{Time \\ (min)} &
+\makecell{Energy \\ (kJ)} &
+\makecell{\ac{QoSVR} \\ (\%)} &
+\makecell{Final \ac{SOC} \\ (\%)} \\
+\midrule
+\multirow{5}{*}{99.8\%}
+    & AS-MF      & 20.03 & 19.27 & 0.00 & 5.90 \\
+    & QoS-EPD    & 15.91 & 17.06 & 2.49 & 6.82 \\
+    & BA-EPD     & 12.87 & 17.84 & 2.05 & 6.49 \\
+    & BA-EPD+SOH & 12.87 & 17.84 & 2.05 & 6.49 \\
+    & DARO       & 14.24 & 17.24 & 0.00 & 6.74 \\
+\midrule
+\multirow{5}{*}{83.6\%}
+    & AS-MF      & 20.03 & 19.36 & 0.00 & 4.09$^{\dagger}$ \\
+    & QoS-EPD    & 15.91 & 17.15 & 2.64 & 5.23 \\
+    & BA-EPD     & 12.87 & 17.97 & 2.27 & 4.81$^{\dagger}$ \\
+    & BA-EPD+SOH & 15.11 & 17.37 & 2.54 & 5.12 \\
+    & DARO       & 14.50 & 17.28 & 0.00 & 5.16 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Conclusions}\label{sec:conclusion}
+This paper investigated the impact of battery degradation on the coordinated management of mechanical and computing resources in mobile robots. The analysis revealed that battery degradation restricts the feasible operating region and alters achievable mission completion time, particularly under tight energy budgets.
+To address this problem, we proposed \ac{DARO}, a degradation-aware two-timescale runtime optimization framework that integrates battery-health-aware energy budgeting, adaptive energy pricing, online power model adaptation, and real-time resource configuration. Simulations over 159 scenarios showed that \ac{DARO} reduces mission completion time by 8.0\% compared with the \ac{QoS}-constrained energy-minimizing baseline, with only 0.9\% additional energy consumption, while improving \ac{QoS} satisfaction and battery reserve protection, and lowers the evaluation cost relative to all rule-based baselines with confidence intervals that exclude zero. As the \ac{SOH} decreases to 80\%, \ac{DARO} keeps the mission time nearly constant without reserve violations, and real-world rover experiments with fresh and aged batteries confirmed 10.5\% and 8.9\% shorter missions than the energy-minimizing baseline while maintaining the reserve.
+
+\noindent\textbf{Limitations.}
+(i) The large-scale scenario evaluation is performed in simulation, and the real-world experiments cover one mission configuration with two batteries; the computing power and throughput models and the \ac{OCV} curves are based on digitized data, and the decision times are desktop measurements. (ii) Capacity losses and lifetimes are model-predicted; the aging model is fitted to cells with a 4.4-fold spread in fade and a held-out RMSE of 6.7 percentage points, and the predicted benefit of the degradation cost is small (0.4--1.6\% across seven aging models) and not significant in the family-weighted evaluation cost. (iii) The \ac{SOH} estimate converges slowly on fully charged aged batteries, where it makes the controller conservative at the expense of \ac{QoS}. (iv) The controller is an approximation without optimality or constraint-satisfaction guarantees; reserve violations still occur in 4.3\% of the missions, mostly where even energy-optimal operation does not fit above the reserve. (v) The cost weights and $w_D$ were not selected on a validation suite disjoint from the reported scenarios.
+%
+Future work will investigate an uncertainty-aware \ac{SOH} estimate and chance-constrained energy budgeting, embedded timing and \ac{HIL} validation on the target computer, the extension of \ac{DARO} to additional computing resources and heterogeneous robotic platforms, and more complex mission requirements.
+
+% \section*{Acknowledgment}
+% This work has been financially supported by the Academy of Finland funded projects 357220 - DOMINIC (Developmental Multi-Robot Systems in Cognitive Manufacturing).
+
+
+% reference
+\bibliographystyle{IEEEtran}
+\bibliography{reference}
+
+\end{document}

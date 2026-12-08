@@ -113,6 +113,14 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--settling-frames", type=int, default=60)
     parser.add_argument("--goal-tolerance", type=float, default=2.0, help="Closed-loop waypoint switch radius [m].")
     parser.add_argument("--lookahead", type=float, default=3.0)
+    parser.add_argument("--steering", choices=("pursuit", "waypoint"), default="pursuit",
+                        help="pursuit: pure pursuit on a look-ahead point that slides along the route "
+                             "(smooth); waypoint: legacy proportional heading to the next waypoint, "
+                             "which weaves because the target jumps at every waypoint switch.")
+    parser.add_argument("--pursuit-min-lookahead", type=float, default=4.0,
+                        help="Minimum pure-pursuit look-ahead distance [m].")
+    parser.add_argument("--pursuit-lookahead-time", type=float, default=1.5,
+                        help="Pure-pursuit look-ahead distance per unit speed [s].")
     parser.add_argument("--corridor-half-width", type=float, default=1.15)
     parser.add_argument("--world-half-length", type=float, default=18.0)
     parser.add_argument("--world-half-width", type=float, default=12.0)
@@ -133,6 +141,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--record-height", type=int, default=1080)
     parser.add_argument("--record-output", default="~/Videos/DARO")
     parser.add_argument("--record-name", default="daro_isaac_view")
+    parser.add_argument("--stop-file", default="",
+                        help="Finalize the recording and exit when this file appears.")
     args, _unknown = parser.parse_known_args()
     return args
 
@@ -231,6 +241,31 @@ else:
     ROUTE_WAYPOINTS = (START_XY,) + tuple(
         (ROUTE_SCALE * x, ROUTE_SCALE * y) for x, y in _RECT_WAYPOINTS[1:]
     )
+# Closed polyline used by pure pursuit: segment starts, vectors, lengths, arc length.
+_ROUTE_P = np.asarray(ROUTE_WAYPOINTS, dtype=np.float64)
+_ROUTE_D = np.roll(_ROUTE_P, -1, axis=0) - _ROUTE_P
+_ROUTE_SL = np.maximum(np.hypot(_ROUTE_D[:, 0], _ROUTE_D[:, 1]), 1e-9)
+_ROUTE_S = np.concatenate(([0.0], np.cumsum(_ROUTE_SL)))
+
+
+def route_arclength(x: float, y: float) -> float:
+    """Arc length of the point of the closed route nearest to (x, y)."""
+    rel = np.array([x, y]) - _ROUTE_P
+    t = np.clip(np.sum(rel * _ROUTE_D, axis=1) / _ROUTE_SL**2, 0.0, 1.0)
+    foot = _ROUTE_P + _ROUTE_D * t[:, None]
+    i = int(np.argmin(np.hypot(foot[:, 0] - x, foot[:, 1] - y)))
+    return float(_ROUTE_S[i] + t[i] * _ROUTE_SL[i])
+
+
+def route_point(s: float) -> tuple[float, float]:
+    """Point of the closed route at arc length s (wrapped)."""
+    s = s % _ROUTE_S[-1]
+    i = min(int(np.searchsorted(_ROUTE_S, s, side="right")) - 1, len(_ROUTE_P) - 1)
+    u = (s - _ROUTE_S[i]) / _ROUTE_SL[i]
+    p = _ROUTE_P[i] + _ROUTE_D[i] * u
+    return float(p[0]), float(p[1])
+
+
 # Object counts are densities per metre of the (unscaled) rectangle route.
 ROUTE_LENGTH_RATIO = _lap_length(ROUTE_WAYPOINTS) / _lap_length(_RECT_WAYPOINTS)
 
@@ -858,6 +893,7 @@ class DualViewRecording:
         self.start_time = None
         self.ready_deadline = time.monotonic() + 60.0
         self.frames = 0
+        self.meta_path = Path(args.record_output).expanduser().resolve() / f"{args.record_name}_meta.json"
         self.done = False
         self.closed = False
         self.streams = []
@@ -889,10 +925,12 @@ class DualViewRecording:
             self.finish()
             raise
 
-    def update(self):
+    def update(self, now: float | None = None):
+        """now: simulation time of the frame (the odometry clock); defaults to the timeline."""
         if self.done or not self.timeline.is_playing():
             return
-        now = float(self.timeline.get_current_time())
+        if now is None:
+            now = float(self.timeline.get_current_time())
         if self.start_time is not None and now - self.start_time >= self.duration:
             self.done = True
             return
@@ -908,6 +946,9 @@ class DualViewRecording:
             raise RuntimeError("A recording camera stopped delivering RGB frames")
         if self.start_time is None:
             self.start_time = now
+            import json
+            self.meta_path.write_text(json.dumps({"start_time": now, "fps": self.fps,
+                                                  "outputs": self.get_outputs()}))
         # Duplicate the latest pair when requested FPS exceeds simulation FPS.
         target_count = min(math.ceil(self.duration * self.fps),
                            int((now - self.start_time) * self.fps + 1e-8) + 1)
@@ -1215,12 +1256,24 @@ def autonomous_command(
     goal_xy: tuple[float, float],
     obstacles: list[SceneObject],
     args: argparse.Namespace,
+    current_speed: float = 0.0,
 ) -> tuple[float, float, float]:
     """Return desired forward speed, steering angle, and nearest object distance."""
+    if args.steering == "pursuit":
+        # Pure pursuit: the target slides continuously along the route, so the
+        # steering is smooth instead of jumping at each waypoint switch.
+        look = max(float(args.pursuit_min_lookahead),
+                   float(args.pursuit_lookahead_time) * abs(current_speed))
+        goal_xy = route_point(route_arclength(robot_x, robot_y) + look)
     goal_dx = goal_xy[0] - robot_x
     goal_dy = goal_xy[1] - robot_y
     goal_heading = math.atan2(goal_dy, goal_dx)
     heading_error = wrap_to_pi(goal_heading - heading)
+    if args.steering == "pursuit":
+        base_steer = math.atan2(2.0 * float(args.wheel_base) * math.sin(heading_error),
+                                math.hypot(goal_dx, goal_dy))
+    else:
+        base_steer = 0.95 * heading_error
 
     c = math.cos(heading)
     s = math.sin(heading)
@@ -1246,7 +1299,7 @@ def autonomous_command(
         center_weight = 1.0 - min(1.0, abs(y_b) / max(args.corridor_half_width, 1e-3))
         avoidance += side * front_weight * (0.55 + 0.75 * center_weight)
 
-    steer = 0.95 * heading_error + 1.35 * avoidance
+    steer = base_steer + 1.35 * avoidance
     steer = max(-args.max_steer, min(args.max_steer, steer))
 
     angle_scale = max(0.18, 1.0 - abs(heading_error) / math.pi)
@@ -1405,7 +1458,10 @@ def main() -> None:
             update_dynamic_scene_objects(dynamic_scene_objects, frame / max(ARGS.sim_hz, 1.0))
             simulation_app.update()
             if viewport_capture is not None:
-                viewport_capture.update()
+                viewport_capture.update(frame / float(ARGS.sim_hz))
+            if ARGS.stop_file and frame % 30 == 0 and Path(ARGS.stop_file).exists():
+                print("[Recording] Stop file found; finalizing.", flush=True)
+                break
             if viewport_capture is not None and viewport_capture.done:
                 if ARGS.record_laps and not lap_recording_complete:
                     print("[Recording] Time limit reached before the requested laps completed.", flush=True)
@@ -1473,7 +1529,8 @@ def main() -> None:
             else:
                 navigation_obstacles = obstacles if ARGS.enable_avoidance else []
                 desired_speed, desired_steer, nearest = autonomous_command(
-                    robot_x, robot_y, heading, target_waypoint, navigation_obstacles, ARGS
+                    robot_x, robot_y, heading, target_waypoint, navigation_obstacles, ARGS,
+                    current_speed=commanded_speed,
                 )
                 if ARGS.control_mode == "hybrid":
                     if ros_interface is None:

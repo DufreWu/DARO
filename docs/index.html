@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DARO: Battery Degradation-Aware Runtime Optimization of Mechanical and Computing Resources for Mobile Robots</title>
+  <meta name="description" content="DARO minimizes the mission completion time of mobile robots by jointly managing robot speed and CPU frequency under perception QoS and battery reserve constraints as the battery degrades.">
+  <meta name="keywords" content="DARO, mobile robots, battery degradation, state of health, DVFS, energy-aware control, runtime resource management">
+
+  <meta property="og:title" content="DARO: Battery Degradation-Aware Runtime Optimization for Mobile Robots">
+  <meta property="og:description" content="Shorter missions as the battery ages: joint speed and CPU-frequency management under QoS and battery-reserve constraints.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="static/images/video_poster.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔋</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop has-text-centered">
+      <h1 class="title is-1 publication-title">DARO: Battery Degradation-Aware Runtime Optimization of Mechanical and Computing Resources for Mobile Robots</h1>
+
+      <p class="publication-subtitle">Submitted to IEEE Transactions on Automation Science and Engineering</p>
+
+      <div class="publication-links">
+        <!-- TODO: link the paper (arXiv or IEEE) once available. -->
+        <a class="button is-rounded is-dark" disabled title="Available after review">
+          <span class="icon"><i class="fas fa-file-pdf"></i></span><span>Paper (coming soon)</span>
+        </a>
+        <!-- TODO: uncomment once the code is public.
+        <a class="button is-rounded is-dark" href="https://github.com/DufreWu/DARO">
+          <span class="icon"><i class="fab fa-github"></i></span><span>Code</span>
+        </a>
+        -->
+        <a class="button is-rounded is-dark" href="#video">
+          <span class="icon"><i class="fas fa-video"></i></span><span>Video</span>
+        </a>
+        <a class="button is-rounded is-dark" href="#bibtex">
+          <span class="icon"><i class="fas fa-quote-right"></i></span><span>BibTeX</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="section">
+  <div class="container is-max-widescreen">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Abstract</h2>
+      <div class="content has-text-justified">
+        <p>
+          Battery degradation progressively reduces the available energy budget of mobile robots, restricting their
+          feasible operating configurations and affecting mission completion time. Existing runtime resource
+          optimization strategies primarily focus on energy efficiency, while overlooking the impact of battery
+          degradation. This paper proposes DARO, a degradation-aware framework that jointly manages robot speed and
+          CPU frequency. DARO employs a two-timescale control architecture that integrates battery-health-aware
+          mission-level energy budgeting with real-time mechanical and computing resource optimization, while
+          accounting for application quality of service (QoS) and long-term battery degradation. Simulations across
+          159 scenarios demonstrate that DARO reduces mission completion time by 8.0% compared with the
+          QoS-constrained energy-minimizing baseline, with only 0.9% additional energy consumption. DARO achieves a
+          100% mission completion rate, a 0.07% QoS violation rate, and a 4.3% battery reserve violation rate.
+          Real-world experiments on a rover equipped with fresh and aged batteries further demonstrate the
+          applicability of DARO.
+        </p>
+      </div>
+    </div>
+    <figure class="paper-figure narrow">
+      <img src="static/images/intro.png" alt="Battery aging reduces the available energy and the feasible speed and CPU-frequency configurations.">
+      <figcaption>Battery aging effect on the available energy of the robot and on its feasible operating configurations.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section" id="video">
+  <div class="container is-max-widescreen">
+    <h2 class="title is-3 has-text-centered">Battery Aging Effects</h2>
+    <div class="container is-max-desktop">
+      <div class="content has-text-justified">
+        <p>
+          An aged battery stores less energy and has a higher internal resistance, so less energy is available above
+          the SOC reserve and the configurations that are feasible with a fresh battery may no longer be. We run the
+          same mission on a ground rover (Jetson TX2, event camera) with a fresh battery (99.8% SOH) and an aged
+          battery (83.6% SOH): a 3&nbsp;km cyclic path-tracking mission from an initial SOC of 15% with a 5% SOC
+          reserve, which leaves a tight energy budget for the aged battery.
+        </p>
+      </div>
+      <video class="result-video" controls muted playsinline preload="metadata"
+             poster="static/images/rover.jpg" src="static/videos/battery_compare.mp4"></video>
+      <p class="video-caption">
+        Real-world runs with the fresh battery (top) and the aged battery (bottom): external view, onboard frame
+        and event-camera output, and the measured energy, power, speed and CPU-frequency tracks.
+      </p>
+      <div class="content has-text-justified mt-5">
+        <p>
+          With the aged battery, the mission time of DARO increases only from 14.24 to 14.50&nbsp;min, and the mission
+          ends at 5.16% SOC, above the reserve. Compared with the QoS-constrained energy-minimizing baseline (QoS-EPD),
+          DARO is 10.5% faster with the fresh battery at 1.1% additional energy and 8.9% faster with the aged battery.
+          Two rule-based baselines that do not account for the reduced capacity (AS-MF and BA-EPD) end below the
+          reserve with the aged battery, whereas DARO keeps it and has no QoS violations with either battery.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="section" id="simulation">
+  <div class="container is-max-widescreen">
+    <h2 class="title is-3 has-text-centered">Software-in-the-Loop Simulation</h2>
+    <div class="container is-max-desktop">
+      <div class="content has-text-justified">
+        <p>
+          Each clip compares DARO with a rule-based baseline on the same mission in Isaac Sim, covering changing
+          scene complexity, a fresh and an aged battery, and a tight energy budget. It shows the onboard RGB camera,
+          the emulated event camera (346&times;260, 40&nbsp;ms batches), the live status, and the speed,
+          CPU-frequency and QoS-violation tracks. Isaac Sim provides the rover motion and the camera; battery, power
+          and throughput use the models of the paper. Select a scenario below.
+        </p>
+      </div>
+    </div>
+
+    <div class="container is-max-desktop">
+      <div class="clip-viewer">
+        <div class="buttons is-centered scenario-tabs" role="group" aria-label="Scenario">
+          <button class="button is-small is-rounded is-dark" aria-pressed="true" data-clip="1_switch"
+            data-caption="Workload switching: the scene complexity changes along a 3&nbsp;km route (full charge, fresh battery). DARO (13.4&nbsp;min, QoS violated in 5.0% of the steps) versus BA-EPD+SOH (12.9&nbsp;min, 16.6%): the baseline is slightly faster but violates the perception QoS far more often.">Workload switching</button>
+          <button class="button is-small is-rounded" aria-pressed="false" data-clip="2a_fresh"
+            data-caption="Fresh battery (SOH 100%), 5&nbsp;km mission with an initial SOC of 19.4%. DARO completes in 25.7&nbsp;min versus 27.8&nbsp;min for the QoS-constrained energy-minimizing baseline (QoS-EPD).">Fresh battery</button>
+          <button class="button is-small is-rounded" aria-pressed="false" data-clip="2b_aged"
+            data-caption="Aged battery (SOH 80%), same mission and initial SOC. DARO completes in 26.7&nbsp;min versus 27.8&nbsp;min for QoS-EPD; both keep the 5% SOC reserve.">Aged battery</button>
+          <button class="button is-small is-rounded" aria-pressed="false" data-clip="3_tight"
+            data-caption="Tight energy budget with an aged battery (SOH 80%): the initial charge only just suffices for energy-optimal driving over 5&nbsp;km. DARO completes in 23.8&nbsp;min versus 25.4&nbsp;min for BA-EPD+SOH, without reserve violations.">Tight budget</button>
+        </div>
+        <video class="result-video" controls muted playsinline preload="metadata"
+               poster="static/images/poster_1_switch.jpg" src="static/videos/1_switch.mp4"></video>
+        <p class="video-caption">
+          Workload switching: the scene complexity changes along a 3&nbsp;km route (full charge, fresh battery). DARO
+          (13.4&nbsp;min, QoS violated in 5.0% of the steps) versus BA-EPD+SOH (12.9&nbsp;min, 16.6%): the baseline is
+          slightly faster but violates the perception QoS far more often.
+        </p>
+      </div>
+      <p class="video-caption">
+        Single missions in Isaac Sim (software-in-the-loop, played back faster than real time); the statistical
+        evaluation over 159 scenarios is reported in the paper.
+        <a href="static/videos/daro_supplementary.mp4">Full supplementary video</a> (7.5&nbsp;min, all scenarios).
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="bibtex">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3">BibTeX</h2>
+    <!-- TODO: replace with the final reference after acceptance. -->
+    <pre><code>@article{daro2026,
+  title   = {{DARO}: Battery Degradation-Aware Runtime Optimization of Mechanical and Computing Resources for Mobile Robots},
+  author  = {Anonymous},
+  journal = {IEEE Transactions on Automation Science and Engineering},
+  note    = {Under review},
+  year    = {2026}
+}</code></pre>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container is-max-desktop has-text-centered">
+    <p>
+      Page layout adapted from the <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a> project page
+      (CC BY-SA 4.0).
+    </p>
+  </div>
+</footer>
+
+<script src="static/js/index.js"></script>
+</body>
+</html>

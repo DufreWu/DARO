@@ -5,6 +5,7 @@ figures/exp_results.ipynb, which is left unchanged):
   exp_ablation_tase.pdf      single-component ablations + architecture replacements, cluster CIs
   exp_ablation_soh_tase.pdf  ablation under aging with the corrected labels
   exp_tp_tase.pdf            planner period, cluster CIs (logs/paper/benchmark_tp)
+  exp_aging_tase.pdf         degradation family, cost and reserve violations vs SOH (corrected run)
 
 Data: logs/tase_p0_fixed/{main,ablation}/raw.jsonl, logs/paper/benchmark_tp/.
 
@@ -226,6 +227,7 @@ def main():
     fig_overall(by)
     fig_ablation(by)
     fig_aging(by, ABL_AGING, 'exp_ablation_soh_tase')
+    fig_aging(by, ['QoS-EPD', 'BA-EPD', 'BA-EPD+SOH', DA], 'exp_aging_tase', ncol=4)
     fig_tp()
 
 

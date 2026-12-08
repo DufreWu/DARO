@@ -1,0 +1,53 @@
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+
+# ---------- Editors / OS ----------
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
+
+# ---------- LaTeX build products (paper/) ----------
+paper/**/*.aux
+paper/**/*.bbl
+paper/**/*.blg
+paper/**/*.fdb_latexmk
+paper/**/*.fls
+paper/**/*.log
+paper/**/*.out
+paper/**/*.synctex.gz
+paper/**/*.toc
+paper/**/*.lof
+paper/**/*.lot
+paper/**/*.nav
+paper/**/*.snm
+paper/**/*.vrb
+# local draft copy, not part of the manuscript
+paper/backup.tex
+
+# ---------- Supplementary video (large, reproducible) ----------
+# Raw Isaac Sim recordings and event frames (GBs), the superseded recording with
+# the weaving steering, intermediate cards/segments and the rendered videos.
+# Keep only the scripts: videos/compose_video.py, videos/make_supplementary.py.
+videos/raw/
+videos/v1_weaving/
+videos/cards/
+videos/segments/
+videos/*.mp4
+# mission logs of the superseded (weaving) recording
+logs/video_sil_v1_weaving/

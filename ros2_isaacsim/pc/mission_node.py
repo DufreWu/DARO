@@ -262,7 +262,7 @@ class MissionNode(Node):
         thr, compute_w, extra = self._measure_compute(v_mean, c_zone)
         extra.update(zone=self.zone or '', wheel_mech_w=(self.wheel_sum / self.wheel_n
                                                          if self.wheel_n else float('nan')),
-                     v_cmd=self.v_cmd, dvfs_level=self.level,
+                     v_cmd=self.v_cmd, dvfs_level=self.level, t_sim_abs=self.t_sim,
                      rtf=(self.t_sim - self.t0_sim) / max(time.monotonic() - self.t0_wall, 1e-9))
         obs, reward, term, trunc, info = self.env.step_measured(
             self.f_ghz, v_mean, accel, o.dist, dt, thr, compute_w,
