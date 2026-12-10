@@ -6,7 +6,7 @@ default realism; BMS initial-SOC error +-2 %; 3x voltage noise; R0 x 1.3 with OC
 +-20 mV; no realism. Reports the final estimate error and the convergence time (|err| stays
 <= 0.02). The estimator sees only BMS SOC, terminal voltage and current.
 
-    python -m evaluation.soh_robustness [workers]   -> logs/tase_p0_fixed/soh_estimator/rows.json, report.md
+    python -m evaluation.soh_robustness [workers] [out_dir]   (default logs/tase_p0_fixed/soh_estimator)
 """
 import sys, json
 from pathlib import Path
@@ -65,7 +65,7 @@ if __name__ == '__main__':
     jobs += [('i_default', h, m, s) for h in (0.65, 0.7) for m in ('full','tight') for s in range(4)]
     with Pool(int(sys.argv[1]) if len(sys.argv) > 1 else 16) as p:
         rows = p.map(job, jobs)
-    out = ROOT / 'logs' / 'tase_p0_fixed' / 'soh_estimator'
+    out = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / 'logs' / 'tase_p0_fixed' / 'soh_estimator'
     out.mkdir(parents=True, exist_ok=True)
     (out / 'rows.json').write_text(json.dumps(rows))
     L = ['| condition | SOC0 | true SOH | final error mean [min, max] | converged | median t_conv [s] |',
