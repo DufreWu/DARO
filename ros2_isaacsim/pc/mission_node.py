@@ -42,7 +42,7 @@ from daro_hil.tx2_link import Tx2Control  # noqa: E402
 sys.path.insert(0, str(DARO_ROOT))
 from envs.robot_env import (ECMParams, StressParams, CPU_CLOCK_KHZ, N_FREQ_LEVELS,  # noqa: E402
                             compute_throughput, events_per_batch, non_motor_power,
-                            tight_soc_init)
+                            cpu_utilization, tight_soc_init)
 from envs.scenarios import PLANTS  # noqa: E402
 from envs.test_env import EVAL_CONFIG, make_robot  # noqa: E402
 from evaluation.benchmark import POLICIES  # noqa: E402
@@ -241,13 +241,18 @@ class MissionNode(Node):
             c = c_zone if math.isfinite(c_zone) else self.args.c_label
             thr = [compute_throughput(v, self.f_ghz, c)] * self.robot.n_apps
             return (thr, float(non_motor_power(v, self.f_ghz, c, self.robot)),
-                    {'events_per_batch': events_per_batch(v, c)})
+                    {'events_per_batch': events_per_batch(v, c),
+                     'cpu_util': cpu_utilization(v, self.f_ghz, c, max(self.robot.qos_ref))})
         st = self.tx2.latest()
         if st is None:
             raise RuntimeError('lost the TX2 control connection')
         age = time.monotonic() - st['t_rx']
+        # busy fraction of the perception pipeline = processed rate / processing capacity
+        # (not yet validated on the TX2 against the utilization model of the paper)
+        util = [r / q for r, q in zip(st['rate'], st['thr']) if q > 0]
         extra = {'tx2_age_s': age, 'tx2_freq_khz': st['freq_khz'][0] if st['freq_khz'] else -1,
-                 'tx2_rate': st['rate'], 'events_per_batch': st['events_per_batch']}
+                 'tx2_rate': st['rate'], 'events_per_batch': st['events_per_batch'],
+                 'cpu_util': float(np.mean(util)) if util else None}
         if age > 3.0:
             self.get_logger().warn(f'TX2 status is {age:.1f} s old')
         return list(st['thr']), float(st['power_w']), extra

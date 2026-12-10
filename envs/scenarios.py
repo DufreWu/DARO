@@ -35,6 +35,16 @@ from .robot_env import RobotEnv, RobotParams, ECMParams, StressParams, tight_soc
 from .test_env import make_robot
 
 FAMILIES = ('tight', 'switch', 'mismatch', 'combined', 'degradation')
+# Application-load families (not in the default suite): the compute cost per event kappa
+# changes during the mission (envs.robot_env 'app_load_schedule'); the event camera does not
+# see it. Schedules fixed before any evaluation (no tuning on these scenarios):
+APP_LOADS = {
+    'step_up':   ((0.0, 1.0), (300.0, 1.5)),
+    'step_down': ((0.0, 1.5), (300.0, 1.0)),
+    'pulse':     ((0.0, 1.0), (240.0, 1.6), (480.0, 1.0)),
+    'static1.3': ((0.0, 1.3),),
+}
+EXTRA_FAMILIES = ('appload', 'appload_tight')
 # Old family names in earlier logs (raw.jsonl) -> current name.
 FAMILY_ALIASES = {'tight_mismatch': 'combined'}
 
@@ -65,10 +75,11 @@ class Scenario:
     plant: dict = field(default_factory=dict)
     switch_period_s: float = 0.0
     tags: dict = field(default_factory=dict)   # grouping keys for the printout
+    app_load: tuple = ()                       # [(t_start_s, kappa), ...]; () = kappa 1
 
     def options(self) -> dict:
         return {'plant': self.plant, 'complexity_switch_period_s': self.switch_period_s,
-                'complexity_levels': [1.0, 2.0, 3.0]}
+                'complexity_levels': [1.0, 2.0, 3.0], 'app_load_schedule': list(self.app_load)}
 
 
 def build_suite(families=FAMILIES, k_eol: float = 1.0) -> List[Scenario]:
@@ -104,6 +115,17 @@ def build_suite(families=FAMILIES, k_eol: float = 1.0) -> List[Scenario]:
             for soh in np.round(np.arange(1.0, 0.8 - 1e-9, -0.025), 3):
                 out.append(Scenario('degradation', f'c{c:g}_soh{soh:.3f}', 5000.0, float(soh),
                                     soc0, c, tags={'soh': float(soh), 'c': c, 'soc0': soc0}))
+    if 'appload' in families:          # QoS: 3 km, full charge, fresh battery
+        for aname, sched in APP_LOADS.items():
+            for c in (1.0, 2.0, 3.0):
+                out.append(Scenario('appload', f'{aname}_c{c:g}', 3000.0, 1.0, 1.0, c,
+                                    app_load=sched, tags={'app': aname, 'c': c}))
+    if 'appload_tight' in families:    # charge budget: 5 km, SOH 0.8, k = 1.1 of the TRUE load
+        for aname, sched in APP_LOADS.items():   # (kappa schedule), as 'combined' uses the true plant
+            for c in (1.0, 2.0, 3.0):
+                soc0 = tight_soc_init({}, 0.8, c, 5000.0, 1.1, app_load=sched)
+                out.append(Scenario('appload_tight', f'{aname}_c{c:g}', 5000.0, 0.8, soc0, c,
+                                    app_load=sched, tags={'app': aname, 'c': c}))
     return out
 
 

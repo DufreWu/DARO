@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from typing import Optional, Sequence
 import json
 import math
+import os
 from pathlib import Path
 import numpy as np
 
@@ -299,7 +300,12 @@ class RobotParams:
     #                covers the whole compute board incl. auxiliaries (aux_power_w unused);
     #                u = CPU utilization from the event load (cpu_utilization).
     #   'legacy'   : compute_base_w + compute_dynamic_w (f/2)^3 + aux_power_w.
-    compute_model: str = 'measured'
+    # 'util' (default): P0 + K_U u f + k_dyn (f/2)^3 (util_compute_power), with the busy
+    # load W = u f; P0, K_U from the fit to the measured table (fit_compute_power).
+    # The environment variable DARO_COMPUTE_MODEL overrides the default for every
+    # RobotParams (environment, scenario SOC0 and all controllers alike);
+    # DARO_COMPUTE_MODEL=measured reproduces the results before the utilization model.
+    compute_model: str = os.environ.get('DARO_COMPUTE_MODEL', 'util')
     compute_scale: float = 1.0        # multiplies the compute power (hardware/sensor variation)
     compute_base_w: float = 2.0       # legacy only
     compute_dynamic_w: float = 1.5    # legacy, and the frequency term of 'measured'
@@ -506,10 +512,24 @@ def fit_compute_power(qos_ref: float = 25.0, dynamic_w: float = 1.5):
     return float(th[0]), float(th[1]), cap, float(np.sqrt(np.mean(r ** 2))), float(np.abs(r).max())
 
 
+def util_compute_power(speed, freq_ghz, complexity, p: 'RobotParams'):
+    """Compute-board power [W] from the CPU busy load (fit_compute_power), times compute_scale:
+    P = P0 + K_U W + k_dyn (f/2)^3,  W = u f = min(q_ref, q(v, f, c)) N(v, c) / C  (<= f).
+    Accepts arrays in speed / freq_ghz (complexity scalar)."""
+    v = np.maximum(np.asarray(speed, dtype=float), 0.0)
+    f = np.maximum(np.asarray(freq_ghz, dtype=float), 1e-3)
+    q_s = np.minimum(float(max(p.qos_ref)), compute_throughput(v, f, complexity))
+    w = np.minimum(q_s * events_per_batch(v, float(complexity)) / EVENT_CAP_PER_GHZ, f)
+    out = p.compute_scale * (COMP_P0_W + COMP_K_U_W_PER_GHZ * w + p.compute_dynamic_w * (f / 2.0) ** 3)
+    return float(out) if np.ndim(out) == 0 else out
+
+
 def non_motor_power(speed, freq_ghz, complexity, p: 'RobotParams'):
     """All non-motor electrical power [W] (compute + auxiliaries) for p.compute_model."""
     if p.compute_model == 'measured':
         return measured_compute_power(speed, freq_ghz, complexity, p)
+    if p.compute_model == 'util':
+        return util_compute_power(speed, freq_ghz, complexity, p)
     if p.compute_model == 'legacy':
         return compute_cpu_power(freq_ghz, p.compute_base_w, p.compute_dynamic_w) + p.aux_power_w
     raise ValueError(f'unknown compute_model {p.compute_model!r}')
@@ -775,6 +795,13 @@ class RobotEnv(_Base):
         # complexity = levels[k % len(levels)] during [k period, (k + 1) period).
         self.complexity_schedule: tuple = ()
         self.complexity_schedule_period_s = 0.0
+        # Application load (reset option 'app_load_schedule': [(t_start_s, kappa), ...]):
+        # compute cost per event relative to the nominal perception pipeline (e.g. an extra
+        # or heavier application). It scales the COMPUTE workload only: throughput, compute
+        # power and CPU utilization use c * kappa, while the event camera still sees the
+        # environment complexity c. kappa = 1 (default) is the original model.
+        self.app_load_schedule: tuple = ()
+        self.app_load = 1.0
         self._reset_internal()
 
     def _reset_internal(self):
@@ -784,15 +811,25 @@ class RobotEnv(_Base):
         self.stress_model = BatteryStress(self.stress_params, self.robot)
         self.v_obs = 0.0
         self.f_obs = self.robot.f_min
+        self.app_load = self._app_load_at(0.0)
+        self.cpu_util = 0.0
         self.motor_temp_rise_k = 0.0     # winding temperature above ambient (cold start)
         self.distance_m = 0.0
         self.step_count = 0
-        self.thr = [compute_throughput(0.0, self.f_obs, self.complexity)] * self.n_apps
+        self.thr = [compute_throughput(0.0, self.f_obs, self.complexity * self.app_load)] * self.n_apps
         self.total_energy_j = 0.0
         self.total_stress = 0.0
         self.charge_drawn_as = 0.0   # BMS coulomb counter [As]
         self.trajectory: list[dict] = []
         self._finished = False
+
+    def _app_load_at(self, t_s: float) -> float:
+        """Application load factor kappa in force at mission time t_s (1 without a schedule)."""
+        k = 1.0
+        for t0, kap in getattr(self, 'app_load_schedule', ()):
+            if t_s + 1e-9 >= t0:
+                k = kap
+        return k
 
     def reset(self, *, seed: Optional[int] = None, options: Optional[dict] = None,
               soc_init: Optional[float] = None, soh_init: Optional[float] = None,
@@ -838,6 +875,11 @@ class RobotEnv(_Base):
                     complexity = self.complexity_schedule[0]
                 else:
                     self.complexity_schedule, self.complexity_schedule_period_s = (), 0.0
+            if 'app_load_schedule' in options:
+                sched = sorted((float(t), float(k)) for t, k in (options['app_load_schedule'] or ()))
+                if any(k <= 0 for _, k in sched):
+                    raise ValueError('app_load_schedule: kappa must be positive.')
+                self.app_load_schedule = tuple(sched)
             if 'mission_distance_m' in options:
                 d = float(options['mission_distance_m'])
                 if not (math.isfinite(d) and d > 0):
@@ -963,10 +1005,12 @@ class RobotEnv(_Base):
         if self.complexity_jitter > 0:
             j = self.complexity_jitter
             c *= float(self.np_random.uniform(1.0 - j, 1.0 + j))
+        self.app_load = self._app_load_at(self.step_count * p.dt)
+        c_cpu = c * self.app_load            # compute workload (= c for kappa = 1)
         motor_cold_w = motor_power_cold(v_new, accel, p)
         motor_w = motor_power(v_new, accel, p, temp_rise=self.motor_temp_rise_k)
         # compute_w = all non-motor power (compute board + auxiliaries for 'measured').
-        compute_w = non_motor_power(v_new, f_cmd, c, p)
+        compute_w = non_motor_power(v_new, f_cmd, c_cpu, p)
         aux_w = p.aux_power_w if p.compute_model == 'legacy' else 0.0
         if ext_Pe is not None:
             if not math.isfinite(ext_Pe) or ext_Pe < 0:
@@ -999,7 +1043,8 @@ class RobotEnv(_Base):
                 heat_w - p.motor_thermal_conductance_w_per_k * self.motor_temp_rise_k
             ) / p.motor_thermal_capacity_j_per_k
         self.v_obs, self.f_obs = v_new, f_cmd
-        self.thr = [compute_throughput(v_new, f_cmd, c)] * self.n_apps
+        self.thr = [compute_throughput(v_new, f_cmd, c_cpu)] * self.n_apps
+        self.cpu_util = cpu_utilization(v_new, f_cmd, c_cpu, max(p.qos_ref))
         qos_ratio = [self.thr[i] / p.qos_ref[i] for i in range(self.n_apps)]
         qos_violation = max(0.0, 1.0 - min(qos_ratio))
         self.step_count += 1
@@ -1027,6 +1072,7 @@ class RobotEnv(_Base):
                     stress_proxy=stress, total_stress_proxy=self.total_stress,
                     throughput=list(self.thr), complexity=c,
                     events_per_batch=events_per_batch(v_new, c), qos_violation=qos_violation,
+                    app_load=self.app_load, compute_complexity=c_cpu, cpu_util=self.cpu_util,
                     **terms, R_end=R_end, reward=float(reward),
                     completed=completed, failed=failed, battery_limit=reason,
                     terminated=terminated, truncated=truncated)
@@ -1035,22 +1081,50 @@ class RobotEnv(_Base):
         return self._get_obs(), float(reward), terminated, truncated, info
 
 
+def _energy_optimal(robot: 'RobotParams', c: float):
+    """(speed [m/s], energy per metre [J/m]) of the energy-optimal QoS-feasible, jitter-safe
+    steady operating point at compute workload c (as used by tight_soc_init)."""
+    v = np.linspace(1.0, robot.v_max, 81)
+    f = quantize_freq(throughput_freq_required(v, max(robot.qos_ref), 1.2 * c))
+    ok = throughput_freq_required(v, max(robot.qos_ref), 1.05 * c) <= robot.f_max
+    e = np.where(ok, (motor_power(v, 0.0, robot) + non_motor_power(v, f, c, robot)) / v, np.inf)
+    k = int(np.argmin(e))
+    return float(v[k]), float(e[k])
+
+
 def tight_soc_init(plant: dict, soh: float, c: float, distance_m: float, k: float,
-                   soc_reserve: Optional[float] = None, loss_factor: float = 1.05) -> float:
+                   soc_reserve: Optional[float] = None, loss_factor: float = 1.05,
+                   app_load: tuple = ()) -> float:
     """SOC0 whose usable energy above the SOC reserve is k * the energy-optimal
     (QoS-feasible, jitter-safe) mission energy of the given plant
     (dict of PLANT_KEYS overrides, {} = nominal). Used for charge-limited
     training episodes and test scenarios. loss_factor covers what the load-side
     model misses (cell losses, QoS / jitter margin, start-up), calibrated so that
-    QoS-EPD with k = 1 ends at ~ the reserve."""
+    QoS-EPD with k = 1 ends at ~ the reserve (checked again for compute_model 'util':
+    5.3 % final SOC, so 1.05 is kept).
+
+    app_load = application-load schedule [(t_start_s, kappa), ...] of the TRUE mission
+    (as the plant): the energy-optimal energy is integrated over the schedule, each segment
+    driven at the energy-optimal point of workload c * kappa."""
     robot = RobotParams()
     for key, val in plant.items():
         setattr(robot, key, val)
-    v = np.linspace(1.0, robot.v_max, 81)
-    f = quantize_freq(throughput_freq_required(v, max(robot.qos_ref), 1.2 * c))
-    ok = throughput_freq_required(v, max(robot.qos_ref), 1.05 * c) <= robot.f_max
-    e = (motor_power(v, 0.0, robot) + non_motor_power(v, f, c, robot)) / v
-    e_need = loss_factor * k * distance_m * float(np.min(np.where(ok, e, np.inf)))
+    sched = sorted((float(t), float(kp)) for t, kp in app_load) or [(0.0, 1.0)]
+    if sched[0][0] > 0.0:
+        sched = [(0.0, 1.0)] + sched
+    e_opt, d_left = 0.0, float(distance_m)
+    for i, (t0, kappa) in enumerate(sched):
+        v, e = _energy_optimal(robot, c * kappa)
+        t1 = sched[i + 1][0] if i + 1 < len(sched) else np.inf
+        d = min(d_left, v * (t1 - t0))
+        e_opt += e * d
+        d_left -= d
+        if d_left <= 0.0:
+            break
+    if len(sched) == 1:     # constant load: the original expression (bit-identical SOC0)
+        e_need = loss_factor * k * distance_m * _energy_optimal(robot, c * sched[0][1])[1]
+    else:
+        e_need = loss_factor * k * e_opt
     floor = robot.soc_reserve if soc_reserve is None else float(soc_reserve)
     s = np.linspace(floor, 1.0, 501)
     ocv = np.array([_voc(x, soh) for x in s])

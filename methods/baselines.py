@@ -111,6 +111,11 @@ class QoSAwareEPD:
     def reset(self):
         self.c_hat: Optional[float] = None
 
+    # --- non-motor (compute) power model of the controller ---------------
+    def _p_nm(self, v, f, c, p):
+        """Predicted non-motor power [W] at (v, f, workload c); subclasses may override."""
+        return non_motor_power(v, f, c, p)
+
     # --- sensors beyond the observation vector ---------------------------
     @property
     def needs_sensors(self) -> bool:
@@ -127,7 +132,7 @@ class QoSAwareEPD:
                                f"(needed for '{key}'), or set c_source='throughput'")
         if not env.trajectory:
             return None
-        x = env.trajectory[-1][key]
+        x = env.trajectory[-1].get(key)     # None: sensor not available on this platform
         if x is None or not np.isfinite(float(x)):     # e.g. no event batch this period (HIL)
             return None
         x = float(x)
@@ -159,7 +164,7 @@ class QoSAwareEPD:
         f_req = throughput_freq_required(self.v_grid, q, c)
         feasible = f_req <= p.f_max + 1e-9
         f = quantize_freq(f_req)                 # DVFS level actually run (rounded up)
-        e_per_m = (self._p_motor + non_motor_power(self.v_grid, f, c, p)) / self.v_grid
+        e_per_m = (self._p_motor + self._p_nm(self.v_grid, f, c, p)) / self.v_grid
         if feasible.any():
             k = int(np.argmin(np.where(feasible, e_per_m, np.inf)))
             return float(self.v_grid[k]), float(f[k])
@@ -208,7 +213,7 @@ class BatteryAwareEPD(QoSAwareEPD):
         return float(self.p.Q_n * self._soh * np.trapezoid(ocv, s))
 
     def _e_per_m(self, v, f, c) -> float:
-        return float((motor_power(v, 0.0, self.p) + non_motor_power(v, f, c, self.p)) / v)
+        return float((motor_power(v, 0.0, self.p) + self._p_nm(v, f, c, self.p)) / v)
 
     def _fast_action(self, q_ref, c):
         p, q = self.p, q_ref * self.margin
@@ -232,14 +237,14 @@ class BatteryAwareEPD(QoSAwareEPD):
         budget = e_cut / max(k * d, 1e-9)
         best, best_key = None, None
         for f in self.F_GRID:
-            e = (self._p_motor + non_motor_power(self.v_grid, f, c, p)) / self.v_grid
+            e = (self._p_motor + self._p_nm(self.v_grid, f, c, p)) / self.v_grid
             ratio = np.minimum(compute_throughput(self.v_grid, f, c) / q_ref, 1.0)
             for i in np.flatnonzero(e <= budget):
                 key = (ratio[i], -e[i])
                 if best_key is None or key > best_key:
                     best_key, best = key, (float(self.v_grid[i]), float(f))
         if best is None:   # nothing fits: minimum energy, get as far as possible
-            e = (self._p_motor + non_motor_power(self.v_grid, p.f_min, c, p)) / self.v_grid
+            e = (self._p_motor + self._p_nm(self.v_grid, p.f_min, c, p)) / self.v_grid
             best = (float(self.v_grid[int(np.argmin(e))]), float(p.f_min))
         return 'budget', best
 

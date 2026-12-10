@@ -38,7 +38,9 @@ def run(name, family, scenario, seed_i=1, hook=None):
 
 
 class LegacyReproduction(unittest.TestCase):
-    """Default settings must reproduce logs/paper/benchmark_events exactly (seed_i = 1)."""
+    """The legacy settings (table compute model, workload from the event count only) must
+    reproduce logs/paper/benchmark_events exactly (seed_i = 1). Run in a subprocess, since the
+    compute model is the RobotParams default (DARO_COMPUTE_MODEL=measured)."""
 
     REF = [('AS-MF', 'tight', 'soh1.00_c3_k1.1', -1.3280421184868125, 2002.0),
            ('QoS-EPD', 'mismatch', 'payload+50%_c3', -1.3319649221347016, 564.0),
@@ -47,10 +49,26 @@ class LegacyReproduction(unittest.TestCase):
            ('DA-Lag-RLS (w=16000)', 'degradation', 'c1_soh0.975', -0.007407952288954078, 1346.0)]
 
     def test_returns_match_paper_log(self):
-        for name, fam, scn, ret, t in self.REF:
-            row = _episode(name, SUITE[IDX[(fam, scn)]], IDX[(fam, scn)], 1, EVAL_CONFIG['seed'])
-            self.assertAlmostEqual(row['return'], ret, places=9, msg=name)
-            self.assertEqual(row['mission_time_s'], t, msg=name)
+        import json, os, subprocess
+        code = ("import json, sys; sys.path.insert(0, %r)\n"
+                "import evaluation\n"
+                "from evaluation import EVAL_CONFIG\n"
+                "from evaluation.benchmark import _episode\n"
+                "from envs.scenarios import build_suite\n"
+                "S = build_suite(); I = {(s.family, s.name): k for k, s in enumerate(S)}\n"
+                "out = []\n"
+                "for name, fam, scn in json.loads(sys.argv[1]):\n"
+                "    r = _episode(name, S[I[(fam, scn)]], I[(fam, scn)], 1, EVAL_CONFIG['seed'],\n"
+                "                 extra={'lag_workload': 'events'})\n"
+                "    out.append([r['return'], r['mission_time_s']])\n"
+                "print(json.dumps(out))\n") % str(ROOT)
+        arg = json.dumps([[n, f, c] for n, f, c, _, _ in self.REF])
+        res = subprocess.run([sys.executable, '-c', code, arg], capture_output=True, text=True,
+                             env=dict(os.environ, DARO_COMPUTE_MODEL='measured'), check=True)
+        got = json.loads(res.stdout.strip().splitlines()[-1])
+        for (name, _, _, ret, t), (r, tt) in zip(self.REF, got):
+            self.assertAlmostEqual(r, ret, places=9, msg=name)
+            self.assertEqual(tt, t, msg=name)
 
 
 class SeparatedMetrics(unittest.TestCase):

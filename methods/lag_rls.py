@@ -5,6 +5,20 @@ with a terminal reserve penalty). Long-term state: SOH (capacity, R0, OCV shape)
 under BMS observations and estimated on-line (soh_estimator.SohEstimator). Power models are
 identified on-line by RLS. Ablation switches: lag_soh, lag_rls, lag_probe, lag_eta, lag_cd,
 lag_lambda, lag_select.
+
+Workload source (config lag_workload):
+  'events'            c_hat from the event count (environment complexity only).
+  'util' (default)    c_hat = c_env * kappa_hat: the event count gives the environment part
+                      (leading indicator), the measured CPU utilization gives the compute cost
+                      per event kappa (application load). kappa_obs = c_cpu / c_env with c_cpu
+                      from inverting u = q_s N(v, c_cpu) / (C f) (QoS met), or the observed
+                      throughput (QoS not met: u is then not monotone in c).
+
+Compute-power model of the controller (config lag_pmodel):
+  'table' (default)   robot_env.non_motor_power (measured table at the QoS frequency).
+  'util'              P = P0 + K_U W + k_dyn (f/2)^3 with the busy load W = u f [GHz]
+                      predicted at any (v, f) as W = q_s(v, f, c) N(v, c) / C, c = c_env kappa_hat
+                      (robot_env.fit_compute_power; kappa_hat shared with the QoS model).
 """
 
 from __future__ import annotations
@@ -16,7 +30,9 @@ import numpy as np
 from envs.robot_env import (RobotParams, motor_power, non_motor_power, throughput_freq_required,
                             throughput_max_speed, _voc, quantize_freq,
                             motor_thermal_factor, compute_throughput, CPU_FREQ_GHZ,
-                            THR_C_REF, _thr_raw, _thr_load)
+                            THR_C_REF, _thr_raw, _thr_load, EVENT_CAP_PER_GHZ,
+                            events_complexity, throughput_complexity, events_per_batch,
+                            util_compute_power)
 
 from .baselines import QoSAwareEPD, BatteryAwareEPD
 from .soh_estimator import SohEstimator
@@ -129,6 +145,14 @@ class LagRLSEPD(BatteryAwareEPD):
         self.cd_n = int(config.get('baseline_cd_n', 3))
         self.probe_s = int(config.get('baseline_probe_s', 30))
         self.probe = (1.0, 0.75, 1.15)
+        self.workload = str(config.get('lag_workload', 'util'))
+        if self.workload not in ('events', 'util'):
+            raise ValueError(f"lag_workload must be 'events' or 'util', got {self.workload!r}")
+        self.util_noise = float(config.get('util_noise', 0.02))
+        self.kappa_rel = float(config.get('lag_kappa_rel', 0.10))   # change threshold of kappa
+        self.pmodel = str(config.get('lag_pmodel', 'table'))
+        if self.pmodel not in ('table', 'util'):
+            raise ValueError(f"lag_pmodel must be 'table' or 'util', got {self.pmodel!r}")
         self.soh_est = SohEstimator(robot, config)
         super().__init__(copy.copy(robot), config, n_grid)   # own params: RLS updates them
 
@@ -142,6 +166,7 @@ class LagRLSEPD(BatteryAwareEPD):
             self._lam, self._L = 0.0, float(self.p.mission_distance_m)
             self._level, self._seg, self._pend = None, [], []
             self._c_sum, self._c_n = 0.0, 0
+            self._kappa, self._k_seg, self._k_pend = 1.0, [], []
             self._soc0, self._e_load, self._eta = None, 0.0, 1.0
             self.diag = dict(plans=0, budget_plans=0, budget_steps=0, lam_changes=0,
                              relin_fix=0, relin_budget=0)
@@ -149,7 +174,8 @@ class LagRLSEPD(BatteryAwareEPD):
     # --- extra sensors (variants) ---------------------------------------------
     @property
     def needs_sensors(self) -> bool:
-        return self.power_sensing == 'split' or self.soh_mode == 'truth' or super().needs_sensors
+        return (self.power_sensing == 'split' or self.soh_mode == 'truth' or self.workload == 'util'
+                or super().needs_sensors)
 
     def _lams(self):
         """Candidate energy prices: the grid, or the fixed price (ablation)."""
@@ -183,7 +209,7 @@ class LagRLSEPD(BatteryAwareEPD):
                 c = 1.0 if self.c_hat is None else float(self.c_hat)
                 p1 = copy.copy(self.p)
                 p1.compute_scale = 1.0
-                self._rls_step(np.array([0.0, 0.0, float(non_motor_power(v, f, c, p1))]), pc)
+                self._rls_step(np.array([0.0, 0.0, float(self._p_nm(v, f, c, p1))]), pc)
         if v < 0.3 or not steady:          # the acceleration term is not modelled
             if split:
                 self._apply()
@@ -197,7 +223,7 @@ class LagRLSEPD(BatteryAwareEPD):
         k_th = float(motor_thermal_factor(v, self._p_nom))
         phi = np.array([k_th * (n['motor_base_w'] + n['motor_linear_w_per_mps'] * v),
                         k_th * n['motor_cubic_w_per_mps3'] * v ** 3,
-                        float(non_motor_power(v, f, c, p1))])
+                        float(self._p_nm(v, f, c, p1))])
         if split:                          # motor power: 2-parameter fit (P stays block-diagonal)
             y = self._sensor('motor_power_w', self.power_noise)
             if y is not None and y > 0:
@@ -236,6 +262,8 @@ class LagRLSEPD(BatteryAwareEPD):
             c = self._measure_complexity(v, f, thr)
             if c is None:
                 return
+            if self.workload == 'util':
+                self._update_kappa(v, f, thr, c)
             if self._level is None:
                 self._seg = [c]
             elif c > (1.0 + self.cd_rel) * self._level:      # increase: follow at once (QoS)
@@ -249,10 +277,53 @@ class LagRLSEPD(BatteryAwareEPD):
                 self._seg.append(c)
                 self._seg = self._seg[-120:]
             self._level = float(np.mean(self._seg))
-            self.c_hat = self._level
+            self.c_hat = self._level * (self._kappa if self.workload == 'util' else 1.0)
         if self.c_hat is not None:
             self._c_sum += self.c_hat
             self._c_n += 1
+
+    # --- compute power model -------------------------------------------------------
+    def _p_nm(self, v, f, c, p):
+        """Non-motor power [W]: the table model, or the utilization model
+        P0 + K_U W + k_dyn (f/2)^3 with W = min(q_ref, q(v, f, c)) N(v, c) / C <= f."""
+        if self.pmodel != 'util':
+            return non_motor_power(v, f, c, p)
+        return util_compute_power(v, f, c, p)
+
+    # --- application load from the CPU utilization -------------------------------
+    def _c_cpu_measured(self, v, f, thr):
+        """Compute workload c_cpu = c * kappa implied by the measured utilization (QoS met)
+        or by the observed throughput (QoS not met). None if not identifiable."""
+        if v <= 0.1 or f <= 0.0:
+            return None
+        q_ref = float(max(self.p.qos_ref))
+        if thr < q_ref * (1.0 - 0.02):
+            return throughput_complexity(v, f, thr)
+        u = self._sensor('cpu_util', self.util_noise)
+        if u is None or u <= 0.0:
+            return None
+        return events_complexity(v, u * EVENT_CAP_PER_GHZ * f / q_ref)   # N = u C f / q_ref
+
+    def _update_kappa(self, v, f, thr, c_env):
+        """Change-detected compute cost per event, kappa = c_cpu / c_env (same per-step c, so
+        the complexity jitter cancels). Increases are followed at once (QoS), decreases after
+        cd_n confirmations, otherwise averaged within the segment."""
+        c_cpu = self._c_cpu_measured(v, f, thr)
+        if c_cpu is None or c_env <= 0.0:
+            return
+        k = float(np.clip(c_cpu / c_env, 0.2, 5.0))
+        if not self._k_seg:
+            self._k_seg = [k]
+        elif k > (1.0 + self.kappa_rel) * self._kappa:
+            self._k_seg, self._k_pend = [k], []
+        elif k < (1.0 - self.kappa_rel) * self._kappa:
+            self._k_pend.append(k)
+            if len(self._k_pend) >= self.cd_n:
+                self._k_seg, self._k_pend = list(self._k_pend), []
+        else:
+            self._k_pend = []
+            self._k_seg = (self._k_seg + [k])[-120:]
+        self._kappa = float(np.mean(self._k_seg))
 
     # --- Lagrangian schedule ----------------------------------------------------
     U_Q = np.linspace(-1.0, 1.0, 41)          # quadrature of the uniform complexity disturbance
@@ -288,7 +359,7 @@ class LagRLSEPD(BatteryAwareEPD):
             qc, pv = self._qos_cost(c, q_ref)
             lv = CPU_FREQ_GHZ <= p.f_max + 1e-9
             e2 = (self._p_motor[:, None]
-                  + non_motor_power(self.v_grid[:, None], CPU_FREQ_GHZ[None, :], c, p)) / self.v_grid[:, None]
+                  + self._p_nm(self.v_grid[:, None], CPU_FREQ_GHZ[None, :], c, p)) / self.v_grid[:, None]
             L = max(self._L, 1.0)
             coef_q = p.w_qos / (L / p.v_ref_mps)
             cost2 = coef_e * e2 + (coef_t + coef_q * qc) / self.v_grid[:, None]
@@ -299,7 +370,7 @@ class LagRLSEPD(BatteryAwareEPD):
         f_req = throughput_freq_required(self.v_grid, q_ref * self.margin, c * (1.0 + self.jitter))
         ok = f_req <= p.f_max + 1e-9
         f = quantize_freq(f_req)
-        e = (self._p_motor + non_motor_power(self.v_grid, f, c, p)) / self.v_grid
+        e = (self._p_motor + self._p_nm(self.v_grid, f, c, p)) / self.v_grid
         cost = coef_e * e + coef_t / self.v_grid
         if not ok.any():
             k = int(np.argmin(cost))
@@ -339,14 +410,14 @@ class LagRLSEPD(BatteryAwareEPD):
         budget = self._usable_energy_j(self.soc_floor) / max(k * d, 1e-9)
         best, best_key = None, None
         for f in self.F_GRID:
-            e = (self._p_motor + non_motor_power(self.v_grid, f, c_safe, p)) / self.v_grid
+            e = (self._p_motor + self._p_nm(self.v_grid, f, c_safe, p)) / self.v_grid
             ratio = np.minimum(compute_throughput(self.v_grid, f, c_safe) / q_ref, 1.0)
             for i in np.flatnonzero(e <= budget):
                 key = (ratio[i], -e[i])
                 if best_key is None or key > best_key:
                     best_key, best = key, (float(self.v_grid[i]), float(f))
         if best is None:   # nothing fits: minimum energy, get as far as possible
-            e = (self._p_motor + non_motor_power(self.v_grid, p.f_min, c_safe, p)) / self.v_grid
+            e = (self._p_motor + self._p_nm(self.v_grid, p.f_min, c_safe, p)) / self.v_grid
             best = (float(self.v_grid[int(np.argmin(e))]), float(p.f_min))
         return 'budget', best
 

@@ -90,7 +90,8 @@ class LagrangianOracle:
 
     def select_action(self, obs, deterministic=True):
         q_ref = float(np.max(self.env.robot.qos_ref))
-        c = self._estimate_c(obs) if self.observe_c else float(self.env.complexity)
+        c = (self._estimate_c(obs) if self.observe_c
+             else float(self.env.complexity) * float(getattr(self.env, 'app_load', 1.0)))
         if self.observe_c:   # continuous estimate: no cache
             self._cache = {}
         return freq_action(*self._schedule(c, q_ref))

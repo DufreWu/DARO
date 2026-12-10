@@ -137,8 +137,7 @@ class DegAwareLagRLS(LagRLSEPD):
         return throughput_freq_required(self.v_grid, q_ref * self.margin, c * (1.0 + self.jitter))
 
     def _p_nonmotor(self, f, c):
-        from envs.robot_env import non_motor_power
-        return non_motor_power(self.v_grid, f, c, self.p)
+        return self._p_nm(self.v_grid, f, c, self.p)
 
     def _plan_deg_cost(self, e_cell_rem: float, t_rem: float) -> float:
         return self._deg_cost(e_cell_rem, t_rem) if self.use_deg_plan else 0.0

@@ -41,7 +41,7 @@ from .lifetime import missions_to_eol
 from .metrics import run_episode
 from methods.oracle import LagrangianOracle, LAM_GRID
 from .scenarios import FAMILIES, build_suite, make_env
-from envs.scenarios import canonical_family
+from envs.scenarios import canonical_family, EXTRA_FAMILIES
 from envs.test_env import make_robot
 
 BMS = dict(battery_obs='bms', battery_realism=True)
@@ -80,6 +80,13 @@ POLICIES = {
     'DARO w/o QoS cost':   (DegAwareLagRLS, dict(BMS, deg_weight=16000.0, lag_qos='allowance'), 'variant'),
     'DARO split power':    (DegAwareLagRLS, dict(BMS, deg_weight=16000.0, lag_power='split'), 'variant'),
     'DARO throughput c':   (DegAwareLagRLS, dict(BMS, deg_weight=16000.0, c_source='throughput'), 'variant'),
+    # workload: DARO uses c_env (events) x kappa_hat (CPU utilization) by default;
+    # 'w/o kappa' = event count only (the design before the utilization model)
+    'DARO w/o kappa':      (DegAwareLagRLS, dict(BMS, deg_weight=16000.0, lag_workload='events'), 'variant'),
+    # baselines given a load measurement too (fairness check): complexity from the
+    # observed throughput (processing capacity) instead of the event count
+    'QoS-EPD (thr c)':     (QoSAwareEPD, dict(BMS, c_source='throughput'), 'variant'),
+    'BA-EPD+SOH (thr c)':  (BAEPDSohEstimate, dict(BMS, c_source='throughput'), 'variant'),
     'DARO (full info)':    (DegAwareLagRLS, dict(FULL, deg_weight=16000.0, lag_soh='obs'), 'variant'),
     # planner-period sensitivity (T_p = baseline_replan_s steps; T_p = 10 is DA-Lag-RLS (w=16000));
     # 'inf' plans lam once at mission start. Run separately: --out logs/paper/benchmark_tp
@@ -305,7 +312,7 @@ def main():
     ap.add_argument('--episodes', type=int, default=10, help='seeds per scenario')
     ap.add_argument('--out', default=os.path.join(EVAL_CONFIG['log_dir'], 'benchmark'))
     ap.add_argument('--workers', type=int, default=max(1, (os.cpu_count() or 2) - 2))
-    ap.add_argument('--families', nargs='+', choices=FAMILIES, default=list(FAMILIES))
+    ap.add_argument('--families', nargs='+', choices=FAMILIES + EXTRA_FAMILIES, default=list(FAMILIES))
     ap.add_argument('--policies', nargs='+', choices=list(POLICIES),
                     default=[n for n, v in POLICIES.items() if v[2] != 'variant'])
     ap.add_argument('--ref', default='BA-EPD+SOH', help='reference for paired differences')
