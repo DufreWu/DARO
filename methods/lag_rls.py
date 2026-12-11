@@ -123,6 +123,10 @@ class LagRLSEPD(BatteryAwareEPD):
         # cutoff; 'cost' = minimum predicted remaining cost incl. the reserve penalty.
         self.select = str(config.get('lag_select', 'cost'))
         self.fallback = str(config.get('lag_fallback', 'eta'))
+        # T-ASE P0-G5: budget mode only if infeasible also at the optimistic SOH (estimate +
+        # its bias bound) for budget_guard_n consecutive plans; else the min-energy price.
+        self.budget_guard = bool(config.get('lag_budget_guard', True))
+        self.budget_guard_n = int(config.get('lag_budget_guard_n', 3))
         lf = config.get('lag_lambda_fixed', None)
         self.lam_fixed = None if lf is None else float(lf)
         self.qos_mode = str(config.get('lag_qos', 'expected'))
@@ -141,6 +145,12 @@ class LagRLSEPD(BatteryAwareEPD):
         self.p0 = float(config.get('baseline_rls_p0', 0.1))
         self.forget = float(config.get('baseline_rls_forget', 0.9995))
         self.th_clip = (0.3, 3.0)
+        # T-ASE P0-G5 (RLS wind-up): with forgetting and near-collinear regressors at steady
+        # speed, P grows without bound in the unexcited direction and theta drifts along it
+        # into th_clip. trace(P) is capped at the prior's (never less certain than at start),
+        # and a clipped coordinate is decoupled in P. lag_rls_antiwindup=False: legacy.
+        self.rls_aw = bool(config.get('lag_rls_antiwindup', True))
+        self.rls_trace_max = float(config.get('lag_rls_trace_max', 3.0 * self.p0))
         self.cd_rel = float(config.get('baseline_cd_rel', 0.25))
         self.cd_n = int(config.get('baseline_cd_n', 3))
         self.probe_s = int(config.get('baseline_probe_s', 30))
@@ -168,8 +178,9 @@ class LagRLSEPD(BatteryAwareEPD):
             self._c_sum, self._c_n = 0.0, 0
             self._kappa, self._k_seg, self._k_pend = 1.0, [], []
             self._soc0, self._e_load, self._eta = None, 0.0, 1.0
+            self._infeas_n, self._guard_hit = 0, False
             self.diag = dict(plans=0, budget_plans=0, budget_steps=0, lam_changes=0,
-                             relin_fix=0, relin_budget=0)
+                             relin_fix=0, relin_budget=0, guard_plans=0)
 
     # --- extra sensors (variants) ---------------------------------------------
     @property
@@ -193,8 +204,18 @@ class LagRLSEPD(BatteryAwareEPD):
     def _rls_step(self, phi, y):
         Pphi = self.P @ phi
         k = Pphi / (self.forget + phi @ Pphi)
-        self.th = np.clip(self.th + k * (y - phi @ self.th), *self.th_clip)
+        th = self.th + k * (y - phi @ self.th)
+        self.th = np.clip(th, *self.th_clip)
         self.P = (self.P - np.outer(k, Pphi)) / self.forget
+        if self.rls_aw:
+            for j in np.flatnonzero(th != self.th):     # clipped: drop its cross-covariance
+                d = self.P[j, j]
+                self.P[j, :] = 0.0
+                self.P[:, j] = 0.0
+                self.P[j, j] = d
+            tr = float(np.trace(self.P))
+            if tr > self.rls_trace_max:
+                self.P *= self.rls_trace_max / tr
 
     def _update_rls(self, obs):
         if not self.use_rls:
@@ -390,7 +411,39 @@ class LagRLSEPD(BatteryAwareEPD):
                     return 'lag', lam
         return self._fallback(q_ref, c_safe)
 
+    def _usable_energy_at(self, h: float, floor: float) -> float:
+        """Cell energy above floor if the SOH were h (SOC re-derived from the BMS count)."""
+        e = self.soh_est
+        if e.soc0 is None or e.soc_bms is None:
+            return self._usable_energy_j(floor)
+        soc = float(np.clip(e.soc0 - (e.soc0 - e.soc_bms) / h, 0.0, 1.0))
+        if soc <= floor:
+            return 0.0
+        s = np.linspace(floor, soc, 25)
+        ocv = np.array([_voc(x, h) for x in s])
+        return float(self.p.Q_n * h * np.trapezoid(ocv, s))
+
     def _fallback(self, q_ref, c_safe):
+        """No price is predicted feasible. With the budget guard (default), budget mode is
+        entered only if the min-energy price is infeasible also at the optimistic SOH and
+        this persisted for budget_guard_n plans; otherwise the min-energy price is driven."""
+        if not self.budget_guard or self.fallback == 'legacy':
+            return self._budget_mode(q_ref, c_safe)
+        self._guard_hit = True
+        lam = self._lams()[-1]
+        c_fc = self._c_sum / self._c_n if self._c_n else (self.c_hat or 1.0)
+        need = self._eta * (1.0 + self.last_safety) * self._schedule(c_fc, q_ref, lam)[2] * self._d_rem
+        h_hi = self.soh_est.soh_upper() if self.soh_mode == 'estimate' else self._soh
+        if need <= self._usable_energy_at(h_hi, self.soc_floor):
+            self._infeas_n = 0
+        else:
+            self._infeas_n += 1
+            if self._infeas_n >= self.budget_guard_n or self._mode == 'budget':
+                return self._budget_mode(q_ref, c_safe)
+        self.diag['guard_plans'] += 1
+        return 'lag', lam
+
+    def _budget_mode(self, q_ref, c_safe):
         """No price is predicted feasible: budget mode (QoS relaxed; completion first).
 
         T-ASE P0-E fix: the legacy code delegated to BA-EPD's mode check, which ignores the
@@ -453,7 +506,10 @@ class LagRLSEPD(BatteryAwareEPD):
         else:
             if self._k % self.replan_s == 0:
                 prev = (self._mode, self._lam)
+                self._guard_hit = False
                 self._mode, x = self._plan_lag(q_ref, c)
+                if not self._guard_hit:
+                    self._infeas_n = 0
                 self.diag['plans'] += 1
                 if self._mode == 'budget':
                     self._action = x

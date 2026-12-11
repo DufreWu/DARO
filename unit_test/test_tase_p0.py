@@ -158,15 +158,22 @@ class AblationIsolation(unittest.TestCase):
 
 class PlannerFeasibility(unittest.TestCase):
     def test_selected_lambda_feasible_after_relinearisation(self):
-        """The executed schedule (with re-linearised prices) satisfies the cutoff constraint."""
-        bad = []
+        """The executed schedule (with re-linearised prices) satisfies the cutoff constraint,
+        except for budget-guard plans (P0-G5): those must be feasible at the optimistic SOH
+        or within the first lag_budget_guard_n consecutive infeasible plans."""
+        bad, guard_bad, n_guard = [], [], [0]
 
         def hook(pol):
             orig = pol._plan_cost
 
             def plan(q_ref, c_safe, c_fc, d):
+                g0 = pol.diag['guard_plans']
                 mode, x = orig(q_ref, c_safe, c_fc, d)
-                if mode == 'lag':
+                if pol.diag['guard_plans'] > g0:
+                    n_guard[0] += 1
+                    if not (pol._infeas_n == 0 or pol._infeas_n < pol.budget_guard_n):
+                        guard_bad.append((pol._k, x))
+                elif mode == 'lag':
                     e = pol._schedule(c_fc, q_ref, x)[2]
                     if pol._eta * (1 + pol.last_safety) * e * d > pol._usable_energy_j(pol.soc_floor) + 1e-9:
                         bad.append((pol._k, x))
@@ -176,6 +183,7 @@ class PlannerFeasibility(unittest.TestCase):
             for i in range(3):
                 run('DA-Lag-RLS (w=16000)', 'tight', scn, seed_i=i, hook=hook)
         self.assertEqual(bad, [])
+        self.assertEqual(guard_bad, [])
 
 
 class SohGrid(unittest.TestCase):
