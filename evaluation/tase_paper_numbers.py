@@ -2,12 +2,13 @@
 weight-sensitivity table and the planner-period sweep (re-analysis of the existing logs, no
 re-run), and the degradation-family numbers of the corrected ablation run.
 
-    python -m evaluation.tase_paper_numbers   -> logs/tase_p0_fixed/paper_numbers.md
+    python -m evaluation.tase_paper_numbers   -> logs/$DARO_RUN/paper_numbers.md (default tase_p0_fixed)
 """
 
 from __future__ import annotations
 
 import json
+import os
 from collections import defaultdict
 from pathlib import Path
 
@@ -17,6 +18,8 @@ from .tase_report import _cluster_boot
 
 ROOT = Path(__file__).resolve().parents[1]
 L = ROOT / 'logs'
+RUN = os.environ.get('DARO_RUN', 'tase_p0_fixed')   # run directory under logs/
+FAMS = ('tight', 'switch', 'mismatch', 'combined', 'degradation')
 DA = 'DA-Lag-RLS (w=16000)'
 BASELINES = ['AS-MF', 'QoS-EPD', 'BA-EPD', 'BA-EPD+SOH']
 SETS = ['base', 'wT_x0.5', 'wT_x2', 'wE_x0.5', 'wE_x2', 'wQ_x0.5', 'wQ_x2', 'wR_x0.5', 'wR_x2']
@@ -27,9 +30,9 @@ def load(*paths):
     for p in paths:
         for line in Path(p).read_text().splitlines():
             r = json.loads(line)
-            if r['family'] == 'nominal':
-                continue
             r['family'] = {'tight_mismatch': 'combined'}.get(r['family'], r['family'])
+            if r['family'] not in FAMS:     # nominal / appload are reported separately
+                continue
             by[r['policy']][(r['family'], r['scenario'], r['seed_i'])] = r
     return by
 
@@ -56,7 +59,10 @@ def main():
     P('| weights | DARO | best baseline | diff [cluster CI] | diff fw [cluster CI] |')
     P('|---|---|---|---|---|')
     for s in SETS:
-        p = L / 'paper' / ('benchmark_events' if s == 'base' else f'weights/{s}') / 'raw.jsonl'
+        if RUN == 'tase_p0_fixed':
+            p = L / 'paper' / ('benchmark_events' if s == 'base' else f'weights/{s}') / 'raw.jsonl'
+        else:
+            p = L / RUN / ('main' if s == 'base' else f'weights/{s}') / 'raw.jsonl'
         by = load(p)
         cost = {m: -np.mean([r['return'] for r in by[m].values()]) for m in BASELINES + [DA]}
         best = min(BASELINES, key=cost.get)
@@ -65,7 +71,7 @@ def main():
           f'| {dfw[0]:+.3f} [{dfw[1]:+.3f}, {dfw[2]:+.3f}] |')
 
     P('\n## Planner period (cost(T_p) - cost(T_p = 10 s), x1e-3)\n')
-    by = load(L / 'paper' / 'benchmark_tp' / 'raw.jsonl')
+    by = load(L / 'paper' / 'benchmark_tp' / 'raw.jsonl' if RUN == 'tase_p0_fixed' else L / RUN / 'tp' / 'raw.jsonl')
     P('| T_p | diff [cluster CI] | reserve viol % | time [min] |')
     P('|---|---|---|---|')
     for n in sorted(by):
@@ -77,7 +83,7 @@ def main():
           f"{100 * np.mean([r['reserve_viol'] for r in rs]):.1f} | {np.mean([r['mission_time_s'] for r in rs]) / 60:.2f} |")
 
     P('\n## Degradation family, corrected ablation run: cost / reserve violation % per SOH\n')
-    by = load(L / 'tase_p0_fixed' / 'ablation' / 'raw.jsonl', L / 'tase_p0_fixed' / 'main' / 'raw.jsonl')
+    by = load(L / RUN / 'ablation' / 'raw.jsonl', L / RUN / 'main' / 'raw.jsonl')
     names = [DA, 'Lag-RLS', 'DARO w/o lambda', 'DARO fixed lambda=0', 'DARO tier select', 'DARO w/o CD',
              'DARO w/o QoS cost', 'DARO w/o RLS', 'DARO w/o SOH est', 'DARO GT-SOH', 'QoS-EPD',
              'BA-EPD', 'BA-EPD+SOH']
@@ -107,7 +113,7 @@ def main():
             cells.append(f"{np.mean([by[DA][k]['return'] - by[n][k]['return'] for k in ks]):+.3f}")
         P(f'| {n} | ' + ' | '.join(cells) + ' |')
 
-    path = L / 'tase_p0_fixed' / 'paper_numbers.md'
+    path = L / RUN / 'paper_numbers.md'
     path.write_text('\n'.join(out) + '\n')
     print('\n'.join(out))
 
