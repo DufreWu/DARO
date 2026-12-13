@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stand-in for simulator/daro_sim.py to test the PC/TX2 pipeline without Isaac Sim.
+"""Stand-in for isaac/daro_sim.py to test the PC/TX2 pipeline without Isaac Sim.
 
 Publishes the same topics as the Isaac Sim server: /odom (60 Hz, simulation-time
 stamps, real time), /clock, /daro/scene_zone, /daro/route_progress,

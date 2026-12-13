@@ -557,8 +557,9 @@ def fit_compute_power(qos_ref: float = 25.0, dynamic_w: float = 1.5):
 # Platform nominal parameters of the controllers' computing model (functional forms unchanged):
 #   'tx2'     (default) the fitted TX2 parameters above;
 #   'orin_nx' THR_A..THR_R, COMP_P0_W, COMP_K_U_W_PER_GHZ re-fitted to Orin NX measurements of
-#             APP-OP (ros2_isaacsim/cosim/analysis/orin_tables.py, controller-calibration
-#             recordings only), stored in envs/orin_nx_nominal.json.
+#             APP-OP (controller-calibration recordings only; fit script
+#             ros2_isaacsim/cosim/analysis/orin_tables.py, removed, last in commit 7cfc64d0),
+#             stored in envs/orin_nx_nominal.json.
 ORIN_NOMINAL_PATH = Path(__file__).resolve().parent / 'orin_nx_nominal.json'
 PLATFORM_NOMINAL = 'tx2'
 _PLATFORM_KEYS = ('THR_A', 'THR_B', 'THR_P', 'THR_G', 'THR_D', 'THR_R', 'COMP_P0_W', 'COMP_K_U_W_PER_GHZ')

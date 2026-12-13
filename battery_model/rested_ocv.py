@@ -36,7 +36,7 @@ Parameter sets (disjoint cells):
 
     python battery_model/rested_ocv.py
       -> envs/battery_nominal_corrected.json                 (cells 1-2)
-         ros2_isaacsim/cosim/data/battery_plant_independent.json   (cells 3-4)
+         battery_model/battery_plant_independent.json          (cells 3-4)
          battery_model/rested_ocv_points.csv                   (all points, flags)
          logs/battery_validation/validation.{json,md}          (cell 5)
 """
@@ -69,7 +69,7 @@ V_CUT_CELL = 3.0                     # = 12.0 V pack (ECMParams.voltage_min)
 MONO_TOL_V = 0.005
 PULSE_FIT = HERE / 'pulse_rc_fit.json'
 OUT_CTRL = DARO / 'envs' / 'battery_nominal_corrected.json'
-OUT_PLANT = DARO / 'ros2_isaacsim' / 'cosim' / 'data' / 'battery_plant_independent.json'
+OUT_PLANT = HERE / 'battery_plant_independent.json'
 OUT_POINTS = HERE / 'rested_ocv_points.csv'
 OUT_VAL = DARO / 'logs' / 'battery_validation'
 

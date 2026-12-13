@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # DARO HIL: start the Isaac Sim server (PC).
-#   bash simulator/launch_daro_sim.sh medium                 # one complexity on the whole route
-#   bash simulator/launch_daro_sim.sh zones --zone-order low,high,medium,high
-#   bash simulator/launch_daro_sim.sh high --headless --route-scale 3
+#   bash isaac/launch_daro_sim.sh medium                 # one complexity on the whole route
+#   bash isaac/launch_daro_sim.sh zones --zone-order low,high,medium,high
+#   bash isaac/launch_daro_sim.sh high --headless --route-scale 3
 set -eo pipefail
 
 COMPLEXITY="medium"

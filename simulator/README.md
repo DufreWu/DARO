@@ -9,7 +9,7 @@ Python evaluation.
 
 ```
 ┌──────────────────────── PC ────────────────────────┐                ┌──────── TX2 ────────┐
-│ simulator/daro_sim.py   (Isaac Sim 6)              │                │ tx2/daro_tx2_agent  │
+│ isaac/daro_sim.py       (Isaac Sim 6)              │                │ tx2/daro_tx2_agent  │
 │   Leatherback, route, scene complexity, camera     │                │   APP-DT, APP-OP    │
 │     │ /front_camera/rgb        ▲ /daro/speed_cmd   │  events (TCP)  │   (one process each)│
 │     ▼                          │                   │ ─────────────▶ │   CPU DVFS (sysfs)  │
@@ -51,7 +51,7 @@ Network: PC and TX2 on the same wired LAN (the event stream is a few MB/s).
 
 | Path | Runs on | Content |
 |---|---|---|
-| `simulator/` | PC, Isaac Sim Python | `daro_sim.py` (scene, route, rover, camera, ROS 2), `evis_camera.py` (EVIS event camera, `--event-camera evis`), `launch_daro_sim.sh` |
+| `isaac/` | PC, Isaac Sim Python | `daro_sim.py` (scene, route, rover, camera, ROS 2), `evis_camera.py` (EVIS event camera, `--event-camera evis`), `launch_daro_sim.sh` |
 | `pc/` | PC, system ROS Python | `event_camera_node.py`, `mission_node.py`, `calibrate_events.py`, `launch_pc_nodes.sh`; `daro_hil/` (HIL env, events, odometry, workload, TX2 link) |
 | `tx2/` | Jetson TX2 | `daro_tx2_agent.py`, `run_tx2_agent.sh`, `tx2_platform.py`, `profile_event_replay.py`, `apps/reference_apps.py` |
 | `common/` | PC and TX2 | `daro_protocol.py` (PC–TX2 TCP protocol) |
@@ -68,7 +68,7 @@ Commands below are run from this folder.
 2. **PC, Isaac Sim** (one complexity for the whole run):
    ```bash
    ISAAC_PYTHON=~/miniconda3/envs/env_isaacsim/bin/python \
-     bash simulator/launch_daro_sim.sh medium --headless
+     bash isaac/launch_daro_sim.sh medium --headless
    ```
    The route is a counter-clockwise circle (radius 9.5 m × `--route-scale` 2.5 = 23.75 m,
    lap 149 m, start at (−R, 0) heading along the circle). `--circle-radius` changes the
@@ -120,7 +120,7 @@ scene and reports the emulated events per batch for several contrast thresholds 
 to the table (and the best threshold):
 
 ```bash
-bash simulator/launch_daro_sim.sh low --headless &
+bash isaac/launch_daro_sim.sh low --headless &
 python3 pc/calibrate_events.py --out ../logs/hil/calib_low.json
 ```
 

@@ -1,7 +1,8 @@
 """Historical SOH prior and uncertainty-aware energy budgeting (switchable; defaults = original).
 
 Motivation: with a physically consistent (rested) OCV the SOH is not identifiable within a
-short mission (see ros2_isaacsim/cosim/BATTERY_MODEL_VALIDATION_REPORT.md); the on-line
+short mission (battery model validation report, removed; last in commit 7cfc64d0 as
+ros2_isaacsim/cosim/BATTERY_MODEL_VALIDATION_REPORT.md); the on-line
 estimator then keeps its prior, which was the rated SOH 1.0. Two configurable changes, the
 rest of DARO (prices, RLS, planner, estimator algorithm) unchanged:
 

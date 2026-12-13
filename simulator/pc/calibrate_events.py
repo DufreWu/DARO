@@ -2,7 +2,7 @@
 """Calibrate the event emulation against the measured workload (Table II).
 
 Run against daro_sim.py with one complexity on the whole route, e.g.
-    bash simulator/launch_daro_sim.sh low --headless
+    bash isaac/launch_daro_sim.sh low --headless
     python3 pc/calibrate_events.py --out ../logs/hil/calib_low.json
 
 The node drives the rover at each speed of --speeds (via /daro/speed_cmd), waits
