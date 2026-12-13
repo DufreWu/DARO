@@ -1,0 +1,68 @@
+nominal_c1  daro       seed 2: completed  T=  812 E=14.54 kJ QoS=0.000 f=0.960
+nominal_c1  fixed096   seed 1: completed  T=  812 E=14.56 kJ QoS=0.000 f=0.960
+nominal_c1  fixed096   seed 2: completed  T=  812 E=14.54 kJ QoS=0.000 f=0.960
+nominal_c1  decoupled  seed 2: completed  T=  816 E=14.54 kJ QoS=0.000 f=1.114
+nominal_c1  daro       seed 1: completed  T=  812 E=14.56 kJ QoS=0.000 f=0.960
+nominal_c1  fixed096   seed 0: completed  T=  812 E=14.57 kJ QoS=0.000 f=0.960
+nominal_c1  daro       seed 0: completed  T=  812 E=14.57 kJ QoS=0.000 f=0.960
+nominal_c1  decoupled  seed 1: completed  T=  816 E=14.56 kJ QoS=0.000 f=1.114
+nominal_c1  decoupled  seed 0: completed  T=  812 E=14.57 kJ QoS=0.000 f=1.114
+nominal_c2  decoupled  seed 2: completed  T=  812 E=14.54 kJ QoS=0.000 f=1.114
+nominal_c2  fixed096   seed 0: completed  T=  812 E=14.56 kJ QoS=0.000 f=0.960
+nominal_c2  daro       seed 1: completed  T=  812 E=14.56 kJ QoS=0.000 f=0.960
+nominal_c2  fixed096   seed 1: completed  T=  812 E=14.56 kJ QoS=0.000 f=0.960
+nominal_c2  daro       seed 2: completed  T=  815 E=14.53 kJ QoS=0.000 f=0.960
+nominal_c2  decoupled  seed 1: completed  T=  816 E=14.55 kJ QoS=0.000 f=1.114
+nominal_c2  fixed096   seed 2: completed  T=  815 E=14.53 kJ QoS=0.000 f=0.960
+nominal_c2  daro       seed 0: completed  T=  812 E=14.56 kJ QoS=0.000 f=0.960
+nominal_c2  decoupled  seed 0: completed  T=  812 E=14.57 kJ QoS=0.000 f=1.114
+nominal_c3  decoupled  seed 0: completed  T=  812 E=14.56 kJ QoS=0.000 f=1.114
+nominal_c3  daro       seed 1: completed  T=  814 E=14.54 kJ QoS=0.000 f=0.960
+nominal_c3  fixed096   seed 0: completed  T=  812 E=14.55 kJ QoS=0.000 f=0.960
+nominal_c3  daro       seed 0: completed  T=  812 E=14.55 kJ QoS=0.000 f=0.960
+nominal_c3  decoupled  seed 1: completed  T=  813 E=14.56 kJ QoS=0.000 f=1.114
+nominal_c3  daro       seed 2: completed  T=  812 E=14.53 kJ QoS=0.000 f=0.960
+nominal_c3  fixed096   seed 1: completed  T=  814 E=14.54 kJ QoS=0.000 f=0.960
+nominal_c3  decoupled  seed 2: completed  T=  818 E=14.51 kJ QoS=0.000 f=1.114
+nominal_c3  fixed096   seed 2: completed  T=  812 E=14.53 kJ QoS=0.000 f=0.960
+tight_c2    daro       seed 0: completed  T= 1657 E=29.39 kJ QoS=0.000 f=0.960
+tight_c2    daro       seed 1: completed  T= 1659 E=29.36 kJ QoS=0.000 f=0.960
+tight_c2    daro       seed 2: completed  T= 1655 E=29.34 kJ QoS=0.000 f=0.960
+tight_c2    decoupled  seed 0: completed  T= 1664 E=29.36 kJ QoS=0.000 f=1.114
+tight_c2    fixed096   seed 2: completed  T= 1655 E=29.34 kJ QoS=0.000 f=0.960
+tight_c2    decoupled  seed 2: completed  T= 1665 E=29.30 kJ QoS=0.000 f=1.114
+tight_c2    fixed096   seed 0: completed  T= 1657 E=29.39 kJ QoS=0.000 f=0.960
+tight_c2    decoupled  seed 1: completed  T= 1662 E=29.35 kJ QoS=0.000 f=1.114
+tight_c2    fixed096   seed 1: completed  T= 1659 E=29.36 kJ QoS=0.000 f=0.960
+# DARO vs decoupled baseline (Orin NX APP-OP plant, auto-generated)
+
+3 paired seeds; mean (min-max) over seeds.
+
+| scenario | method | completed | reserve violated | mission time s | cell energy kJ | QoS-violation share | return | mean f GHz | share of periods at 0.96 GHz |
+|---|---|---|---|---|---|---|---|---|---|
+| nominal_c1 | daro | 3/3 | 0/3 | 812 (812-812) | 14.56 (14.54-14.57) | 0.000 (0.000-0.000) | 0.32 (0.32-0.33) | 0.960 | 1.00 |
+| nominal_c1 | decoupled | 3/3 | 0/3 | 815 (812-816) | 14.55 (14.54-14.57) | 0.000 (0.000-0.000) | 0.32 (0.32-0.32) | 1.114 | 0.00 |
+| nominal_c1 | fixed096 | 3/3 | 0/3 | 812 (812-812) | 14.56 (14.54-14.57) | 0.000 (0.000-0.000) | 0.32 (0.32-0.33) | 0.960 | 1.00 |
+| nominal_c2 | daro | 3/3 | 0/3 | 813 (812-815) | 14.55 (14.53-14.56) | 0.000 (0.000-0.000) | 0.32 (0.32-0.33) | 0.960 | 1.00 |
+| nominal_c2 | decoupled | 3/3 | 0/3 | 813 (812-816) | 14.55 (14.54-14.57) | 0.000 (0.000-0.000) | 0.32 (0.32-0.33) | 1.114 | 0.00 |
+| nominal_c2 | fixed096 | 3/3 | 0/3 | 813 (812-815) | 14.55 (14.53-14.56) | 0.000 (0.000-0.000) | 0.32 (0.32-0.33) | 0.960 | 1.00 |
+| nominal_c3 | daro | 3/3 | 0/3 | 813 (812-814) | 14.54 (14.53-14.55) | 0.000 (0.000-0.000) | 0.33 (0.32-0.33) | 0.960 | 1.00 |
+| nominal_c3 | decoupled | 3/3 | 0/3 | 814 (812-818) | 14.54 (14.51-14.56) | 0.000 (0.000-0.000) | 0.32 (0.32-0.33) | 1.114 | 0.00 |
+| nominal_c3 | fixed096 | 3/3 | 0/3 | 813 (812-814) | 14.54 (14.53-14.55) | 0.000 (0.000-0.000) | 0.33 (0.32-0.33) | 0.960 | 1.00 |
+| tight_c2 | daro | 3/3 | 3/3 | 1657 (1655-1659) | 29.36 (29.34-29.39) | 0.000 (0.000-0.000) | -1.95 (-1.99--1.94) | 0.960 | 1.00 |
+| tight_c2 | decoupled | 3/3 | 3/3 | 1664 (1662-1665) | 29.34 (29.30-29.36) | 0.000 (0.000-0.000) | -1.94 (-1.97--1.92) | 1.114 | 0.00 |
+| tight_c2 | fixed096 | 3/3 | 3/3 | 1657 (1655-1659) | 29.36 (29.34-29.39) | 0.000 (0.000-0.000) | -1.95 (-1.99--1.94) | 0.960 | 1.00 |
+
+## Paired difference to DARO (same seed)
+
+| scenario | method | d time s | d energy kJ | d QoS share | d return |
+|---|---|---|---|---|---|
+| nominal_c1 | decoupled | +3 (+0..+4) | -0.002 | +0.000 | -0.003 |
+| nominal_c1 | fixed096 | +0 (+0..+0) | +0.000 | +0.000 | +0.000 |
+| nominal_c2 | decoupled | +0 (-3..+4) | +0.003 | +0.000 | -0.001 |
+| nominal_c2 | fixed096 | +0 (+0..+0) | +0.000 | +0.000 | +0.000 |
+| nominal_c3 | decoupled | +2 (-1..+6) | +0.002 | +0.000 | -0.003 |
+| nominal_c3 | fixed096 | +0 (+0..+0) | +0.000 | +0.000 | +0.000 |
+| tight_c2 | decoupled | +7 (+3..+10) | -0.028 | +0.000 | +0.013 |
+| tight_c2 | fixed096 | +0 (+0..+0) | +0.000 | +0.000 | +0.000 |
+

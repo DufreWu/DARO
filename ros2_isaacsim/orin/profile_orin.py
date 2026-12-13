@@ -83,13 +83,15 @@ def export(a):
     ev = np.concatenate([np.arange(idx[k], idx[k + 1]) for k in keep]) if keep.size else np.zeros(0, int)
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, 'wb') as fh:
-        fh.write(b'DAROEV1\0')
+        fh.write(b'DAROEV2\0' if a.with_ts else b'DAROEV1\0')
         np.array([w, h, keep.size], np.uint32).tofile(fh)
         counts[keep].tofile(fh)
         starts[keep].astype(np.float64).tofile(fh)
         x[ev].tofile(fh)
         y[ev].tofile(fh)
         p[ev].tofile(fh)
+        if a.with_ts:                  # DAROEV2: per-event timestamps (FA-Harris)
+            t[ev].astype(np.float64).tofile(fh)
     with open(os.path.splitext(a.out)[0] + '.batches.csv', 'w') as fh:
         wr = csv.writer(fh)
         wr.writerow(['batch', 'orig_batch', 't_start', 'n_events', 'speed_mps'])
@@ -212,6 +214,11 @@ def proc_cpu_s(pid):
     return (float(f[11]) + float(f[12])) / os.sysconf('SC_CLK_TCK')
 
 
+def _i(x):
+    """int for the progress line; -1 if no sample fell into a (very short) window"""
+    return int(x) if x == x else -1
+
+
 def run_one(a, first, count, sampler):
     cmd = [a.harness, '--input', a.bin, '--first', str(first), '--count', str(count),
            '--mode', a.mode, '--rate', str(a.rate), '--of', a.of, '--warmup', str(a.warmup)]
@@ -219,28 +226,43 @@ def run_one(a, first, count, sampler):
     if a.batch_dir:
         batch_csv = os.path.join(a.batch_dir, 'b_%d.csv' % int(time.time() * 1e3))
         cmd += ['--csv', batch_csv]
-    pr = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, universal_newlines=True)
-    line = pr.stdout.readline()
-    while line and line.strip() != 'READY':        # libraries may print to stdout
-        line = pr.stdout.readline()
-    if line.strip() != 'READY':
-        pr.kill()
-        raise RuntimeError('harness did not start (rc %s)' % pr.poll())
+    def _start(c):
+        p = subprocess.Popen(c, stdin=subprocess.PIPE, stdout=subprocess.PIPE, universal_newlines=True)
+        ln = p.stdout.readline()
+        while ln and ln.strip() != 'READY':          # libraries may print to stdout
+            ln = p.stdout.readline()
+        if ln.strip() != 'READY':
+            p.kill()
+            raise RuntimeError('harness did not start (rc %s): %s' % (p.poll(), c[0]))
+        return p
+
+    def _result(p):
+        ln = p.stdout.readline()
+        while ln and not ln.startswith('{'):
+            ln = p.stdout.readline()
+        return json.loads(ln)
+
+    # optional companion application run concurrently on the same batches (paced, real rate)
+    co = None
+    if a.co_harness:
+        co = _start([a.co_harness, '--input', a.co_bin, '--first', str(first), '--count', str(count),
+                     '--mode', 'paced', '--rate', str(a.rate), '--of', a.co_of, '--warmup', str(a.warmup)])
+    pr = _start(cmd)
     c0, p0 = cpu_stat(), proc_cpu_s(pr.pid)
     sampler.window()
     t0 = time.time()
-    pr.stdin.write('GO\n')
-    pr.stdin.flush()
-    line = pr.stdout.readline()
-    while line and not line.startswith('{'):
-        line = pr.stdout.readline()
-    summ = json.loads(line)
+    for p in ([co] if co else []) + [pr]:
+        p.stdin.write('GO\n')
+        p.stdin.flush()
+    summ = _result(pr)
     t1 = time.time()
     p1, c1 = proc_cpu_s(pr.pid), cpu_stat()
+    co_summ = _result(co) if co else None
     win = sampler.window()
-    pr.stdin.write('EXIT\n')
-    pr.stdin.flush()
-    pr.wait()
+    for p in [pr] + ([co] if co else []):
+        p.stdin.write('EXIT\n')
+        p.stdin.flush()
+        p.wait()
     ncpu = os.cpu_count()
     dt_tot, dt_idle = c1[0] - c0[0], c1[1] - c0[1]
     out = dict(summ)
@@ -248,6 +270,8 @@ def run_one(a, first, count, sampler):
     out.update(wall_py_s=t1 - t0, cpu_util_sys=1.0 - dt_idle / dt_tot if dt_tot > 0 else float('nan'),
                cpu_util_proc=(p1 - p0) / max(t1 - t0, 1e-9) / ncpu, proc_cpu_s=p1 - p0,
                batch_csv=os.path.basename(batch_csv) if batch_csv else '')
+    if co_summ is not None:
+        out.update({'co_' + k: v for k, v in co_summ.items()})
     return out
 
 
@@ -304,8 +328,8 @@ def run(a):
             fh.flush()
             print('%7d kHz seg %d+%d rep %d: N=%.0f thr=%.2f lat=%.3f P=%.2f W util=%.2f f=[%d,%d] T=%.1f cool=%d'
                   % (f, first, count, rep, row['ev_mean'], res['throughput_bps'], res['latency_mean_s'],
-                     res['p_in_w'], res['cpu_util_sys'], res['f_min_khz'], res['f_max_khz'],
-                     res['t_cpu_max_c'], res['cool_state_max']), flush=True)
+                     res['p_in_w'], res['cpu_util_sys'], _i(res['f_min_khz']), _i(res['f_max_khz']),
+                     res['t_cpu_max_c'], _i(res['cool_state_max'])), flush=True)
             if a.cooldown_s > 0:
                 time.sleep(a.cooldown_s)
     finally:
@@ -325,6 +349,7 @@ def main():
     e.add_argument('--out', required=True)
     e.add_argument('--batch-dt', type=float, default=0.04)
     e.add_argument('--ranges', default='', help='first:count[,...] batches to keep (default all)')
+    e.add_argument('--with-ts', action='store_true', help='DAROEV2: append per-event timestamps')
     r = sub.add_parser('run')
     r.add_argument('--bin', required=True)
     r.add_argument('--segments', required=True, help='first:count[,first:count...] (batch indices)')
@@ -341,6 +366,9 @@ def main():
     r.add_argument('--sample-hz', type=float, default=100.0)
     r.add_argument('--batch-dir', default='', help='keep the per-batch timing CSVs here')
     r.add_argument('--harness', default=HARNESS)
+    r.add_argument('--co-harness', default='', help='companion application run concurrently (paced)')
+    r.add_argument('--co-bin', default='', help='batch file of the companion application')
+    r.add_argument('--co-of', default='cpu')
     r.add_argument('--out', required=True)
     a = ap.parse_args()
     if a.cmd == 'export':

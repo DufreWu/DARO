@@ -416,13 +416,43 @@ def test_corrected_battery_and_orin():
           and info.get('orin_khz') == 1984000, f"P_compute keys ok, khz {info.get('orin_khz')}")
 
 
+
+def test_soh_prior_and_robust_budget():
+    print('test_soh_prior_and_robust_budget')
+    import envs.robot_env as re_
+    from methods.lag_rls import LagRLSEPD
+    from envs.test_env import make_robot
+    cfg = plant_config(battery_obs='bms', battery_realism=False)
+    obs = np.zeros(12, np.float32)
+    obs[2], obs[5], obs[7] = 0.5, 15.0, 1.0
+    def policy(**kw):
+        p = LagRLSEPD(make_robot(cfg), dict(cfg, **kw))
+        p.soh_est.update(obs)
+        p._soc, p._soh = float(obs[2]), p.soh_est.soh
+        return p
+    base = policy()
+    check('defaults: estimator prior 1.0, point budget', base.soh_est.soh == 1.0 and base.soh_budget == 'point')
+    pr = policy(soh_prior=0.85)
+    check('historical prior held while the gate is closed', pr.soh_est.soh == 0.85 and not pr.soh_est.released)
+    rb = policy(soh_prior=0.85, soh_prior_unc=0.05, soh_budget='robust')
+    pt = policy(soh_prior=0.85)
+    pt._soh = 0.85
+    e_pt, e_rb = pt._usable_energy_j(0.05), rb._usable_energy_j(0.05)
+    from methods.soh_budget import usable_energy_at
+    e_lo = usable_energy_at(rb.p.Q_n, 0.5, 0.5, 0.80, 0.05)
+    check('robust budget = minimum over the interval (<= point budget)', e_rb <= e_pt + 1e-9
+          and abs(e_rb - e_lo) < 1e-6, f'point {e_pt/1e3:.1f} kJ, robust {e_rb/1e3:.1f} kJ')
+    check('robust SOC re-derived per SOH from the BMS count', usable_energy_at(1.0, 0.6, 0.4, 0.8, 0.0)
+          < usable_energy_at(1.0, 0.6, 0.4, 1.0, 0.0))
+
+
 if __name__ == '__main__':
     t0 = time.time()
     for fn in (test_clock, test_batcher_60hz_40ms, test_compute_model_equivalence,
                test_battery_energy_consistency, test_soh_levels, test_infeasible_power,
                test_ground_truth_isolation, test_reset_and_wall_clock_independence,
                test_backward_compat_robotenv, test_daro_controller_smoke, test_plant_variants,
-               test_corrected_battery_and_orin):
+               test_corrected_battery_and_orin, test_soh_prior_and_robust_budget):
         fn()
     n_fail = sum(1 for _n, ok, _d in RESULTS if not ok)
     print(f'\n{len(RESULTS) - n_fail}/{len(RESULTS)} checks passed in {time.time() - t0:.1f} s')

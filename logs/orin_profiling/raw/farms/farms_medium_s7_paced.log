@@ -1,0 +1,46 @@
+ 499200 kHz seg 0+20 rep 0: N=544 thr=25.21 lat=0.011 P=5.75 W util=0.05 f=[499200,499200] T=48.4 cool=0
+ 499200 kHz seg 0+20 rep 1: N=544 thr=25.20 lat=0.011 P=5.71 W util=0.06 f=[499200,499200] T=48.3 cool=0
+ 499200 kHz seg 0+20 rep 2: N=544 thr=25.18 lat=0.011 P=5.71 W util=0.06 f=[499200,499200] T=48.3 cool=0
+ 499200 kHz seg 60+20 rep 0: N=19876 thr=1.00 lat=9.368 P=5.87 W util=0.15 f=[499200,499200] T=48.3 cool=0
+ 499200 kHz seg 60+20 rep 1: N=19876 thr=1.03 lat=9.180 P=5.91 W util=0.15 f=[499200,499200] T=48.2 cool=0
+ 499200 kHz seg 60+20 rep 2: N=19876 thr=1.02 lat=9.174 P=5.93 W util=0.16 f=[499200,499200] T=48.3 cool=0
+ 499200 kHz seg 120+20 rep 0: N=33937 thr=0.69 lat=14.194 P=5.91 W util=0.15 f=[499200,499200] T=48.2 cool=0
+ 499200 kHz seg 120+20 rep 1: N=33937 thr=0.69 lat=14.361 P=5.92 W util=0.15 f=[499200,499200] T=48.2 cool=0
+ 499200 kHz seg 120+20 rep 2: N=33937 thr=0.69 lat=14.295 P=5.91 W util=0.15 f=[499200,499200] T=48.1 cool=0
+ 499200 kHz seg 180+20 rep 0: N=46969 thr=0.60 lat=17.822 P=5.90 W util=0.15 f=[499200,499200] T=48.2 cool=0
+ 499200 kHz seg 180+20 rep 1: N=46969 thr=0.59 lat=17.952 P=5.91 W util=0.15 f=[499200,499200] T=48.0 cool=0
+ 499200 kHz seg 180+20 rep 2: N=46969 thr=0.60 lat=17.825 P=5.88 W util=0.15 f=[499200,499200] T=48.1 cool=0
+ 499200 kHz seg 240+20 rep 0: N=60302 thr=0.45 lat=22.430 P=5.90 W util=0.15 f=[499200,499200] T=48.1 cool=0
+ 499200 kHz seg 240+20 rep 1: N=60302 thr=0.46 lat=22.086 P=5.90 W util=0.15 f=[499200,499200] T=48.0 cool=0
+ 499200 kHz seg 240+20 rep 2: N=60302 thr=0.45 lat=22.215 P=5.89 W util=0.15 f=[499200,499200] T=47.9 cool=0
+1113600 kHz seg 0+20 rep 0: N=544 thr=25.10 lat=0.005 P=5.70 W util=0.02 f=[1113600,1113600] T=47.8 cool=0
+1113600 kHz seg 0+20 rep 1: N=544 thr=25.10 lat=0.005 P=5.72 W util=0.03 f=[1113600,1113600] T=47.6 cool=0
+1113600 kHz seg 0+20 rep 2: N=544 thr=25.09 lat=0.005 P=5.72 W util=0.03 f=[1113600,1113600] T=47.7 cool=0
+1113600 kHz seg 60+20 rep 0: N=19876 thr=2.20 lat=4.072 P=6.15 W util=0.14 f=[1113600,1113600] T=47.9 cool=0
+1113600 kHz seg 60+20 rep 1: N=19876 thr=2.23 lat=4.004 P=6.18 W util=0.14 f=[1113600,1113600] T=48.0 cool=0
+1113600 kHz seg 60+20 rep 2: N=19876 thr=2.22 lat=4.032 P=6.20 W util=0.14 f=[1113600,1113600] T=48.0 cool=0
+1113600 kHz seg 120+20 rep 0: N=33937 thr=1.50 lat=6.381 P=6.22 W util=0.15 f=[1113600,1113600] T=48.1 cool=0
+1113600 kHz seg 120+20 rep 1: N=33937 thr=1.48 lat=6.445 P=6.21 W util=0.14 f=[1113600,1113600] T=48.0 cool=0
+1113600 kHz seg 120+20 rep 2: N=33937 thr=1.48 lat=6.389 P=6.19 W util=0.14 f=[1113600,1113600] T=48.0 cool=0
+1113600 kHz seg 180+20 rep 0: N=46969 thr=1.30 lat=8.053 P=6.19 W util=0.14 f=[1113600,1113600] T=48.1 cool=0
+1113600 kHz seg 180+20 rep 1: N=46969 thr=1.31 lat=8.015 P=6.17 W util=0.14 f=[1113600,1113600] T=48.2 cool=0
+1113600 kHz seg 180+20 rep 2: N=46969 thr=1.31 lat=8.027 P=6.19 W util=0.14 f=[1113600,1113600] T=48.1 cool=0
+1113600 kHz seg 240+20 rep 0: N=60302 thr=0.99 lat=10.016 P=6.19 W util=0.14 f=[1113600,1113600] T=48.1 cool=0
+1113600 kHz seg 240+20 rep 1: N=60302 thr=0.98 lat=9.993 P=6.18 W util=0.14 f=[1113600,1113600] T=48.2 cool=0
+1113600 kHz seg 240+20 rep 2: N=60302 thr=0.99 lat=9.958 P=6.20 W util=0.14 f=[1113600,1113600] T=48.2 cool=0
+1984000 kHz seg 0+20 rep 0: N=544 thr=25.04 lat=0.003 P=6.23 W util=0.02 f=[1984000,1984000] T=48.0 cool=0
+1984000 kHz seg 0+20 rep 1: N=544 thr=25.05 lat=0.003 P=6.26 W util=0.01 f=[1984000,1984000] T=48.0 cool=0
+1984000 kHz seg 0+20 rep 2: N=544 thr=25.06 lat=0.003 P=6.26 W util=0.02 f=[1984000,1984000] T=48.0 cool=0
+1984000 kHz seg 60+20 rep 0: N=19876 thr=3.73 lat=2.246 P=7.18 W util=0.14 f=[1984000,1984000] T=48.4 cool=0
+1984000 kHz seg 60+20 rep 1: N=19876 thr=3.87 lat=2.151 P=7.26 W util=0.13 f=[1984000,1984000] T=48.2 cool=0
+1984000 kHz seg 60+20 rep 2: N=19876 thr=3.81 lat=2.194 P=7.37 W util=0.15 f=[1984000,1984000] T=48.4 cool=0
+1984000 kHz seg 120+20 rep 0: N=33937 thr=2.54 lat=3.643 P=7.27 W util=0.13 f=[1984000,1984000] T=48.5 cool=0
+1984000 kHz seg 120+20 rep 1: N=33937 thr=2.59 lat=3.532 P=7.27 W util=0.14 f=[1984000,1984000] T=48.8 cool=0
+1984000 kHz seg 120+20 rep 2: N=33937 thr=2.55 lat=3.605 P=7.27 W util=0.14 f=[1984000,1984000] T=48.7 cool=0
+1984000 kHz seg 180+20 rep 0: N=46969 thr=2.24 lat=4.522 P=7.27 W util=0.13 f=[1984000,1984000] T=48.5 cool=0
+1984000 kHz seg 180+20 rep 1: N=46969 thr=2.22 lat=4.573 P=7.30 W util=0.14 f=[1984000,1984000] T=48.4 cool=0
+1984000 kHz seg 180+20 rep 2: N=46969 thr=2.25 lat=4.511 P=7.31 W util=0.14 f=[1984000,1984000] T=48.8 cool=0
+1984000 kHz seg 240+20 rep 0: N=60302 thr=1.68 lat=5.729 P=7.28 W util=0.14 f=[1984000,1984000] T=48.7 cool=0
+1984000 kHz seg 240+20 rep 1: N=60302 thr=1.66 lat=5.794 P=7.31 W util=0.14 f=[1984000,1984000] T=48.6 cool=0
+1984000 kHz seg 240+20 rep 2: N=60302 thr=1.69 lat=5.665 P=7.28 W util=0.14 f=[1984000,1984000] T=48.7 cool=0
+cpufreq restored: {'/sys/devices/system/cpu/cpufreq/policy0': ('userspace', '1984000', '1984000'), '/sys/devices/system/cpu/cpufreq/policy4': ('userspace', '1984000', '1984000')}

@@ -36,6 +36,7 @@ from envs.robot_env import (RobotParams, motor_power, non_motor_power, throughpu
 
 from .baselines import QoSAwareEPD, BatteryAwareEPD
 from .soh_estimator import SohEstimator
+from . import soh_budget
 
 # QoS-cost tables shared by all instances (one per disturbance / estimate error / q_ref).
 _QC_TABLES: dict = {}
@@ -164,6 +165,13 @@ class LagRLSEPD(BatteryAwareEPD):
         if self.pmodel not in ('table', 'util'):
             raise ValueError(f"lag_pmodel must be 'table' or 'util', got {self.pmodel!r}")
         self.soh_est = SohEstimator(robot, config)
+        # Historical SOH prior / uncertainty-aware energy budget (methods/soh_budget.py);
+        # defaults keep the original point budget at the estimate.
+        self.soh_prior, self.soh_prior_unc = soh_budget.config_prior(config)
+        self.soh_budget = str(config.get('soh_budget', 'point'))
+        if self.soh_budget not in ('point', 'robust'):
+            raise ValueError(f"soh_budget must be 'point' or 'robust', got {self.soh_budget!r}")
+        self.soc0_unc = float(config.get('soh_budget_soc0_unc', 0.0))
         super().__init__(copy.copy(robot), config, n_grid)   # own params: RLS updates them
 
     def reset(self):
@@ -410,6 +418,15 @@ class LagRLSEPD(BatteryAwareEPD):
                 if self._eta * (1.0 + safety) * self._schedule(c_fc, q_ref, lam)[2] * d <= e_av:
                     return 'lag', lam
         return self._fallback(q_ref, c_safe)
+
+    def _usable_energy_j(self, floor: float) -> float:
+        """Usable cell energy above floor: at the point estimate (original), or the minimum
+        over the admissible SOH interval (soh_budget='robust', methods/soh_budget.py)."""
+        if self.soh_budget == 'robust':
+            e = soh_budget.robust_usable_energy(self, floor)
+            if e is not None:
+                return e
+        return super()._usable_energy_j(floor)
 
     def _usable_energy_at(self, h: float, floor: float) -> float:
         """Cell energy above floor if the SOH were h (SOC re-derived from the BMS count)."""

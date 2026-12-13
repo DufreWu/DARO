@@ -24,6 +24,7 @@
 12. **TX2 后端的吞吐率仍是代理模型（未解决，保留）；Orin NX 后端已改为实测（已规避）。** TX2 后端：`thr(v, f, c)` 由 high 复杂度的图读数拟合，通过 `c_eq` 代入。`compute_platform: orin_nx`：直接用 EVIS 的 N 查 Orin 实测表（APP-OP 真实代码），不反推 c_eq，不外推（见 `ORIN_NX_PROFILING_REPORT.md`）。剩余问题：
     - APP-DT 代码缺失，Orin 后端只按 APP-OP 判定 QoS（标记 `app_dt_missing`）。
     - 默认的 CPU 映射不是原部署映射（OF 在 GPU 上）。部署映射下 QoS 与 CPU 频率无关。
+    - 作者决定（2026-12-13）：最终平台没有 GPU，全部应用只用 CPU；APP-OP 降为 legacy 配置。Orin plant 的查找表目前仍只有 APP-OP；FA-Harris 和 Arc* 只有筛选数据，没有做 plant 标定（见第 28 条）。
     - N > 118k 时取边界值；k1 的 EVIS 配置与其他录像不同。
     - 测量窗口短（60 批），没有长时间的热稳态。
 13. **准静态模型，没有排队过程。** 不模拟 batch 队列、积压、处理延迟和丢批；吞吐率是稳态处理能力（batch/s），与 q_ref = 25 batch/s 比较判定 QoS。
@@ -50,3 +51,33 @@
 25. **电池数据只到单体层面（未解决）。** 修正后的 OCV/ECM 来自约 1 Ah 的 LiPo 单体：标称模型用单体 1–2，独立 plant 用单体 3–4，单体 5 留出验证；电池组按 4S 缩放。没有 rover 4S 5 Ah 电池组的数据，温度、滞回和单体不一致都未建模。单体 1–2 的 SOH 只覆盖到 0.81，标称表在 0.85 以下取最近节点；SOC 低于约 0.05–0.1 的部分为外推。旧 `lipo_ocv_ecm`（伪 OCV）保留为可选项。`throughput: table` 与 TX2 拟合使用同一份数字化数据。L2 扰动幅值为人为设定。
 26. **没有 TX2 实测数据（未解决）。** 本阶段改在 Orin NX 上实测，见 `ORIN_NX_PROFILING_REPORT.md`。TX2 后端保留，默认仍为 TX2，用于复现原有结果。
 27. **Orin 平台的已知差异。** 最高档为 1.984 GHz（TX2 为 2.0352 GHz），控制器的最高档映射到 1.984 GHz。Orin 的 GPU 映射只有 plant 标定集，没有独立验证。过载时 paced 延迟随窗口长度增大，表中的延迟只对 60 批窗口有效。Orin 上 `~/daro_profiling/` 保留了测量工具和原始数据，CPU 频率配置已恢复原状。
+
+## 运动–计算耦合与事件应用筛选（详见 `MOTION_COMPUTING_COUPLING_REPORT.md`）
+
+28. **在 Orin NX 纯 CPU、0–5 m/s、25 Hz 完整事件处理的设定下，没有有意义的运动–计算耦合（未解决，No-Go）。**
+    - APP-OP 的成本与负载无关。
+    - Arc* 在最低 DVFS 档就能覆盖所有速度，25 Hz 下功率随频率的变化 ≤ 0.1 W（1.984 GHz 除外）。
+    - FA-Harris 和 FARMS 在高于约 1 m/s 时任何频率都不可行。
+    - 解耦基线（固定频率 + 速度优化）与 DARO 等效。
+    - 因为结论是 No-Go，没有为 FA-Harris 和 Arc* 做 plant 标定和独立验证。
+29. **筛选的覆盖范围有限。**
+    - FARMS 和 Arc* 只测了 medium seed 7。
+    - FA-Harris 测了 low/medium/high 三个场景的 seed 7。
+    - 每个速度只测 20–60 批，没有长时间的热稳态测量。
+    - 0.5 GHz 以下的 Arc* 数据只是补充测量，这些频率不在控制器档位中。
+30. **低速场景（≤ 约 0.86 m/s）的 FA-Harris 耦合只是模型估计（未验证）。**
+    - EVIS 录像只有整数速度平台；0–1 m/s 之间的事件数是由 v = 0 和 1 两点线性插值得到的，每事件成本按常数处理。
+    - 验证需要新的低速 EVIS 录像，需要重跑 Isaac Sim，本轮没有做。
+31. **应用输出只做了定性验证。**
+    - FARMS：光流幅值随速度单调增大，方向与扩张场只部分一致（指向外侧的比例为 53–72%）。
+    - Arc*：角点比例 3–4.5%，落在场景结构上。
+    - 都没有与真值比较，因为没有真值光流和真值角点。
+32. **上游代码的问题和对应处理。**
+    - FA-Harris：补了缺失的 return（这是 UB 修复）。
+    - FARMS：
+      - 原仓库没有 LICENSE，所以只用脚本拉取，不提交源码；
+      - `computeTrueFlow` 在 y 方向的边界误用了 width，所以用方形矩阵来规避越界读；
+      - 默认的 serial 模式每个事件拷贝一整张时间面，测量改用上游的 batch 模式（输出逐位相同）。
+    - eb-tracker：发布版本有语法错误，且有 3 个参数从未定义，无法运行，已排除。
+    - Arc*：MIT 许可，只把传感器尺寸改为 346×260。
+33. **SOH 诊断场景在 reserve 约束下不可行（已说明）。** 离线下界表明，tight 场景的 SOH 0.8 和 very_tight 场景的 SOH 0.9/0.8 对任何控制器都不可行，所以"成功率"区分不了各个方法。另外，历史 SOH 先验的精度没有实际 BMS 数据支持。见 `SOH_AWARE_BUDGETING_REPORT.md` 第 3.4 节。

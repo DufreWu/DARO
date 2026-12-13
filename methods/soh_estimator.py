@@ -35,6 +35,9 @@ class SohEstimator:
         self.res_ema = float(config.get('baseline_soh_ema', 0.02))
         self.settle_s = int(config.get('baseline_soh_settle_s', 30))
         self.di_max = float(config.get('baseline_soh_di_max', 0.05))   # [A] steady-step test
+        # Initial estimate (default the rated SOH 1.0); a historical SOH from external battery-
+        # health information can be given (methods/soh_budget.py). Held while the gate is closed.
+        self.prior = float(config.get('soh_prior', 1.0))
         self.gate = bool(config.get('soh_gate', True))
         self.gate_tol = float(config.get('soh_gate_tol', 0.05))
         self.gate_n = int(config.get('soh_gate_n', 30))
@@ -47,7 +50,7 @@ class SohEstimator:
     def reset(self):
         self.soc0, self._i_prev, self._t, self._n = None, None, 0, 0
         self._score = np.zeros(len(self.H_GRID))
-        self.soh = 1.0
+        self.soh = self.prior
         self.soc_bms = None
         self.released = not self.gate
         self._gate_ok = 0
