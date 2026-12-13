@@ -143,6 +143,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--record-name", default="daro_isaac_view")
     parser.add_argument("--stop-file", default="",
                         help="Finalize the recording and exit when this file appears.")
+    from evis_camera import add_evis_args
+
+    add_evis_args(parser)
     args, _unknown = parser.parse_known_args()
     return args
 
@@ -1342,6 +1345,11 @@ def main() -> None:
     robot, _start_z = load_leatherback()
     paint_robot(ARGS.robot_color)
     camera = create_camera(ARGS)
+    evis = None
+    if ARGS.event_camera == "evis":
+        from evis_camera import EvisEventCamera
+
+        evis = EvisEventCamera(ARGS, str(ARGS.camera_prim), 1.0 / float(ARGS.sim_hz))
 
     # Native Isaac Sim 6 simulation management; no World/SimulationContext from Isaac Lab.
     SimulationManager.setup_simulation(dt=1.0 / float(ARGS.sim_hz), device=ARGS.device)
@@ -1402,6 +1410,8 @@ def main() -> None:
         # Start recording/publishing only after the suspension is stable.
         ros_writers = configure_ros_camera_publishers(camera, ARGS)
         ros_interface = PcRosInterface(ARGS)
+        if evis is not None:
+            evis.attach_ros(ros_interface.node, ARGS)
         print(f"[ROS2] RGB        -> {ARGS.rgb_topic}")
         if not ARGS.disable_depth:
             print(f"[ROS2] Depth      -> {ARGS.depth_topic}")
@@ -1507,6 +1517,8 @@ def main() -> None:
                 )
             previous_position = pos.astype(np.float64).copy()
             previous_heading = heading
+            if evis is not None:
+                evis.step(frame, frame * dt, float(np.hypot(linear_velocity[0], linear_velocity[1])))
 
             if ros_interface is not None:
                 ros_interface.spin_once()
@@ -1626,6 +1638,8 @@ def main() -> None:
     finally:
         if viewport_capture is not None:
             viewport_capture.finish()
+        if evis is not None:
+            evis.close()
 
     for writer in ros_writers:
         try:
