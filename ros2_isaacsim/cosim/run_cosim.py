@@ -45,6 +45,7 @@ DEFAULTS = {
                     initial_temperature_c=25.0),
     'computing': dict(model='util'),
     'plant': {},
+    'plant_model': {},      # plant-only model variants (cosim/plant_variants.py), never seen by controllers
     'mission': dict(distance_m=200.0, max_time_s=900.0),
     'episodes': None,
     'controller': dict(type='fixed', speed=2.0, cpu_frequency_ghz=2.0352),
@@ -151,7 +152,8 @@ def main():
     plant_cfg = plant_config(battery_obs=b['battery_obs'], battery_realism=bool(b['realism']),
                              robot_overrides=dict(T_amb=float(b['initial_temperature_c']),
                                                   compute_model=str(cfg['computing']['model'])))
-    env = DaroCoSimEnv(backend, plant_cfg, clock, privileged_sensors=sim['privileged_sensors'])
+    env = DaroCoSimEnv(backend, plant_cfg, clock, privileged_sensors=sim['privileged_sensors'],
+                       plant_model=cfg['plant_model'])
     meta = dict(config=cfg, out=str(out), argv_daro_sim=(sys.argv[1:] if ds else []),
                 clock=dict(sim_hz=clock.sim_hz, control_dt=clock.control_dt, planner_dt=clock.planner_dt,
                            batch_dt=clock.batch_dt, control_frames=clock.control_frames),
@@ -163,7 +165,8 @@ def main():
     try:
         for ei, scen in enumerate(build_scenarios(cfg)):
             seed = int(sim['seed']) + ei
-            ctrl = make_controller(cfg['controller'], plant_cfg, seed)
+            scen = dict(scen)
+            ctrl = make_controller(scen.pop('controller', None) or cfg['controller'], plant_cfg, seed)
             obs, info0 = env.reset(seed=seed, scenario=scen)
             ctrl.reset(env.sensors)
             wall0 = time.monotonic()

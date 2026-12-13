@@ -1,0 +1,7 @@
+# Test 1: initialisation, repeated reset (two identical episodes in one session), exit.
+battery: {initial_soc: 0.9, initial_soh: 1.0}
+mission: {distance_m: 100000, max_time_s: 30}
+controller: {type: fixed, speed: 2.0, cpu_frequency_ghz: 1.4208}
+episodes:
+  - {}
+  - {}

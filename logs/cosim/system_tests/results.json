@@ -1,0 +1,380 @@
+[
+ {
+  "test": "T1",
+  "check": "run finished without exception",
+  "ok": true,
+  "detail": "episodes=2 error=None close_error=None"
+ },
+ {
+  "test": "T1",
+  "check": "two episodes completed to max_time",
+  "ok": true,
+  "detail": "['max_time', 'max_time']"
+ },
+ {
+  "test": "T1",
+  "check": "episode 0 initial state",
+  "ok": true,
+  "detail": "SOC0=0.9 SOH0=1.0 cell={'r0_scale': 1.1869780242779817, 'ocv_offset_v': -0.0024448624099179077, 'aging_shape': 1.2151587519468294}"
+ },
+ {
+  "test": "T1",
+  "check": "episode 1 initial state",
+  "ok": true,
+  "detail": "SOC0=0.9 SOH0=1.0 cell={'r0_scale': 1.1261496313504553, 'ocv_offset_v': -0.018248987054440134, 'aging_shape': 0.7120177521245301}"
+ },
+ {
+  "test": "T1",
+  "check": "episode 0 starts from zero time/distance/energy",
+  "ok": true,
+  "detail": "t=1.0 d=0.359 E=9.84 J speed0=0.359"
+ },
+ {
+  "test": "T1",
+  "check": "episode 1 starts from zero time/distance/energy",
+  "ok": true,
+  "detail": "t=1.0000000000000036 d=0.359 E=9.95 J speed0=0.359"
+ },
+ {
+  "test": "T1",
+  "check": "same action -> similar trajectories (new seed, new cell, other route section)",
+  "ok": true,
+  "detail": "max |d0-d1| = 0.001 m, max |SOC0-SOC1| = 8.75e-06"
+ },
+ {
+  "test": "T1",
+  "check": "EVIS realigned per episode (all batches complete)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "T2",
+  "check": "run finished without exception",
+  "ok": true,
+  "detail": "episodes=1 error=None close_error=None"
+ },
+ {
+  "test": "T2",
+  "check": "rover at rest",
+  "ok": true,
+  "detail": "max speed 0.0045 m/s"
+ },
+ {
+  "test": "T2",
+  "check": "motor idle power = motor_base_w (P(v=0))",
+  "ok": true,
+  "detail": "1.1677 W (model 1.1625 W)"
+ },
+ {
+  "test": "T2",
+  "check": "static background events small vs moving workload (< 5 % of 12k)",
+  "ok": true,
+  "detail": "mean 516 events/batch"
+ },
+ {
+  "test": "T2",
+  "check": "SOC falls by integral(I dt)/(eta Q_act)",
+  "ok": true,
+  "detail": "SOC 0.9 -> 0.898143 in 60 s, max err 3.3e-16"
+ },
+ {
+  "test": "T3",
+  "check": "run finished without exception",
+  "ok": true,
+  "detail": "episodes=3 error=None close_error=None"
+ },
+ {
+  "test": "T3",
+  "check": "v_cmd=1: actual speed tracks command",
+  "ok": true,
+  "detail": "steady 0.996 m/s (min 0.993, max 0.999)"
+ },
+ {
+  "test": "T3",
+  "check": "v_cmd=1: motor power = fitted model at actual speed (+thermal)",
+  "ok": true,
+  "detail": "2.415 W vs cold fit 2.405 W"
+ },
+ {
+  "test": "T3",
+  "check": "v_cmd=1: compute power = EventComputeModel(v, f, N)",
+  "ok": true,
+  "detail": "max err 1.8e-15 W"
+ },
+ {
+  "test": "T3",
+  "check": "v_cmd=3: actual speed tracks command",
+  "ok": true,
+  "detail": "steady 2.996 m/s (min 2.993, max 2.998)"
+ },
+ {
+  "test": "T3",
+  "check": "v_cmd=3: motor power = fitted model at actual speed (+thermal)",
+  "ok": true,
+  "detail": "7.550 W vs cold fit 7.506 W"
+ },
+ {
+  "test": "T3",
+  "check": "v_cmd=3: compute power = EventComputeModel(v, f, N)",
+  "ok": true,
+  "detail": "max err 1.8e-15 W"
+ },
+ {
+  "test": "T3",
+  "check": "v_cmd=5: actual speed tracks command",
+  "ok": true,
+  "detail": "steady 4.995 m/s (min 4.985, max 5.003)"
+ },
+ {
+  "test": "T3",
+  "check": "v_cmd=5: motor power = fitted model at actual speed (+thermal)",
+  "ok": true,
+  "detail": "20.706 W vs cold fit 20.436 W"
+ },
+ {
+  "test": "T3",
+  "check": "v_cmd=5: compute power = EventComputeModel(v, f, N)",
+  "ok": true,
+  "detail": "max err 1.8e-15 W"
+ },
+ {
+  "test": "T4",
+  "check": "run finished without exception",
+  "ok": true,
+  "detail": "episodes=1 error=None close_error=None"
+ },
+ {
+  "test": "T4",
+  "check": "step to 1 m/s reached (ramp limit 1.33 s)",
+  "ok": true,
+  "detail": "1.32 s to within 5 %"
+ },
+ {
+  "test": "T4",
+  "check": "step to 3 m/s reached (ramp limit 2.67 s)",
+  "ok": true,
+  "detail": "2.52 s to within 5 %"
+ },
+ {
+  "test": "T4",
+  "check": "step to 5 m/s reached (ramp limit 2.67 s)",
+  "ok": true,
+  "detail": "2.42 s to within 5 %"
+ },
+ {
+  "test": "T4",
+  "check": "step to 1 m/s reached (ramp limit 2.67 s)",
+  "ok": true,
+  "detail": "2.72 s to within 5 %"
+ },
+ {
+  "test": "T4",
+  "check": "voltage drops when power steps up (t=40->42 s)",
+  "ok": true,
+  "detail": "14.8323 -> 14.7122 V"
+ },
+ {
+  "test": "T4",
+  "check": "voltage recovers after step down (t=60->65 s)",
+  "ok": true,
+  "detail": "14.7139 -> 14.8995 V"
+ },
+ {
+  "test": "T4",
+  "check": "SOC monotone non-increasing",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "T4",
+  "check": "all control periods 25 complete batches",
+  "ok": true,
+  "detail": "2000 batches"
+ },
+ {
+  "test": "T4",
+  "check": "event workload follows speed (1 < 3 < 5 m/s, back down at 1 m/s)",
+  "ok": true,
+  "detail": "21.5k, 49.7k, 67.4k, 20.1k"
+ },
+ {
+  "test": "T5",
+  "check": "run finished without exception",
+  "ok": true,
+  "detail": "episodes=1 error=None close_error=None"
+ },
+ {
+  "test": "T5",
+  "check": "logged power/throughput = model(v, f, N) every period",
+  "ok": true,
+  "detail": "max err 1.8e-15 W, 3.6e-15 batch/s"
+ },
+ {
+  "test": "T5",
+  "check": "throughput increases with f",
+  "ok": true,
+  "detail": "20.43, 23.63, 27.49"
+ },
+ {
+  "test": "T5",
+  "check": "frequency takes effect in the period after the command",
+  "ok": true,
+  "detail": "f(14 s)=2.0352, f(16 s)=0.4992"
+ },
+ {
+  "test": "T6",
+  "check": "run finished without exception",
+  "ok": true,
+  "detail": "episodes=3 error=None close_error=None"
+ },
+ {
+  "test": "T6",
+  "check": "SOC drop ratio = (I_0.8/I_1.0)/0.8 (capacity scaling)",
+  "ok": true,
+  "detail": "1.2628 vs 1.2618"
+ },
+ {
+  "test": "T6",
+  "check": "aged cell: lower terminal voltage, higher current",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "T6",
+  "check": "controller observation SOH stays 1.0 (BMS, SOH unknown)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "T6",
+  "check": "BMS SOC drifts above true SOC when aged (rated-capacity counter)",
+  "ok": true,
+  "detail": "1.08e-03"
+ },
+ {
+  "test": "T7",
+  "check": "run finished without exception",
+  "ok": true,
+  "detail": "episodes=1 error=None close_error=None"
+ },
+ {
+  "test": "T7",
+  "check": "t7e_headless_repeat: same control schedule (periods, frequencies) in simulation time",
+  "ok": true,
+  "detail": "40 periods, rtf 0.54"
+ },
+ {
+  "test": "T7",
+  "check": "t7e_headless_repeat: same physical state within rendering/physics nondeterminism",
+  "ok": true,
+  "detail": "max |dd| 0.0000 m, |dv| 0.0000, |dSOC| 7.2e-07, rel dN 0.005"
+ },
+ {
+  "test": "T7",
+  "check": "t7b_realtime_ros: same control schedule (periods, frequencies) in simulation time",
+  "ok": true,
+  "detail": "40 periods, rtf 0.62"
+ },
+ {
+  "test": "T7",
+  "check": "t7b_realtime_ros: same physical state within rendering/physics nondeterminism",
+  "ok": true,
+  "detail": "max |dd| 0.0000 m, |dv| 0.0000, |dSOC| 7.4e-07, rel dN 0.005"
+ },
+ {
+  "test": "T7",
+  "check": "t7c_wall_delay: same control schedule (periods, frequencies) in simulation time",
+  "ok": true,
+  "detail": "40 periods, rtf 0.44"
+ },
+ {
+  "test": "T7",
+  "check": "t7c_wall_delay: same physical state within rendering/physics nondeterminism",
+  "ok": true,
+  "detail": "max |dd| 0.0000 m, |dv| 0.0000, |dSOC| 9.5e-07, rel dN 0.004"
+ },
+ {
+  "test": "T7",
+  "check": "t7d_gui: same control schedule (periods, frequencies) in simulation time",
+  "ok": true,
+  "detail": "40 periods, rtf 0.53"
+ },
+ {
+  "test": "T7",
+  "check": "t7d_gui: same physical state within rendering/physics nondeterminism",
+  "ok": true,
+  "detail": "max |dd| 0.0000 m, |dv| 0.0000, |dSOC| 6.9e-07, rel dN 0.004"
+ },
+ {
+  "test": "T8",
+  "check": "P_load = V_terminal x I_battery (all logged periods)",
+  "ok": true,
+  "detail": "max rel err 5.7e-16 over 1028 periods"
+ },
+ {
+  "test": "T8",
+  "check": "P_load = P_motor + P_compute + P_aux",
+  "ok": true,
+  "detail": "max err 1.1e-14 W"
+ },
+ {
+  "test": "T8",
+  "check": "cell-side energy = OCV I dt",
+  "ok": true,
+  "detail": "max err 1.4e-14 J"
+ },
+ {
+  "test": "T8",
+  "check": "SOC drop = I dt / (eta SOH Q_n)",
+  "ok": true,
+  "detail": "max err 1.5e-16"
+ },
+ {
+  "test": "T9",
+  "check": "run finished without exception",
+  "ok": true,
+  "detail": "episodes=1 error=None close_error=None"
+ },
+ {
+  "test": "T9",
+  "check": "t9_smoke_daro: mission completes",
+  "ok": true,
+  "detail": "completed T=90 s d=300.0 m SOC 0.600->0.591 rtf 0.50"
+ },
+ {
+  "test": "T9",
+  "check": "t9_smoke_daro: commands applied (speed follows v_cmd)",
+  "ok": true,
+  "detail": "median |v - v_cmd| 0.004 m/s, v_cmd 2.65-4.13, f 0.50-2.04 GHz"
+ },
+ {
+  "test": "T9",
+  "check": "t9_smoke_daro: all batches complete, no ROS dependency",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "T9",
+  "check": "run finished without exception",
+  "ok": true,
+  "detail": "episodes=1 error=None close_error=None"
+ },
+ {
+  "test": "T9",
+  "check": "t9_smoke_fixed: mission completes",
+  "ok": true,
+  "detail": "completed T=103 s d=300.0 m SOC 0.600->0.591 rtf 0.49"
+ },
+ {
+  "test": "T9",
+  "check": "t9_smoke_fixed: commands applied (speed follows v_cmd)",
+  "ok": true,
+  "detail": "median |v - v_cmd| 0.004 m/s, v_cmd 3.00-3.00, f 2.04-2.04 GHz"
+ },
+ {
+  "test": "T9",
+  "check": "t9_smoke_fixed: all batches complete, no ROS dependency",
+  "ok": true,
+  "detail": ""
+ }
+]

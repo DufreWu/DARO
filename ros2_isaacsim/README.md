@@ -23,6 +23,13 @@ Python evaluation.
 The PC–TX2 link is plain TCP (`common/daro_protocol.py`, stdlib + numpy, Python 3.6
 compatible), so the TX2 (JetPack 4.x) needs no ROS 2.
 
+## In-process co-simulation (no TX2, no ROS)
+
+`cosim/` runs Isaac Sim, the EVIS event camera (`--event-camera evis`), the DARO plant
+(motor, computing and battery models) and any controller in one process on the simulation
+clock, without HIL or network timing. See [cosim/README.md](cosim/README.md),
+`cosim/SIMULATOR_VALIDATION_REPORT.md` and `cosim/KNOWN_ISSUES.md`.
+
 ## What is measured, what is simulated
 
 | Quantity | Source |

@@ -27,9 +27,11 @@ from .plant import CoSimPlant, PeriodMeasurement, SensorBus
 
 
 class DaroCoSimEnv:
-    def __init__(self, backend, plant_cfg: dict, clock: SimClock, privileged_sensors: bool = False):
+    def __init__(self, backend, plant_cfg: dict, clock: SimClock, privileged_sensors: bool = False,
+                 plant_model: Optional[dict] = None):
         self.backend = backend
         self.plant_cfg = dict(plant_cfg)
+        self.plant_model = dict(plant_model or {})     # plant-only variants (plant_variants.py)
         self.clock = clock
         self.privileged = bool(privileged_sensors)
         self.plant: Optional[CoSimPlant] = None
@@ -47,7 +49,8 @@ class DaroCoSimEnv:
         self.plant = CoSimPlant(self.plant_cfg, float(scenario.get('soc_init', 1.0)),
                                 float(scenario.get('soh_init', 1.0)),
                                 float(scenario.get('mission_distance_m', 500.0)),
-                                scenario.get('plant'))
+                                scenario.get('plant'),
+                                dict(self.plant_model, **(scenario.get('plant_model') or {})))
         obs, info = self.plant.reset(seed)
         self.sensors = SensorBus(self.plant, privileged=self.privileged)
         self.max_time_s = float(scenario.get('max_time_s', float('inf')))

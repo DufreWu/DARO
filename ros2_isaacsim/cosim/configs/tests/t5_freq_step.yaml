@@ -1,0 +1,6 @@
+# Test 5: CPU frequency steps at constant speed (3 m/s).
+battery: {initial_soc: 0.9, initial_soh: 1.0}
+mission: {distance_m: 100000, max_time_s: 75}
+controller:
+  type: schedule
+  schedule: [[0, 3.0, 2.0352], [15, 3.0, 0.4992], [30, 3.0, 1.1136], [45, 3.0, 1.728], [60, 3.0, 2.0352]]

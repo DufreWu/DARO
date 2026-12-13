@@ -1,0 +1,4 @@
+# Test 9: short closed-loop mission with the DARO controller (integration smoke test only).
+battery: {initial_soc: 0.6, initial_soh: 0.9}
+mission: {distance_m: 300, max_time_s: 400}
+controller: {type: policy, policy: "DA-Lag-RLS (w=16000)"}

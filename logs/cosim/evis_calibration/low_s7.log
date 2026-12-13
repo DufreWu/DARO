@@ -1,0 +1,903 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1797148825.524522  219792 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1797148825.524565  219792 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+2026-12-13T08:00:25Z [Info] [carb] Logging to file: /home/chenwu/miniconda3/envs/env_isaacsim/lib/python3.12/site-packages/isaacsim/kit/logs/Kit/Isaac-Sim Python/6.0/kit_20261213_100025.log
+[0.060s] [ext: omni.assets.plugins-0.0.0] startup
+[0.061s] [ext: omni.blobkey-1.1.2] startup
+[0.061s] [ext: omni.kit.async_engine-0.0.3] startup
+[0.163s] [ext: omni.client.lib-1.1.1] startup
+[0.176s] [ext: omni.client-1.3.0] startup
+[0.182s] [ext: omni.protobuf.lib-1.0.0] startup
+[0.183s] [ext: omni.grpc.lib-1.0.0] startup
+[0.188s] [ext: omni.metrics.core-0.0.3] startup
+[0.188s] [ext: omni.datastore-0.0.0] startup
+[0.189s] [ext: omni.gpu_foundation.shadercache.vulkan-1.0.0] startup
+[0.191s] [ext: omni.hsscclient-1.1.4] startup
+[0.192s] [ext: omni.stats-1.0.1] startup
+[0.193s] [ext: omni.ujitso.default-1.0.0] startup
+[0.201s] [ext: omni.gpu_foundation-0.0.0] startup
+[0.715s] [ext: carb.windowing.plugins-1.0.1] startup
+[0.716s] [ext: omni.kit.renderer.init-1.0.1] startup
+2026-12-13T08:00:26Z [1,187ms] [Warning] [omni.rtx] Skipping unsupported non-NVIDIA GPU: Intel(R) Graphics (ARL)
+2026-12-13T08:00:26Z [1,187ms] [Warning] [omni.rtx] Skipping unsupported non-NVIDIA GPU: Intel(R) Graphics (ARL)
+
+|---------------------------------------------------------------------------------------------|
+| Driver Version: 595.99.02     | Graphics API: Vulkan
+|=============================================================================================|
+| GPU | Name                             | Active | LDA | GPU Memory | Vendor-ID | LUID       |
+|     |                                  |        |     |            | Device-ID | UUID       |
+|     |                                  |        |     |            | Bus-ID    |            |
+|---------------------------------------------------------------------------------------------|
+| 0   | NVIDIA RTX PRO 4000 Blackwell .. | Yes: 0 |     | 16303   MB | 10de      | 0          |
+|     |                                  |        |     |            | 2c39      | a1dbc49c.. |
+|     |                                  |        |     |            | 2         |            |
+|---------------------------------------------------------------------------------------------|
+| 1   | Intel(R) Graphics (ARL)          |        |     | 47809   MB | 8086      | 0          |
+|     |                                  |        |     |            | 7d67      | 8680677d.. |
+|     |                                  |        |     |            | 0         |            |
+|=============================================================================================|
+| OS: 24.04.4 LTS (Noble Numbat) ubuntu, Version: 24.04.4, Kernel: 7.0.0-38-generic
+| XServer Vendor: The X.Org Foundation, XServer Version: 12302006 (1.23.2.6)
+| Processor: Intel(R) Core(TM) Ultra 7 265HX
+| Cores: 20 | Logical Cores: 20
+|---------------------------------------------------------------------------------------------|
+| Total Memory (MB): 63746 | Free Memory: 48798
+| Total Page/Swap (MB): 8191 | Free Page/Swap: 2616
+|---------------------------------------------------------------------------------------------|
+2026-12-13T08:00:26Z [1,599ms] [Warning] [omni.rtx] CPU performance profile is set to powersave. This profile sets the CPU to the lowest frequency reducing performance.
+2026-12-13T08:00:26Z [1,610ms] [Warning] [omni.rtx] PCIe link width current (8) and maximum (16) for device 0 don't match.
+2026-12-13T08:00:26Z [1,610ms] [Warning] [omni.rtx] IOMMU is enabled.
+[1.777s] [ext: omni.kit.pipapi-0.0.0] startup
+[1.778s] [ext: omni.kit.telemetry-0.5.2] startup
+[1.817s] [ext: omni.kit.loop-isaac-1.6.0] startup
+[1.819s] [ext: omni.kit.test-2.0.7] startup
+[1.876s] [ext: omni.materialx.libs-1.0.9] startup
+[1.883s] [ext: omni.gpucompute.plugins-0.0.0] startup
+[1.884s] [ext: omni.usd.config-1.0.7] startup
+[1.887s] [ext: omni.usd.libs-1.0.3] startup
+[1.987s] [ext: omni.iray.libs-0.0.1] startup
+[1.993s] [ext: omni.mdl-57.0.3] startup
+[2.013s] [ext: omni.mdl.neuraylib-0.2.20] startup
+[2.015s] [ext: omni.kit.usd.mdl-1.1.9] startup
+[2.122s] [ext: omni.appwindow-1.2.2] startup
+[2.124s] [ext: omni.kit.renderer.core-1.2.2] startup
+[2.207s] [ext: omni.kit.renderer.capture-2.0.1] startup
+[2.209s] [ext: omni.kit.renderer.imgui-2.0.6] startup
+[2.267s] [ext: omni.ui-3.1.3] startup
+[2.276s] [ext: omni.kit.mainwindow-1.0.3] startup
+[2.277s] [ext: carb.audio-0.1.0] startup
+[2.281s] [ext: omni.uiaudio-1.0.0] startup
+[2.281s] [ext: omni.kit.uiapp-0.0.0] startup
+[2.281s] [ext: omni.usd.schema.metrics.assembler-110.1.0] startup
+[2.284s] [ext: omni.usd.schema.audio-0.0.1] startup
+[2.287s] [ext: omni.usd_resolver-1.0.0] startup
+[2.290s] [ext: omni.usd.core-1.8.3] startup
+[2.294s] [ext: omni.metropolis.schema-0.0.3] startup
+[2.295s] [ext: isaacsim.anim.robot.schema-0.1.1] startup
+[2.295s] [ext: omni.usd.schema.anim-0.0.1] startup
+[2.315s] [ext: omni.usd.schema.geospatial-0.0.1] startup
+[2.317s] [ext: omni.usd.schema.omnigraph-1.0.1] startup
+[2.323s] [ext: omni.usd.schema.semantics-0.0.0] startup
+[2.325s] [ext: omni.activity.core-1.0.3] startup
+[2.326s] [ext: omni.cubric-0.1.0] startup
+[2.327s] [ext: omni.graph.exec-0.9.6] startup
+[2.327s] [ext: omni.hydra.scene_delegate-0.3.5] startup
+[2.331s] [ext: usdrt.scenegraph-7.6.3] startup
+[2.360s] [ext: omni.hydra.usdrt_delegate-7.5.2] startup
+[2.367s] [ext: omni.inspect-1.0.2] startup
+[2.368s] [ext: omni.kit.actions.core-1.0.0] startup
+[2.370s] [ext: omni.kit.audiodeviceenum-1.0.2] startup
+[2.371s] [ext: omni.kit.commands-1.5.0] startup
+[2.374s] [ext: omni.kit.exec.core-0.13.5] startup
+[2.375s] [ext: omni.kit.usd_undo-0.1.8] startup
+[2.376s] [ext: omni.kit.window.popup_dialog-2.0.25] startup
+[2.379s] [ext: omni.kit.widget.nucleus_connector-2.3.1] startup
+[2.382s] [ext: omni.timeline-1.1.0] startup
+[2.384s] [ext: omni.usd-1.15.2] startup
+[2.432s] [ext: omni.graph.core-3.1.2] startup
+[2.436s] [ext: omni.kit.notification_manager-1.0.11] startup
+[2.438s] [ext: isaacsim.core.deprecation_manager-0.4.2] startup
+[2.438s] [ext: isaacsim.replicator.agent.schema-0.1.1] startup
+[2.439s] [ext: isaacsim.robot.schema-6.3.6] startup
+[2.443s] [ext: isaacsim.robot_motion.schema-0.2.0] startup
+[2.444s] [ext: omni.anim.behavior.schema-110.1.0] startup
+[2.448s] [ext: omni.anim.graph.schema-110.1.1] startup
+[2.454s] [ext: omni.anim.navigation.schema-110.1.0] startup
+[2.457s] [ext: omni.behavior.tree.schema-110.1.0] startup
+[2.458s] [ext: omni.kit.asset_converter-5.1.4] startup
+[2.470s] [ext: omni.usd.schema.flow-110.0.0] startup
+[2.471s] [ext: omni.usd.schema.mujoco-1.1.0] startup
+[2.471s] [ext: omni.usd.schema.newton-1.2.0] startup
+[2.472s] [ext: omni.usd.schema.omni_lens_distortion-1.0.0] startup
+[2.472s] [ext: omni.usd.schema.omni_projectors-1.0.0] startup
+[2.473s] [ext: omni.usd.schema.omni_sensors-0.0.0] startup
+[2.480s] [ext: omni.usd.schema.omniscripting-1.0.1] startup
+[2.485s] [ext: omni.usd.schema.physical_lighting-0.1.0] startup
+[2.488s] [ext: omni.usd.schema.physx-110.1.11] startup
+[2.518s] [ext: omni.usd.schema.render_settings.rtx-1.0.2] startup
+[2.522s] [ext: omni.usd.schema.usd_particle_field-1.0.0] startup
+[2.523s] [ext: isaacsim.core.version-2.1.0] startup
+[2.523s] [ext: omni.kit.menu.core-1.2.0] startup
+[2.524s] [ext: omni.kit.menu.utils-2.2.3] startup
+[2.531s] [ext: isaacsim.app.about-2.3.0] startup
+[2.536s] [ext: isaacsim.asset.transformer-1.2.3] startup
+[2.539s] [ext: omni.scene.optimizer.core-110.1.0] startup
+[2.604s] [ext: isaacsim.asset.importer.utils-1.8.0] startup
+[2.606s] [ext: omni.convexdecomposition-110.1.11] startup
+[2.609s] [ext: omni.physics-110.1.11] startup
+[2.613s] [ext: omni.physx.gpu-110.1.11] startup
+[2.613s] [ext: omni.physx.foundation-110.1.11] startup
+[2.615s] [ext: omni.usdphysics-110.1.11] startup
+[2.617s] [ext: omni.physx.cooking-110.1.11] startup
+[2.620s] [ext: omni.physx-110.1.11] startup
+[2.632s] [ext: omni.physics.physx-110.1.11] startup
+[2.634s] [ext: isaacsim.asset.exporter.urdf-2.0.3] startup
+[2.643s] [ext: omni.kit.clipboard-1.1.1] startup
+[2.644s] [ext: omni.kit.usd.layers-2.6.1] startup
+[2.653s] [ext: omni.kit.widget.context_menu-1.4.0] startup
+[2.654s] [ext: omni.kit.context_menu-1.9.0] startup
+[2.656s] [ext: omni.kit.helper.file_utils-0.1.10] startup
+[2.658s] [ext: omni.kit.widget.nucleus_info-2.0.2] startup
+[2.658s] [ext: omni.kit.search_core-1.0.8] startup
+[2.659s] [ext: omni.kit.widget.path_field-2.0.13] startup
+[2.660s] [ext: omni.kit.widget.browser_bar-2.0.10] startup
+[2.660s] [ext: omni.kit.widget.filebrowser-2.13.4] startup
+[2.665s] [ext: omni.kit.widget.options_menu-1.1.6] startup
+[2.668s] [ext: omni.kit.widget.options_button-1.0.3] startup
+[2.669s] [ext: omni.kit.widget.search_delegate-1.0.9] startup
+[2.669s] [ext: omni.ui.scene-2.0.1] startup
+[2.675s] [ext: omni.kit.window.filepicker-2.15.5] startup
+[2.689s] [ext: omni.kit.window.file_importer-1.1.21] startup
+[2.691s] [ext: omni.kit.material.library-3.1.2] startup
+[2.697s] [ext: isaacsim.asset.transformer.rules-1.7.8] startup
+[2.708s] [ext: omni.usdex.libs-2.2.2] startup
+[2.719s] [ext: isaacsim.asset.importer.mjcf-3.10.0] startup
+[2.721s] [ext: isaacsim.asset.importer.urdf-3.11.0] startup
+[2.725s] [ext: omni.kit.primitive.mesh-1.1.0] startup
+[2.728s] [ext: omni.kit.stage_template.core-1.1.22] startup
+[2.728s] [ext: omni.kit.stage_templates-2.0.2] startup
+[2.730s] [ext: omni.usd.metrics.assembler-110.1.2] startup
+[2.734s] [ext: omni.warp.core-1.13.0] startup
+[2.920s] [ext: isaacsim.core.experimental.utils-0.17.1] startup
+[2.921s] [ext: omni.physics.stageupdate-110.1.11] startup
+[2.923s] [ext: omni.physics.tensors-110.1.11] startup
+[2.928s] [ext: omni.physx.tensors-110.1.11] startup
+[2.933s] [ext: isaacsim.core.simulation_manager-1.15.4] startup
+2026-12-13T08:00:28Z [2,922ms] [Warning] [isaacsim.core.simulation_manager.plugin] USD stage is not available; stage-opened subscription is deferred
+2026-12-13T08:00:28Z [2,922ms] [Warning] [isaacsim.core.simulation_manager.plugin] USD stage is not available; stage-opened subscription is deferred
+[2.949s] [ext: isaacsim.storage.native-1.9.2] startup
+[2.950s] [ext: omni.usd.metrics.assembler.physics-110.1.11] startup
+[2.952s] [ext: isaacsim.core.utils-4.1.6] startup
+[2.955s] [ext: isaacsim.core.prims-0.11.6] startup
+[4.304s] [ext: isaacsim.core.api-5.2.12] startup
+[4.312s] [ext: isaacsim.core.cloner-1.7.2] startup
+[4.313s] [ext: isaacsim.test.docstring-1.3.1] startup
+[4.318s] [ext: isaacsim.core.experimental.prims-1.8.8] startup
+[4.341s] [ext: isaacsim.core.experimental.primdata-0.3.2] startup
+[4.343s] [ext: omni.graph.tools-1.81.0] startup
+[4.367s] [ext: omni.graph-1.142.5] startup
+[4.407s] [ext: isaacsim.core.experimental.actuators-0.1.0] startup
+[6.432s] [ext: isaacsim.core.experimental.materials-0.7.0] startup
+[6.436s] [ext: isaacsim.core.experimental.objects-0.8.0] startup
+[6.500s] [ext: omni.hydra.engine.stats-1.0.5] startup
+[6.503s] [ext: omni.hydra.rtx.shadercache.vulkan-1.0.0] startup
+[6.505s] [ext: omni.index.libs-387500.3473.0] startup
+[6.505s] [ext: omni.index-1.0.1] startup
+[6.506s] [ext: omni.ujitso.client-0.0.0] startup
+[6.506s] [ext: omni.usd.schema.playback-1.0.0] startup
+[6.510s] [ext: omni.volume-0.5.2] startup
+[6.515s] [ext: omni.hydra.rtx-1.0.3] startup
+2026-12-13T08:00:31Z [6,507ms] [Warning] [omni.log] Source: omni.hydra was already registered.
+[6.552s] [ext: omni.kit.hydra_texture-1.6.0] startup
+[6.557s] [ext: omni.kit.raycast.query-1.2.0] startup
+[6.563s] [ext: omni.kit.viewport.legacy_gizmos-1.0.24] startup
+[6.566s] [ext: omni.kit.viewport.registry-104.0.6] startup
+[6.567s] [ext: omni.kit.viewport.scene_camera_model-1.0.7] startup
+[6.572s] [ext: omni.kit.widget.viewport-109.2.0] startup
+[6.577s] [ext: omni.kit.window.drop_support-1.0.8] startup
+[6.578s] [ext: omni.kit.viewport.window-109.0.2] startup
+[6.597s] [ext: omni.kit.viewport.utility-2.0.1] startup
+[6.598s] [ext: isaacsim.core.rendering_manager-0.4.2] startup
+[6.615s] [ext: omni.graph.action_core-1.1.9] startup
+[6.618s] [ext: omni.graph.action_nodes_core-2.10.2] startup
+[6.621s] [ext: omni.graph.action_nodes-2.10.3] startup
+[6.654s] [ext: omni.graph.action-2.10.2] startup
+[6.656s] [ext: omni.graph.image.core-0.6.1] startup
+[6.657s] [ext: omni.graph.image.nodes-1.3.1] startup
+[6.658s] [ext: omni.graph.nodes_core-2.10.3] startup
+[6.665s] [ext: omni.graph.nodes-2.11.1] startup
+[6.672s] [ext: omni.kit.hotkeys.core-1.3.12] startup
+[6.674s] [ext: omni.kit.property.adapter.core-1.1.1] startup
+[6.685s] [ext: omni.kit.property.adapter.usd-1.0.5] startup
+[6.687s] [ext: omni.kit.widget.filter-1.1.5] startup
+[6.688s] [ext: omni.kit.widget.highlight_label-1.0.3] startup
+[6.689s] [ext: omni.kit.widget.searchfield-1.1.8] startup
+[6.690s] [ext: omni.kit.window.file_exporter-1.0.36] startup
+[6.692s] [ext: omni.kit.widget.stage-4.3.0] startup
+[6.701s] [ext: omni.kit.window.content_browser_registry-0.0.6] startup
+[6.702s] [ext: omni.kit.window.file-2.0.10] startup
+[6.705s] [ext: omni.kit.window.content_browser-3.1.8] startup
+[6.717s] [ext: omni.kit.window.property-1.15.1] startup
+[6.729s] [ext: omni.kit.property.usd-4.8.1] startup
+[6.740s] [ext: omni.graph.scriptnode-2.10.2] startup
+[6.750s] [ext: omni.kit.widget.searchable_combobox-1.0.7] startup
+[6.751s] [ext: omni.kit.widget.settings-2.0.0] startup
+[6.754s] [ext: omni.kit.window.preferences-1.8.3] startup
+[6.759s] [ext: omni.kit.viewport.menubar.core-107.2.2] startup
+[6.772s] [ext: omni.syntheticdata-0.6.15] startup
+[6.807s] [ext: omni.replicator.nv-1.1.1] startup
+[6.814s] [ext: omni.videoencoding-0.2.1] startup
+[6.816s] [ext: omni.replicator.core-1.13.25] startup
+2026-12-13T08:00:32Z [6,802ms] [Warning] [pxr.Semantics] pxr.Semantics is deprecated - please use Semantics instead
+2026-12-13T08:00:32Z [6,884ms] [Warning] [omni.replicator.core.scripts.extension] No material configuration file, adding configuration to material settings directly.
+[7.066s] [ext: isaacsim.core.nodes-5.10.4] startup
+[7.106s] [ext: isaacsim.core.throttling-2.3.3] startup
+[7.108s] [ext: omni.kit.manipulator.viewport-107.0.1] startup
+[7.109s] [ext: omni.graph.visualization.nodes-2.1.4] startup
+[7.127s] [ext: omni.kit.window.extensions-1.5.7] startup
+[7.133s] [ext: isaacsim.gui.components-1.8.4] startup
+[7.139s] [ext: isaacsim.robot.surface_gripper-3.6.1] startup
+[7.152s] [ext: isaacsim.robot.manipulators-3.4.4] startup
+[7.165s] [ext: isaacsim.robot_motion.lula-4.1.2] startup
+[7.174s] [ext: isaacsim.robot_motion.motion_generation-8.2.8] startup
+[7.181s] [ext: isaacsim.cortex.framework-1.0.17] startup
+[7.184s] [ext: isaacsim.cortex.behaviors-2.0.16] startup
+[7.186s] [ext: isaacsim.examples.base-1.3.1] startup
+[7.188s] [ext: omni.kit.widget.zoombar-1.0.7] startup
+[7.190s] [ext: omni.kit.browser.core-2.3.18] startup
+[7.194s] [ext: omni.kit.browser.folder.core-2.0.2] startup
+[7.199s] [ext: omni.kit.widget.stage_icons-1.0.8] startup
+[7.201s] [ext: omni.kit.window.stage-2.6.1] startup
+[7.205s] [ext: omni.kit.menu.stage-1.2.7] startup
+[7.207s] [ext: omni.kit.usd.collect-3.0.5] startup
+[7.210s] [ext: omni.kit.widget.prompt-1.0.7] startup
+[7.212s] [ext: omni.kit.tool.collect-2.2.19] startup
+[7.214s] [ext: isaacsim.examples.browser-0.3.1] startup
+[7.217s] [ext: omni.kit.search.files-1.0.4] startup
+[7.219s] [ext: omni.kit.widget.calendar-1.0.9] startup
+[7.220s] [ext: omni.kit.widget.extended_searchfield-1.0.31] startup
+[7.230s] [ext: omni.simready.content.browser-0.3.7] startup
+[7.332s] [ext: isaacsim.gui.content_browser-0.4.2] startup
+[7.336s] [ext: omni.kit.selection-0.1.6] startup
+[7.337s] [ext: isaacsim.gui.menu-2.10.5] startup
+[7.347s] [ext: isaacsim.gui.property-1.6.2] startup
+[7.356s] [ext: omni.kit.viewport.actions-107.0.2] startup
+[7.360s] [ext: omni.kit.viewport.menubar.display-107.1.3] startup
+[7.363s] [ext: isaacsim.gui.sensors.icon-2.2.0] startup
+[7.366s] [ext: omni.behavior.scripting.core-110.1.0] startup
+[7.370s] [ext: isaacsim.replicator.behavior-1.5.3] startup
+[7.371s] [ext: isaacsim.replicator.experimental.domain_randomization-1.2.4] startup
+[7.390s] [ext: isaacsim.replicator.domain_randomization-1.2.1] startup
+[7.471s] [ext: isaacsim.replicator.writers-1.5.3] startup
+[7.498s] [ext: isaacsim.robot.experimental.wheeled_robots-0.2.9] startup
+[7.522s] [ext: isaacsim.robot.policy.examples-5.2.11] startup
+[7.535s] [ext: isaacsim.robot.wheeled_robots-5.2.3] startup
+[7.540s] [ext: isaacsim.robot.wheeled_robots.nodes-0.1.2] startup
+[7.564s] [ext: isaacsim.robot_motion.experimental.motion_generation-6.1.2] startup
+[7.575s] [ext: isaacsim.robot_motion.cumotion-1.3.0] startup
+[7.589s] [ext: omni.kit.numpy.common-0.1.3] startup
+[7.591s] [ext: isaacsim.sensors.camera-1.7.8] startup
+[7.620s] [ext: isaacsim.sensors.experimental.physics-3.0.1] startup
+[7.630s] [ext: omni.sensors.net-1.0.1] startup
+[7.634s] [ext: omni.sensors.nv.common-3.0.0] startup
+[7.648s] [ext: omni.sensors.nv.materials-2.0.0] startup
+[7.652s] [ext: omni.sensors.nv.acoustic-3.0.0] startup
+[7.656s] [ext: omni.sensors.nv.ids-2.0.1] startup
+[7.658s] [ext: omni.sensors.nv.lidar-3.0.0] startup
+[7.663s] [ext: omni.sensors.nv.radar-3.0.0] startup
+[7.666s] [ext: isaacsim.sensors.experimental.rtx-1.4.3] startup
+[7.910s] [ext: isaacsim.sensors.physics.nodes-1.5.2] startup
+[7.919s] [ext: isaacsim.util.debug_draw-3.2.2] startup
+[7.926s] [ext: isaacsim.sensors.physx-2.5.4] startup
+[7.936s] [ext: isaacsim.sensors.rtx-15.17.0] startup
+[7.950s] [ext: isaacsim.simulation_app-2.18.3] startup
+[7.950s] [ext: omni.anim.curve.core-1.6.0] startup
+[7.962s] [ext: omni.graph.ui_nodes-2.10.5] startup
+[7.995s] [ext: omni.hydra.scene_api-0.1.3] startup
+[8.001s] [ext: omni.kit.manipulator.camera-110.0.0] startup
+[8.005s] [ext: omni.kit.manipulator.selector-1.1.4] startup
+[8.007s] [ext: omni.kit.manipulator.transform-107.0.0] startup
+[8.012s] [ext: omni.kit.widget.toolbar-2.1.0] startup
+[8.018s] [ext: omni.kit.manipulator.tool.snap-1.5.14] startup
+[8.023s] [ext: omni.kit.viewport.manipulator.transform-107.0.4] startup
+[8.025s] [ext: omni.kit.manipulator.prim.core-108.0.2] startup
+[8.031s] [ext: omni.kit.manipulator.prim.usd-107.0.3] startup
+[8.033s] [ext: omni.kit.manipulator.prim-108.0.0] startup
+[8.033s] [ext: omni.kit.manipulator.selection-109.0.1] startup
+[8.035s] [ext: omni.kit.menu.create-2.0.2] startup
+[8.037s] [ext: omni.kit.property.audio-1.0.16] startup
+[8.041s] [ext: omni.kit.property.camera-1.0.14] startup
+[8.042s] [ext: omni.kit.property.geometry-2.1.2] startup
+[8.046s] [ext: omni.kit.property.light-1.0.14] startup
+2026-12-13T08:00:33Z [8,053ms] [Warning] [omni.usd] Encountered USD Warnings but USD Diagnostics are currently muted. To view USD Warnings, please set the '/persistent/app/usd/muteUsdDiagnostics' setting to false in Preferences page.
+[8.088s] [ext: omni.kit.property.material-1.14.2] startup
+[8.095s] [ext: omni.kit.property.render-1.2.2] startup
+[8.097s] [ext: omni.kit.property.transform-1.6.9] startup
+[8.101s] [ext: omni.kit.property.bundle-1.5.1] startup
+[8.103s] [ext: omni.kit.usdz_export-1.1.0] startup
+[8.106s] [ext: omni.kit.tool.asset_importer-5.2.0] startup
+[8.112s] [ext: omni.kit.ui.actions-1.0.5] startup
+[8.114s] [ext: omni.kit.viewport.menubar.camera-107.0.10] startup
+[8.119s] [ext: omni.kit.viewport.menubar.lighting-107.3.2] startup
+[8.123s] [ext: omni.kit.viewport.menubar.render-107.0.10] startup
+[8.125s] [ext: omni.kit.viewport.menubar.settings-110.0.1] startup
+[8.130s] [ext: omni.kit.window.console-1.1.8] startup
+[8.134s] [ext: omni.kit.window.status_bar-0.1.11] startup
+[8.138s] [ext: omni.kit.window.toolbar-3.0.3] startup
+[8.141s] [ext: omni.ocio-0.1.1] startup
+[8.143s] [ext: omni.physx.commands-110.1.11] startup
+[8.146s] [ext: omni.replicator.replicator_yaml-2.0.12] startup
+[8.159s] [ext: omni.rtx.window.settings-0.8.0] startup
+[8.164s] [ext: omni.rtx.settings.core-0.7.0] startup
+[8.168s] [ext: omni.usd.metrics.assembler.ui-110.1.1] startup
+[8.176s] [ext: semantics.schema.editor-2.0.2] startup
+[8.180s] [ext: semantics.schema.property-2.0.1] startup
+[8.182s] [ext: omni.kit.menu.common-2.0.2] startup
+[8.183s] [ext: isaacsim.exp.base-6.0.0] startup
+[8.183s] [ext: isaacsim.exp.base.python-6.0.0] startup
+[8.185s] Simulation App Starting
+[9.688s] Simulation App Startup Complete
+[9.702s] app ready
+Starting kit application with the following args:  ['/home/chenwu/miniconda3/envs/env_isaacsim/lib/python3.12/site-packages/isaacsim/exts/isaacsim.simulation_app/isaacsim/simulation_app/simulation_app.py', '/home/chenwu/miniconda3/envs/env_isaacsim/lib/python3.12/site-packages/isaacsim/apps/isaacsim.exp.base.python.kit', '--/app/tokens/exe-path=/home/chenwu/miniconda3/envs/env_isaacsim/lib/python3.12/site-packages/isaacsim/kit', '--/persistent/app/viewport/displayOptions=3094', '--/rtx/materialDb/syncLoads=True', '--/rtx/hydra/materialSyncLoads=True', '--/omni.kit.plugin/syncUsdLoads=True', '--/app/renderer/resolution/width=1280', '--/app/renderer/resolution/height=720', '--/app/window/width=1440', '--/app/window/height=900', '--/renderer/multiGpu/enabled=True', '--/app/fastShutdown=True', '--/app/installSignalHandlers=0', '--ext-folder', '/home/chenwu/miniconda3/envs/env_isaacsim/lib/python3.12/site-packages/isaacsim/exts', '--ext-folder', '/home/chenwu/miniconda3/envs/env_isaacsim/lib/python3.12/site-packages/isaacsim/apps', '--/physics/cudaDevice=0', '--/plugins/carb.tasking.plugin/threadCount=20', '--/plugins/omni.tbb.globalcontrol/maxThreadCount=20', '--portable', '--no-window', '--/app/window/hideUi=1']
+Passing the following args to the base kit application:  ['--complexity', 'low', '--scene', 'grid', '--route-scale', '2.5', '--seed', '7', '--sim-hz', '60.0', '--settling-frames', '60', '--control-mode', 'hybrid', '--disable-depth', '--no-realtime', '--event-camera', 'evis', '--evis-path', '~/Documents/Github/isaac-sim-event-camera-plugin', '--evis-width', '346', '--evis-height', '260', '--evis-threshold', '0.2', '--evis-source', 'hdr', '--evis-batch-ms', '40.0', '--evis-aa', 'keep', '--evis-seed', '0', '--evis-image-topic', '', '--evis-cal-thresholds', '0.15,0.25,0.3,0.35,0.4', '--headless', '--no-ros']
+Warp 1.13.0 initialized:
+   CUDA Toolkit 12.9, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA RTX PRO 4000 Blackwell Generation Laptop GPU" (15 GiB, sm_120, mempool enabled)
+   Kernel cache:
+     /home/chenwu/.cache/warp/1.13.0
+[EVIS] 346x260 source=hdr C=0.2 keyframes=60.0 Hz x K=1 -> 60 Hz event model, 40 ms batches, device=cuda
+2026-12-13T08:00:40Z [15,013ms] [Warning] [omni.fabric.plugin] Warning: attribute material:binding not found for path /World/ZoneObjects/low/tree_46/Tree/Axis/Model/sprucetrunk/sprucebranch_lower_a/lowera_bark/lowera_barkShape/sprucebark_mat/Looks
+
+2026-12-13T08:00:42Z [16,660ms] [Warning] [isaacsim.core.experimental.prims.impl.articulation] DOF types mismatch: USD ([<DofType.Invalid: 255>, <DofType.Invalid: 255>, <DofType.Invalid: 255>, <DofType.Invalid: 255>, <DofType.Invalid: 255>, <DofType.Invalid: 255>, <DofType.Invalid: 255>, <DofType.Invalid: 255>, <DofType.Invalid: 255>, <DofType.Invalid: 255>, <DofType.Invalid: 255>, <DofType.Invalid: 255>, <DofType.Invalid: 255>, <DofType.Rotation: 0>, <DofType.Translation: 1>, <DofType.Invalid: 255>, <DofType.Rotation: 0>, <DofType.Translation: 1>, <DofType.Invalid: 255>, <DofType.Rotation: 0>, <DofType.Translation: 1>, <DofType.Invalid: 255>, <DofType.Rotation: 0>, <DofType.Translation: 1>, <DofType.Rotation: 0>, <DofType.Rotation: 0>]) != Physics tensor ([<DofType.Rotation: 0>, <DofType.Rotation: 0>, <DofType.Rotation: 0>, <DofType.Rotation: 0>, <DofType.Rotation: 0>, <DofType.Rotation: 0>, <DofType.Rotation: 0>, <DofType.Rotation: 0>, <DofType.Rotation: 0>, <DofType.Rotation: 0>, <DofType.Rotation: 0>, <DofType.Rotation: 0>, <DofType.Rotation: 0>, <DofType.Rotation: 0>, <DofType.Translation: 1>, <DofType.Rotation: 0>, <DofType.Rotation: 0>, <DofType.Translation: 1>, <DofType.Rotation: 0>, <DofType.Rotation: 0>, <DofType.Translation: 1>, <DofType.Rotation: 0>, <DofType.Rotation: 0>, <DofType.Translation: 1>, <DofType.Rotation: 0>, <DofType.Rotation: 0>])
+2026-12-13T08:00:42Z [16,720ms] [Warning] [omni.fabric.plugin] Warning: attribute evaluatedTranslations not found for bucket id 1a
+
+2026-12-13T08:00:52Z [26,824ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1491682705937449108_Instancer/proto17219831851509605841/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6240 in uniform primvars
+2026-12-13T08:00:52Z [26,824ms] [Warning] [rtx.hydra] Mesh '/__Prototype_9505592209306618659_Instancer/proto4557981863789402892/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12636 in uniform primvars
+2026-12-13T08:00:52Z [26,827ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3816736758523449944_Instancer/proto17696179605540939853/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12569 in uniform primvars
+2026-12-13T08:00:52Z [26,828ms] [Warning] [rtx.hydra] Mesh '/__Prototype_762108884330245589_Instancer/proto16158383634514423525/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8778 in uniform primvars
+2026-12-13T08:00:52Z [26,828ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1271103523728950573_Instancer/proto9772413172048548509/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2526 in uniform primvars
+2026-12-13T08:00:52Z [26,830ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3816736758523449944_Instancer/proto5463223421205397028/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12569 in uniform primvars
+2026-12-13T08:00:52Z [26,832ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3816736758523449944_Instancer/proto4099418022783398944/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12569 in uniform primvars
+2026-12-13T08:00:52Z [26,842ms] [Warning] [rtx.hydra] Mesh '/__Prototype_762108884330245589_Instancer/proto8282717732475510512/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8778 in uniform primvars
+2026-12-13T08:00:52Z [27,031ms] [Warning] [rtx.hydra] Mesh '/__Prototype_15792442044711826850_Instancer/proto5784488679140478144/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7647 in uniform primvars
+2026-12-13T08:00:52Z [27,031ms] [Warning] [rtx.hydra] Mesh '/__Prototype_15792442044711826850_Instancer/proto13323523052838057062/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7647 in uniform primvars
+2026-12-13T08:00:52Z [27,033ms] [Warning] [rtx.hydra] Mesh '/__Prototype_9505592209306618659_Instancer/proto2378521086312656815/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12636 in uniform primvars
+2026-12-13T08:00:52Z [27,033ms] [Warning] [rtx.hydra] Mesh '/__Prototype_881561781370186147_Instancer/proto12089537873434438124/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2826 in uniform primvars
+2026-12-13T08:00:52Z [27,035ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12266321585801217039_Instancer/proto17839024478528312473/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 822 in uniform primvars
+2026-12-13T08:00:52Z [27,036ms] [Warning] [rtx.hydra] Mesh '/__Prototype_9505592209306618659_Instancer/proto13293352560748067414/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12636 in uniform primvars
+2026-12-13T08:00:52Z [27,038ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12725985349132889812_Instancer/proto12507055986433768898/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1391 in uniform primvars
+2026-12-13T08:00:52Z [27,040ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1231648811418851566_Instancer/proto11614469189748157682/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2896 in uniform primvars
+2026-12-13T08:00:52Z [27,042ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12463463562894223718_Instancer/proto10303605590315999058/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7816 in uniform primvars
+2026-12-13T08:00:52Z [27,045ms] [Warning] [rtx.hydra] Mesh '/__Prototype_6393154409829791812_Instancer/proto15962076374190234709/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 3588 in uniform primvars
+2026-12-13T08:00:52Z [27,046ms] [Warning] [rtx.hydra] Mesh '/__Prototype_881561781370186147_Instancer/proto33871893462524847/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2826 in uniform primvars
+2026-12-13T08:00:52Z [27,046ms] [Warning] [rtx.hydra] Mesh '/__Prototype_10819793575843465725_Instancer/proto13471097340283339903/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1412 in uniform primvars
+2026-12-13T08:00:52Z [27,047ms] [Warning] [rtx.hydra] Mesh '/__Prototype_9505592209306618659_Instancer/proto12875164957870264574/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12636 in uniform primvars
+2026-12-13T08:00:52Z [27,047ms] [Warning] [rtx.hydra] Mesh '/__Prototype_15792442044711826850_Instancer/proto3746245027793148951/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7647 in uniform primvars
+2026-12-13T08:00:52Z [27,051ms] [Warning] [rtx.hydra] Mesh '/__Prototype_762108884330245589_Instancer/proto3309723738035134577/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8778 in uniform primvars
+2026-12-13T08:00:52Z [27,051ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3291071988371293149_Instancer/proto10439039184415584016/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1224 in uniform primvars
+2026-12-13T08:00:52Z [27,052ms] [Warning] [rtx.hydra] Mesh '/__Prototype_9505592209306618659_Instancer/proto782433249298636963/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12636 in uniform primvars
+2026-12-13T08:00:52Z [27,052ms] [Warning] [rtx.hydra] Mesh '/__Prototype_13021566147416432675_Instancer/proto9565528207968569365/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10931 in uniform primvars
+2026-12-13T08:00:52Z [27,053ms] [Warning] [rtx.hydra] Mesh '/__Prototype_4139558850439915617_Instancer/proto17051371076966054824/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10833 in uniform primvars
+2026-12-13T08:00:52Z [27,054ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3816736758523449944_Instancer/proto5731249274815408841/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12569 in uniform primvars
+2026-12-13T08:00:52Z [27,056ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14961118035336181864_Instancer/proto3556778173572286317/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2390 in uniform primvars
+2026-12-13T08:00:52Z [27,058ms] [Warning] [rtx.hydra] Mesh '/__Prototype_762108884330245589_Instancer/proto10317012645559937685/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8778 in uniform primvars
+2026-12-13T08:00:52Z [27,058ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1491682705937449108_Instancer/proto8817138949124022408/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6240 in uniform primvars
+2026-12-13T08:00:52Z [27,061ms] [Warning] [rtx.hydra] Mesh '/__Prototype_4139558850439915617_Instancer/proto12282159345529781585/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10833 in uniform primvars
+2026-12-13T08:00:52Z [27,062ms] [Warning] [rtx.hydra] Mesh '/__Prototype_10819793575843465725_Instancer/proto13360656323591880620/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1412 in uniform primvars
+2026-12-13T08:00:52Z [27,063ms] [Warning] [rtx.hydra] Mesh '/__Prototype_2375254752063754925_Instancer/proto6736030508138283138/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7813 in uniform primvars
+2026-12-13T08:00:52Z [27,068ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1271103523728950573_Instancer/proto7382187035155157065/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2526 in uniform primvars
+2026-12-13T08:00:52Z [27,068ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14961118035336181864_Instancer/proto8684327647842919794/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2390 in uniform primvars
+2026-12-13T08:00:52Z [27,068ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12725985349132889812_Instancer/proto11738343046027847854/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1391 in uniform primvars
+2026-12-13T08:00:52Z [27,069ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1231648811418851566_Instancer/proto10966257115049237095/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2896 in uniform primvars
+2026-12-13T08:00:52Z [27,069ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3816736758523449944_Instancer/proto5515874946750033950/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12569 in uniform primvars
+2026-12-13T08:00:52Z [27,071ms] [Warning] [rtx.hydra] Mesh '/__Prototype_6393154409829791812_Instancer/proto2016080667085947687/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 3588 in uniform primvars
+2026-12-13T08:00:52Z [27,072ms] [Warning] [rtx.hydra] Mesh '/__Prototype_10819793575843465725_Instancer/proto11983824707875576380/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1412 in uniform primvars
+2026-12-13T08:00:52Z [27,073ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12725985349132889812_Instancer/proto11488117929224620109/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1391 in uniform primvars
+2026-12-13T08:00:52Z [27,076ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12266321585801217039_Instancer/proto17714090291551432778/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 822 in uniform primvars
+2026-12-13T08:00:52Z [27,076ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3816736758523449944_Instancer/proto6721581226148885216/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12569 in uniform primvars
+2026-12-13T08:00:52Z [27,080ms] [Warning] [rtx.hydra] Mesh '/__Prototype_9505592209306618659_Instancer/proto6037377990910997356/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12636 in uniform primvars
+2026-12-13T08:00:52Z [27,081ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3816736758523449944_Instancer/proto10798543671217331600/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12569 in uniform primvars
+2026-12-13T08:00:52Z [27,083ms] [Warning] [rtx.hydra] Mesh '/__Prototype_762108884330245589_Instancer/proto15107823996512947805/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8778 in uniform primvars
+2026-12-13T08:00:52Z [27,087ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1271103523728950573_Instancer/proto2772917796711116967/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2526 in uniform primvars
+2026-12-13T08:00:52Z [27,087ms] [Warning] [rtx.hydra] Mesh '/__Prototype_2375254752063754925_Instancer/proto9369836427485478137/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7813 in uniform primvars
+2026-12-13T08:00:52Z [27,087ms] [Warning] [rtx.hydra] Mesh '/__Prototype_2375254752063754925_Instancer/proto7712758562616350231/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7813 in uniform primvars
+2026-12-13T08:00:52Z [27,088ms] [Warning] [rtx.hydra] Mesh '/__Prototype_6393154409829791812_Instancer/proto11345894746682298507/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 3588 in uniform primvars
+2026-12-13T08:00:52Z [27,089ms] [Warning] [rtx.hydra] Mesh '/__Prototype_11931090300544404261_Instancer/proto5435527937044967399/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6488 in uniform primvars
+2026-12-13T08:00:52Z [27,092ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12266321585801217039_Instancer/proto9085372648808708652/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 822 in uniform primvars
+2026-12-13T08:00:52Z [27,093ms] [Warning] [rtx.hydra] Mesh '/__Prototype_6393154409829791812_Instancer/proto15640116362500667843/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 3588 in uniform primvars
+2026-12-13T08:00:52Z [27,094ms] [Warning] [rtx.hydra] Mesh '/__Prototype_13021566147416432675_Instancer/proto6363952138636969780/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10931 in uniform primvars
+2026-12-13T08:00:52Z [27,097ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1271103523728950573_Instancer/proto5002162319226531861/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2526 in uniform primvars
+2026-12-13T08:00:52Z [27,100ms] [Warning] [rtx.hydra] Mesh '/__Prototype_6393154409829791812_Instancer/proto10008877760322048513/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 3588 in uniform primvars
+2026-12-13T08:00:52Z [27,100ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1491682705937449108_Instancer/proto13168044399035703782/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6240 in uniform primvars
+2026-12-13T08:00:52Z [27,101ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1271103523728950573_Instancer/proto13901040716381052653/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2526 in uniform primvars
+2026-12-13T08:00:52Z [27,102ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1239480092799751475_Instancer/proto9626559533537972411/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8937 in uniform primvars
+2026-12-13T08:00:52Z [27,106ms] [Warning] [rtx.hydra] Mesh '/__Prototype_6499289346258841684_Instancer/proto16727629687819223878/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 9008 in uniform primvars
+2026-12-13T08:00:52Z [27,106ms] [Warning] [rtx.hydra] Mesh '/__Prototype_13021566147416432675_Instancer/proto4340251207262692302/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10931 in uniform primvars
+2026-12-13T08:00:52Z [27,106ms] [Warning] [rtx.hydra] Mesh '/__Prototype_762108884330245589_Instancer/proto6982457899557695196/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8778 in uniform primvars
+2026-12-13T08:00:52Z [27,106ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12266321585801217039_Instancer/proto7905503223926568044/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 822 in uniform primvars
+2026-12-13T08:00:52Z [27,106ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3291071988371293149_Instancer/proto5175376861497387220/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1224 in uniform primvars
+2026-12-13T08:00:52Z [27,107ms] [Warning] [rtx.hydra] Mesh '/__Prototype_762108884330245589_Instancer/proto12261051547881423786/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8778 in uniform primvars
+2026-12-13T08:00:52Z [27,108ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12463463562894223718_Instancer/proto13012606196765888661/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7816 in uniform primvars
+2026-12-13T08:00:52Z [27,110ms] [Warning] [rtx.hydra] Mesh '/__Prototype_881561781370186147_Instancer/proto6616700260981946464/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2826 in uniform primvars
+2026-12-13T08:00:52Z [27,110ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3816736758523449944_Instancer/proto3776406016311673096/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12569 in uniform primvars
+2026-12-13T08:00:52Z [27,111ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12266321585801217039_Instancer/proto4402384687173776881/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 822 in uniform primvars
+2026-12-13T08:00:52Z [27,112ms] [Warning] [rtx.hydra] Mesh '/__Prototype_4139558850439915617_Instancer/proto14023850339590427287/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10833 in uniform primvars
+2026-12-13T08:00:52Z [27,112ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3291071988371293149_Instancer/proto4227233063237802901/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1224 in uniform primvars
+2026-12-13T08:00:52Z [27,115ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1271103523728950573_Instancer/proto3633971668970999310/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2526 in uniform primvars
+2026-12-13T08:00:52Z [27,115ms] [Warning] [rtx.hydra] Mesh '/__Prototype_13021566147416432675_Instancer/proto4703506845135586550/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10931 in uniform primvars
+2026-12-13T08:00:52Z [27,116ms] [Warning] [rtx.hydra] Mesh '/__Prototype_9505592209306618659_Instancer/proto13773984747304805153/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12636 in uniform primvars
+2026-12-13T08:00:52Z [27,116ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12266321585801217039_Instancer/proto3869785057057238241/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 822 in uniform primvars
+2026-12-13T08:00:52Z [27,117ms] [Warning] [rtx.hydra] Mesh '/__Prototype_6393154409829791812_Instancer/proto3278732322449241734/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 3588 in uniform primvars
+2026-12-13T08:00:52Z [27,117ms] [Warning] [rtx.hydra] Mesh '/__Prototype_11931090300544404261_Instancer/proto5895318608942216016/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6488 in uniform primvars
+2026-12-13T08:00:52Z [27,118ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3291071988371293149_Instancer/proto2951208466336946483/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1224 in uniform primvars
+2026-12-13T08:00:52Z [27,119ms] [Warning] [rtx.hydra] Mesh '/__Prototype_9505592209306618659_Instancer/proto10652212572646423348/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12636 in uniform primvars
+2026-12-13T08:00:52Z [27,120ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1491682705937449108_Instancer/proto14298226386946667635/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6240 in uniform primvars
+2026-12-13T08:00:52Z [27,121ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12266321585801217039_Instancer/proto3456774789695237776/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 822 in uniform primvars
+2026-12-13T08:00:52Z [27,122ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14961118035336181864_Instancer/proto9138529648451798102/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2390 in uniform primvars
+2026-12-13T08:00:52Z [27,123ms] [Warning] [rtx.hydra] Mesh '/__Prototype_6393154409829791812_Instancer/proto15562961825566396952/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 3588 in uniform primvars
+2026-12-13T08:00:52Z [27,123ms] [Warning] [rtx.hydra] Mesh '/__Prototype_881561781370186147_Instancer/proto631329354226840815/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2826 in uniform primvars
+2026-12-13T08:00:52Z [27,125ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12266321585801217039_Instancer/proto2024248455455344445/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 822 in uniform primvars
+2026-12-13T08:00:52Z [27,126ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1491682705937449108_Instancer/proto12730565716470689087/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6240 in uniform primvars
+2026-12-13T08:00:52Z [27,126ms] [Warning] [rtx.hydra] Mesh '/__Prototype_15792442044711826850_Instancer/proto4335396965224635735/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7647 in uniform primvars
+2026-12-13T08:00:52Z [27,126ms] [Warning] [rtx.hydra] Mesh '/__Prototype_2375254752063754925_Instancer/proto7256646338042871462/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7813 in uniform primvars
+2026-12-13T08:00:52Z [27,130ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1271103523728950573_Instancer/proto3565631762832245663/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2526 in uniform primvars
+2026-12-13T08:00:52Z [27,134ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1231648811418851566_Instancer/proto10908711091743809296/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2896 in uniform primvars
+2026-12-13T08:00:52Z [27,135ms] [Warning] [rtx.hydra] Mesh '/__Prototype_6499289346258841684_Instancer/proto13344419677148950055/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 9008 in uniform primvars
+2026-12-13T08:00:52Z [27,135ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3816736758523449944_Instancer/proto1336207457636038153/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12569 in uniform primvars
+2026-12-13T08:00:52Z [27,135ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12463463562894223718_Instancer/proto12442667256313126681/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7816 in uniform primvars
+2026-12-13T08:00:52Z [27,138ms] [Warning] [rtx.hydra] Mesh '/__Prototype_10819793575843465725_Instancer/proto11167413937240761187/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1412 in uniform primvars
+2026-12-13T08:00:52Z [27,138ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17512676638510328379_Instancer/proto17262471809151342103/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10720 in uniform primvars
+2026-12-13T08:00:52Z [27,140ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12463463562894223718_Instancer/proto10143528065522427969/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7816 in uniform primvars
+2026-12-13T08:00:52Z [27,140ms] [Warning] [rtx.hydra] Mesh '/__Prototype_16295309148081135933_Instancer/proto18435364498495262203/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6551 in uniform primvars
+2026-12-13T08:00:52Z [27,140ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12725985349132889812_Instancer/proto1127894545871876398/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1391 in uniform primvars
+2026-12-13T08:00:52Z [27,140ms] [Warning] [rtx.hydra] Mesh '/__Prototype_6499289346258841684_Instancer/proto1373575804271619730/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 9008 in uniform primvars
+2026-12-13T08:00:52Z [27,143ms] [Warning] [rtx.hydra] Mesh '/__Prototype_881561781370186147_Instancer/proto6039546251451979417/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2826 in uniform primvars
+2026-12-13T08:00:52Z [27,143ms] [Warning] [rtx.hydra] Mesh '/__Prototype_15792442044711826850_Instancer/proto12471177816966000036/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7647 in uniform primvars
+2026-12-13T08:00:52Z [27,144ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3291071988371293149_Instancer/proto3767133570017062123/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1224 in uniform primvars
+2026-12-13T08:00:52Z [27,145ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3291071988371293149_Instancer/proto16924264948460332234/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1224 in uniform primvars
+2026-12-13T08:00:52Z [27,146ms] [Warning] [rtx.hydra] Mesh '/__Prototype_15792442044711826850_Instancer/proto14897266616122720272/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7647 in uniform primvars
+2026-12-13T08:00:52Z [27,147ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12725985349132889812_Instancer/proto10338525117327968624/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1391 in uniform primvars
+2026-12-13T08:00:52Z [27,148ms] [Warning] [rtx.hydra] Mesh '/__Prototype_6393154409829791812_Instancer/proto1716852228745422699/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 3588 in uniform primvars
+2026-12-13T08:00:52Z [27,150ms] [Warning] [rtx.hydra] Mesh '/__Prototype_6393154409829791812_Instancer/proto220881769956693415/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 3588 in uniform primvars
+2026-12-13T08:00:52Z [27,152ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1231648811418851566_Instancer/proto10583796452635423018/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2896 in uniform primvars
+2026-12-13T08:00:52Z [27,152ms] [Warning] [rtx.hydra] Mesh '/__Prototype_881561781370186147_Instancer/proto5307301192468984070/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2826 in uniform primvars
+2026-12-13T08:00:52Z [27,153ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3291071988371293149_Instancer/proto3719630374270884326/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1224 in uniform primvars
+2026-12-13T08:00:52Z [27,154ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1491682705937449108_Instancer/proto12556913786064295670/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6240 in uniform primvars
+2026-12-13T08:00:52Z [27,154ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3291071988371293149_Instancer/proto16247777870237710637/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1224 in uniform primvars
+2026-12-13T08:00:52Z [27,155ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1231648811418851566_Instancer/proto16192216559824815391/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2896 in uniform primvars
+2026-12-13T08:00:52Z [27,157ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3816736758523449944_Instancer/proto1444987218394935791/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12569 in uniform primvars
+2026-12-13T08:00:52Z [27,157ms] [Warning] [rtx.hydra] Mesh '/__Prototype_762108884330245589_Instancer/proto6771755779935770113/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8778 in uniform primvars
+2026-12-13T08:00:52Z [27,160ms] [Warning] [rtx.hydra] Mesh '/__Prototype_15792442044711826850_Instancer/proto4153783018510890866/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7647 in uniform primvars
+2026-12-13T08:00:52Z [27,163ms] [Warning] [rtx.hydra] Mesh '/__Prototype_2375254752063754925_Instancer/proto8072551722848893314/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7813 in uniform primvars
+2026-12-13T08:00:52Z [27,164ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12266321585801217039_Instancer/proto16465046565716642934/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 822 in uniform primvars
+2026-12-13T08:00:52Z [27,164ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1491682705937449108_Instancer/proto18443748228361102384/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6240 in uniform primvars
+2026-12-13T08:00:52Z [27,164ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14961118035336181864_Instancer/proto6109260034390845070/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2390 in uniform primvars
+2026-12-13T08:00:52Z [27,164ms] [Warning] [rtx.hydra] Mesh '/__Prototype_15792442044711826850_Instancer/proto9271068531238289940/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7647 in uniform primvars
+2026-12-13T08:00:52Z [27,165ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12725985349132889812_Instancer/proto12987904354368255749/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1391 in uniform primvars
+2026-12-13T08:00:52Z [27,165ms] [Warning] [rtx.hydra] Mesh '/__Prototype_762108884330245589_Instancer/proto10387150732267893797/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8778 in uniform primvars
+2026-12-13T08:00:52Z [27,165ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14961118035336181864_Instancer/proto2871361281235042174/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2390 in uniform primvars
+2026-12-13T08:00:52Z [27,166ms] [Warning] [rtx.hydra] Mesh '/__Prototype_762108884330245589_Instancer/proto15220136725660566513/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8778 in uniform primvars
+2026-12-13T08:00:52Z [27,166ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1491682705937449108_Instancer/proto5430425146805335332/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6240 in uniform primvars
+2026-12-13T08:00:52Z [27,166ms] [Warning] [rtx.hydra] Mesh '/__Prototype_881561781370186147_Instancer/proto4943268137511287555/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2826 in uniform primvars
+2026-12-13T08:00:52Z [27,167ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3816736758523449944_Instancer/proto1918624935654721251/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12569 in uniform primvars
+2026-12-13T08:00:52Z [27,167ms] [Warning] [rtx.hydra] Mesh '/__Prototype_2375254752063754925_Instancer/proto17741648133583374201/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7813 in uniform primvars
+2026-12-13T08:00:52Z [27,167ms] [Warning] [rtx.hydra] Mesh '/__Prototype_11931090300544404261_Instancer/proto4459739602814736397/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6488 in uniform primvars
+2026-12-13T08:00:52Z [27,168ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1491682705937449108_Instancer/proto2210437696712001913/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6240 in uniform primvars
+2026-12-13T08:00:52Z [27,169ms] [Warning] [rtx.hydra] Mesh '/__Prototype_9505592209306618659_Instancer/proto7900497786894349159/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12636 in uniform primvars
+2026-12-13T08:00:52Z [27,171ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1231648811418851566_Instancer/proto10325857825940612698/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2896 in uniform primvars
+2026-12-13T08:00:52Z [27,171ms] [Warning] [rtx.hydra] Mesh '/__Prototype_16295309148081135933_Instancer/proto3502397535700842815/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6551 in uniform primvars
+2026-12-13T08:00:52Z [27,171ms] [Warning] [rtx.hydra] Mesh '/__Prototype_16295309148081135933_Instancer/proto2326572077388606038/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6551 in uniform primvars
+2026-12-13T08:00:52Z [27,172ms] [Warning] [rtx.hydra] Mesh '/__Prototype_762108884330245589_Instancer/proto13255032889695706972/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8778 in uniform primvars
+2026-12-13T08:00:52Z [27,172ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12266321585801217039_Instancer/proto14120882455533315584/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 822 in uniform primvars
+2026-12-13T08:00:52Z [27,173ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14961118035336181864_Instancer/proto16461272496040365099/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2390 in uniform primvars
+2026-12-13T08:00:52Z [27,174ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3795929546835083411_Instancer/proto9720757059174434539/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12388 in uniform primvars
+2026-12-13T08:00:52Z [27,175ms] [Warning] [rtx.hydra] Mesh '/__Prototype_15792442044711826850_Instancer/proto493846565558895156/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7647 in uniform primvars
+2026-12-13T08:00:52Z [27,176ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3795929546835083411_Instancer/proto9386755455789217632/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12388 in uniform primvars
+2026-12-13T08:00:52Z [27,177ms] [Warning] [rtx.hydra] Mesh '/__Prototype_6499289346258841684_Instancer/proto10085555056224822799/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 9008 in uniform primvars
+2026-12-13T08:00:52Z [27,177ms] [Warning] [rtx.hydra] Mesh '/__Prototype_16295309148081135933_Instancer/proto16494583871146256775/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6551 in uniform primvars
+2026-12-13T08:00:52Z [27,177ms] [Warning] [rtx.hydra] Mesh '/__Prototype_881561781370186147_Instancer/proto11181950257280582801/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2826 in uniform primvars
+2026-12-13T08:00:52Z [27,177ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1271103523728950573_Instancer/proto18285363784985146100/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2526 in uniform primvars
+2026-12-13T08:00:52Z [27,178ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1231648811418851566_Instancer/proto13913482077744085407/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2896 in uniform primvars
+2026-12-13T08:00:52Z [27,178ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14961118035336181864_Instancer/proto1041713448363529855/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2390 in uniform primvars
+2026-12-13T08:00:52Z [27,178ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12463463562894223718_Instancer/proto14508753775825758558/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7816 in uniform primvars
+2026-12-13T08:00:52Z [27,180ms] [Warning] [rtx.hydra] Mesh '/__Prototype_9505592209306618659_Instancer/proto13539196327589008229/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12636 in uniform primvars
+2026-12-13T08:00:52Z [27,180ms] [Warning] [rtx.hydra] Mesh '/__Prototype_2375254752063754925_Instancer/proto13374119274859440668/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7813 in uniform primvars
+2026-12-13T08:00:52Z [27,180ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12725985349132889812_Instancer/proto12987523552330778500/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1391 in uniform primvars
+2026-12-13T08:00:52Z [27,181ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7579017334346688868_Instancer/proto5441547648498335993/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7391 in uniform primvars
+2026-12-13T08:00:52Z [27,182ms] [Warning] [rtx.hydra] Mesh '/__Prototype_4139558850439915617_Instancer/proto13017057652176411868/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10833 in uniform primvars
+2026-12-13T08:00:52Z [27,184ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12266321585801217039_Instancer/proto13073917151606813838/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 822 in uniform primvars
+2026-12-13T08:00:52Z [27,184ms] [Warning] [rtx.hydra] Mesh '/__Prototype_2375254752063754925_Instancer/proto6940359009417691239/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7813 in uniform primvars
+2026-12-13T08:00:52Z [27,184ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14400921470228373199_Instancer/proto11946594203346163494/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2002 in uniform primvars
+2026-12-13T08:00:52Z [27,185ms] [Warning] [rtx.hydra] Mesh '/__Prototype_5814029226787508946_Instancer/proto8684770427922871465/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1475 in uniform primvars
+2026-12-13T08:00:52Z [27,187ms] [Warning] [rtx.hydra] Mesh '/__Prototype_15792442044711826850_Instancer/proto2328289707344906307/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7647 in uniform primvars
+2026-12-13T08:00:52Z [27,187ms] [Warning] [rtx.hydra] Mesh '/__Prototype_11931090300544404261_Instancer/proto18162960324609769827/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6488 in uniform primvars
+2026-12-13T08:00:52Z [27,188ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14961118035336181864_Instancer/proto5028193689069154369/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2390 in uniform primvars
+2026-12-13T08:00:52Z [27,188ms] [Warning] [rtx.hydra] Mesh '/__Prototype_881561781370186147_Instancer/proto3806680082633333888/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2826 in uniform primvars
+2026-12-13T08:00:52Z [27,188ms] [Warning] [rtx.hydra] Mesh '/__Prototype_6393154409829791812_Instancer/proto211099073480099820/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 3588 in uniform primvars
+2026-12-13T08:00:52Z [27,188ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17512676638510328379_Instancer/proto2540692497587879360/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10720 in uniform primvars
+2026-12-13T08:00:52Z [27,189ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17512676638510328379_Instancer/proto3422755509591656990/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10720 in uniform primvars
+2026-12-13T08:00:52Z [27,189ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3816736758523449944_Instancer/proto3795708543306632582/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12569 in uniform primvars
+2026-12-13T08:00:52Z [27,190ms] [Warning] [rtx.hydra] Mesh '/__Prototype_16295309148081135933_Instancer/proto17649898999136574002/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6551 in uniform primvars
+2026-12-13T08:00:52Z [27,190ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3291071988371293149_Instancer/proto15433394360221244310/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1224 in uniform primvars
+2026-12-13T08:00:52Z [27,192ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1271103523728950573_Instancer/proto10111063292281218046/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2526 in uniform primvars
+2026-12-13T08:00:52Z [27,192ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3795929546835083411_Instancer/proto18319714152786775250/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12388 in uniform primvars
+2026-12-13T08:00:52Z [27,193ms] [Warning] [rtx.hydra] Mesh '/__Prototype_6393154409829791812_Instancer/proto879889163190612368/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 3588 in uniform primvars
+2026-12-13T08:00:52Z [27,193ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12266321585801217039_Instancer/proto11397810526150976172/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 822 in uniform primvars
+2026-12-13T08:00:52Z [27,194ms] [Warning] [rtx.hydra] Mesh '/__Prototype_6393154409829791812_Instancer/proto10855891399856698879/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 3588 in uniform primvars
+2026-12-13T08:00:52Z [27,194ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14961118035336181864_Instancer/proto15647674676353027679/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2390 in uniform primvars
+2026-12-13T08:00:52Z [27,194ms] [Warning] [rtx.hydra] Mesh '/__Prototype_9505592209306618659_Instancer/proto13793333170184096152/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12636 in uniform primvars
+2026-12-13T08:00:52Z [27,195ms] [Warning] [rtx.hydra] Mesh '/__Prototype_2375254752063754925_Instancer/proto12137661114764013754/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7813 in uniform primvars
+2026-12-13T08:00:52Z [27,195ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12266321585801217039_Instancer/proto11085771557273441371/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 822 in uniform primvars
+2026-12-13T08:00:52Z [27,195ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1271103523728950573_Instancer/proto16824556008528124345/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2526 in uniform primvars
+2026-12-13T08:00:52Z [27,195ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1239480092799751475_Instancer/proto7153298957826672550/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8937 in uniform primvars
+2026-12-13T08:00:52Z [27,196ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14961118035336181864_Instancer/proto3754814113235198950/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2390 in uniform primvars
+2026-12-13T08:00:52Z [27,197ms] [Warning] [rtx.hydra] Mesh '/__Prototype_11931090300544404261_Instancer/proto513666402401464572/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6488 in uniform primvars
+2026-12-13T08:00:52Z [27,197ms] [Warning] [rtx.hydra] Mesh '/__Prototype_762108884330245589_Instancer/proto7561506156393766623/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8778 in uniform primvars
+2026-12-13T08:00:52Z [27,197ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17437648080214962474_Instancer/proto1434443757507597177/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6372 in uniform primvars
+2026-12-13T08:00:52Z [27,199ms] [Warning] [rtx.hydra] Mesh '/__Prototype_5814029226787508946_Instancer/proto16792348781119067386/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1475 in uniform primvars
+2026-12-13T08:00:52Z [27,200ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12266321585801217039_Instancer/proto11003855817786854521/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 822 in uniform primvars
+2026-12-13T08:00:52Z [27,200ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1491682705937449108_Instancer/proto13351844648707429395/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6240 in uniform primvars
+2026-12-13T08:00:52Z [27,200ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12266321585801217039_Instancer/proto10003495091783783707/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 822 in uniform primvars
+2026-12-13T08:00:52Z [27,200ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17437648080214962474_Instancer/proto16360335686083740831/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6372 in uniform primvars
+2026-12-13T08:00:52Z [27,200ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1271103523728950573_Instancer/proto13957052631067785485/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2526 in uniform primvars
+2026-12-13T08:00:52Z [27,201ms] [Warning] [rtx.hydra] Mesh '/__Prototype_762108884330245589_Instancer/proto16896352526466266173/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8778 in uniform primvars
+2026-12-13T08:00:52Z [27,201ms] [Warning] [rtx.hydra] Mesh '/__Prototype_10819793575843465725_Instancer/proto9200306017209164856/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1412 in uniform primvars
+2026-12-13T08:00:52Z [27,202ms] [Warning] [rtx.hydra] Mesh '/__Prototype_5814029226787508946_Instancer/proto6563406787297933164/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1475 in uniform primvars
+2026-12-13T08:00:52Z [27,204ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7579017334346688868_Instancer/proto5895059060563076519/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7391 in uniform primvars
+2026-12-13T08:00:52Z [27,206ms] [Warning] [rtx.hydra] Mesh '/__Prototype_9505592209306618659_Instancer/proto13246281727109299035/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12636 in uniform primvars
+2026-12-13T08:00:52Z [27,208ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7579017334346688868_Instancer/proto2425314386604628234/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7391 in uniform primvars
+2026-12-13T08:00:52Z [27,209ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12463463562894223718_Instancer/proto4392863038088400212/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7816 in uniform primvars
+2026-12-13T08:00:52Z [27,210ms] [Warning] [rtx.hydra] Mesh '/__Prototype_762108884330245589_Instancer/proto3594279439283135768/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8778 in uniform primvars
+2026-12-13T08:00:52Z [27,210ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1271103523728950573_Instancer/proto11526617921880631659/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2526 in uniform primvars
+2026-12-13T08:00:52Z [27,210ms] [Warning] [rtx.hydra] Mesh '/__Prototype_2375254752063754925_Instancer/proto12220811073694664105/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7813 in uniform primvars
+2026-12-13T08:00:52Z [27,210ms] [Warning] [rtx.hydra] Mesh '/__Prototype_881561781370186147_Instancer/proto10405728956318080388/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2826 in uniform primvars
+2026-12-13T08:00:52Z [27,212ms] [Warning] [rtx.hydra] Mesh '/__Prototype_5814029226787508946_Instancer/proto4301789614831653766/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1475 in uniform primvars
+2026-12-13T08:00:52Z [27,212ms] [Warning] [rtx.hydra] Mesh '/__Prototype_881561781370186147_Instancer/proto17063341919539332705/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2826 in uniform primvars
+2026-12-13T08:00:52Z [27,213ms] [Warning] [rtx.hydra] Mesh '/__Prototype_11931090300544404261_Instancer/proto14046709364851716243/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6488 in uniform primvars
+2026-12-13T08:00:52Z [27,213ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12463463562894223718_Instancer/proto8838068050929332583/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7816 in uniform primvars
+2026-12-13T08:00:52Z [27,215ms] [Warning] [rtx.hydra] Mesh '/__Prototype_2299807695261585415_Instancer/proto965629046360086654/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8738 in uniform primvars
+2026-12-13T08:00:52Z [27,215ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1239480092799751475_Instancer/proto3234922047844967124/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8937 in uniform primvars
+2026-12-13T08:00:52Z [27,216ms] [Warning] [rtx.hydra] Mesh '/__Prototype_5814029226787508946_Instancer/proto6260696716451378980/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1475 in uniform primvars
+2026-12-13T08:00:52Z [27,216ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17241061228618114013_Instancer/proto755608436137563002/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2861 in uniform primvars
+2026-12-13T08:00:52Z [27,218ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1491682705937449108_Instancer/proto1983976110615070361/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6240 in uniform primvars
+2026-12-13T08:00:52Z [27,219ms] [Warning] [rtx.hydra] Mesh '/__Prototype_881561781370186147_Instancer/proto9905400758110496153/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2826 in uniform primvars
+2026-12-13T08:00:52Z [27,219ms] [Warning] [rtx.hydra] Mesh '/__Prototype_10819793575843465725_Instancer/proto16441794439860994840/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1412 in uniform primvars
+2026-12-13T08:00:52Z [27,219ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17437648080214962474_Instancer/proto7307594795186755168/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6372 in uniform primvars
+2026-12-13T08:00:52Z [27,220ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1239480092799751475_Instancer/proto1476356231474750914/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8937 in uniform primvars
+2026-12-13T08:00:52Z [27,221ms] [Warning] [rtx.hydra] Mesh '/__Prototype_10819793575843465725_Instancer/proto13740101895276754619/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1412 in uniform primvars
+2026-12-13T08:00:52Z [27,221ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1239480092799751475_Instancer/proto4268392823403011247/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8937 in uniform primvars
+2026-12-13T08:00:52Z [27,224ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1239480092799751475_Instancer/proto5899340543990046527/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8937 in uniform primvars
+2026-12-13T08:00:52Z [27,224ms] [Warning] [rtx.hydra] Mesh '/__Prototype_11931090300544404261_Instancer/proto17264460930589268976/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6488 in uniform primvars
+2026-12-13T08:00:52Z [27,224ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7579017334346688868_Instancer/proto3041011113452212497/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7391 in uniform primvars
+2026-12-13T08:00:52Z [27,226ms] [Warning] [rtx.hydra] Mesh '/__Prototype_15792442044711826850_Instancer/proto3930194824317073600/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7647 in uniform primvars
+2026-12-13T08:00:52Z [27,227ms] [Warning] [rtx.hydra] Mesh '/__Prototype_2375254752063754925_Instancer/proto15537769054387283593/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7813 in uniform primvars
+2026-12-13T08:00:52Z [27,227ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7579017334346688868_Instancer/proto14609087898477887722/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7391 in uniform primvars
+2026-12-13T08:00:52Z [27,228ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17437648080214962474_Instancer/proto14192629431339169192/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6372 in uniform primvars
+2026-12-13T08:00:52Z [27,229ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12463463562894223718_Instancer/proto5611417605176503564/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7816 in uniform primvars
+2026-12-13T08:00:52Z [27,229ms] [Warning] [rtx.hydra] Mesh '/__Prototype_15792442044711826850_Instancer/proto4897443729261520447/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7647 in uniform primvars
+2026-12-13T08:00:52Z [27,230ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14961118035336181864_Instancer/proto17940732441907050830/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2390 in uniform primvars
+2026-12-13T08:00:52Z [27,232ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17437648080214962474_Instancer/proto3025358060075634145/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6372 in uniform primvars
+2026-12-13T08:00:52Z [27,232ms] [Warning] [rtx.hydra] Mesh '/__Prototype_9505592209306618659_Instancer/proto16844459109097756009/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12636 in uniform primvars
+2026-12-13T08:00:52Z [27,233ms] [Warning] [rtx.hydra] Mesh '/__Prototype_6499289346258841684_Instancer/proto13652330121518698202/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 9008 in uniform primvars
+2026-12-13T08:00:52Z [27,233ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7579017334346688868_Instancer/proto16871733229149140263/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7391 in uniform primvars
+2026-12-13T08:00:52Z [27,233ms] [Warning] [rtx.hydra] Mesh '/__Prototype_5814029226787508946_Instancer/proto157834811586658025/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1475 in uniform primvars
+2026-12-13T08:00:52Z [27,234ms] [Warning] [rtx.hydra] Mesh '/__Prototype_13021566147416432675_Instancer/proto18013493477466658642/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10931 in uniform primvars
+2026-12-13T08:00:52Z [27,234ms] [Warning] [rtx.hydra] Mesh '/__Prototype_2375254752063754925_Instancer/proto2598188196820618012/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7813 in uniform primvars
+2026-12-13T08:00:52Z [27,236ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1491682705937449108_Instancer/proto18030425137371188227/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6240 in uniform primvars
+2026-12-13T08:00:52Z [27,237ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12463463562894223718_Instancer/proto9892363366723435165/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7816 in uniform primvars
+2026-12-13T08:00:52Z [27,237ms] [Warning] [rtx.hydra] Mesh '/__Prototype_9505592209306618659_Instancer/proto6981832204445061093/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12636 in uniform primvars
+2026-12-13T08:00:52Z [27,239ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17512676638510328379_Instancer/proto12598549024347522223/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10720 in uniform primvars
+2026-12-13T08:00:52Z [27,240ms] [Warning] [rtx.hydra] Mesh '/__Prototype_990759315795151635_Instancer/proto18429806711636261926/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12839 in uniform primvars
+2026-12-13T08:00:52Z [27,240ms] [Warning] [rtx.hydra] Mesh '/__Prototype_2299807695261585415_Instancer/proto8626499012472332601/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8738 in uniform primvars
+2026-12-13T08:00:52Z [27,240ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1239480092799751475_Instancer/proto14942638651111943573/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8937 in uniform primvars
+2026-12-13T08:00:52Z [27,240ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14961118035336181864_Instancer/proto1466863314018914670/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2390 in uniform primvars
+2026-12-13T08:00:52Z [27,241ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1271103523728950573_Instancer/proto10918316858047019411/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2526 in uniform primvars
+2026-12-13T08:00:52Z [27,241ms] [Warning] [rtx.hydra] Mesh '/__Prototype_5814029226787508946_Instancer/proto4443885713020177398/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1475 in uniform primvars
+2026-12-13T08:00:52Z [27,241ms] [Warning] [rtx.hydra] Mesh '/__Prototype_6393154409829791812_Instancer/proto7364734098741962271/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 3588 in uniform primvars
+2026-12-13T08:00:52Z [27,242ms] [Warning] [rtx.hydra] Mesh '/__Prototype_10819793575843465725_Instancer/proto8053536153192983224/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1412 in uniform primvars
+2026-12-13T08:00:52Z [27,242ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17512676638510328379_Instancer/proto17123077078405747228/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10720 in uniform primvars
+2026-12-13T08:00:52Z [27,243ms] [Warning] [rtx.hydra] Mesh '/__Prototype_881561781370186147_Instancer/proto16561946423329107373/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2826 in uniform primvars
+2026-12-13T08:00:52Z [27,243ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14961118035336181864_Instancer/proto17500046459233125393/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2390 in uniform primvars
+2026-12-13T08:00:52Z [27,243ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3291071988371293149_Instancer/proto6789962273752457613/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1224 in uniform primvars
+2026-12-13T08:00:52Z [27,243ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17437648080214962474_Instancer/proto15383849680045091345/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6372 in uniform primvars
+2026-12-13T08:00:52Z [27,243ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3816736758523449944_Instancer/proto16062754779815999067/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12569 in uniform primvars
+2026-12-13T08:00:52Z [27,243ms] [Warning] [rtx.hydra] Mesh '/__Prototype_2299807695261585415_Instancer/proto7668545801144556362/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8738 in uniform primvars
+2026-12-13T08:00:52Z [27,246ms] [Warning] [rtx.hydra] Mesh '/__Prototype_4139558850439915617_Instancer/proto13416070268478643745/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10833 in uniform primvars
+2026-12-13T08:00:52Z [27,247ms] [Warning] [rtx.hydra] Mesh '/__Prototype_2299807695261585415_Instancer/proto9987954395908004257/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8738 in uniform primvars
+2026-12-13T08:00:52Z [27,248ms] [Warning] [rtx.hydra] Mesh '/__Prototype_13021566147416432675_Instancer/proto18062904332546108542/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10931 in uniform primvars
+2026-12-13T08:00:52Z [27,248ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12463463562894223718_Instancer/proto6976642787456853535/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7816 in uniform primvars
+2026-12-13T08:00:52Z [27,248ms] [Warning] [rtx.hydra] Mesh '/__Prototype_15792442044711826850_Instancer/proto7779847240178031797/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7647 in uniform primvars
+2026-12-13T08:00:52Z [27,248ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17437648080214962474_Instancer/proto66608245376004727/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6372 in uniform primvars
+2026-12-13T08:00:52Z [27,248ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3795929546835083411_Instancer/proto1985488345154569387/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12388 in uniform primvars
+2026-12-13T08:00:52Z [27,249ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14961118035336181864_Instancer/proto13952646520413371596/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2390 in uniform primvars
+2026-12-13T08:00:52Z [27,250ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7579017334346688868_Instancer/proto5890360923510833520/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7391 in uniform primvars
+2026-12-13T08:00:52Z [27,250ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1239480092799751475_Instancer/proto11025609408276069729/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8937 in uniform primvars
+2026-12-13T08:00:52Z [27,251ms] [Warning] [rtx.hydra] Mesh '/__Prototype_13021566147416432675_Instancer/proto17372554780204139831/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10931 in uniform primvars
+2026-12-13T08:00:52Z [27,251ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3795929546835083411_Instancer/proto17973111275602586335/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12388 in uniform primvars
+2026-12-13T08:00:52Z [27,251ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17241061228618114013_Instancer/proto6184249512007544322/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2861 in uniform primvars
+2026-12-13T08:00:52Z [27,252ms] [Warning] [rtx.hydra] Mesh '/__Prototype_11931090300544404261_Instancer/proto2959549660630961400/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6488 in uniform primvars
+2026-12-13T08:00:52Z [27,253ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3795929546835083411_Instancer/proto8622150538596344860/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12388 in uniform primvars
+2026-12-13T08:00:52Z [27,253ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17437648080214962474_Instancer/proto10796001574211103062/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6372 in uniform primvars
+2026-12-13T08:00:52Z [27,254ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7579017334346688868_Instancer/proto11107863230362026489/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7391 in uniform primvars
+2026-12-13T08:00:52Z [27,254ms] [Warning] [rtx.hydra] Mesh '/__Prototype_11931090300544404261_Instancer/proto14318356905069269876/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6488 in uniform primvars
+2026-12-13T08:00:52Z [27,256ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17437648080214962474_Instancer/proto6694784579218164546/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6372 in uniform primvars
+2026-12-13T08:00:52Z [27,257ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1271103523728950573_Instancer/proto1037953506054891373/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2526 in uniform primvars
+2026-12-13T08:00:52Z [27,257ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1646968723117561229_Instancer/proto7488071630903216501/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1369 in uniform primvars
+2026-12-13T08:00:52Z [27,259ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3291071988371293149_Instancer/proto6775170157625217381/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1224 in uniform primvars
+2026-12-13T08:00:52Z [27,259ms] [Warning] [rtx.hydra] Mesh '/__Prototype_10819793575843465725_Instancer/proto7474682088844696054/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1412 in uniform primvars
+2026-12-13T08:00:52Z [27,259ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14961118035336181864_Instancer/proto16698759147286124896/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2390 in uniform primvars
+2026-12-13T08:00:52Z [27,259ms] [Warning] [rtx.hydra] Mesh '/__Prototype_990759315795151635_Instancer/proto11636961349230875834/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12839 in uniform primvars
+2026-12-13T08:00:52Z [27,259ms] [Warning] [rtx.hydra] Mesh '/__Prototype_15792442044711826850_Instancer/proto1730623692602780878/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7647 in uniform primvars
+2026-12-13T08:00:52Z [27,259ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1239480092799751475_Instancer/proto6968468401785054417/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8937 in uniform primvars
+2026-12-13T08:00:52Z [27,260ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17241061228618114013_Instancer/proto1704955006549900783/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2861 in uniform primvars
+2026-12-13T08:00:52Z [27,261ms] [Warning] [rtx.hydra] Mesh '/__Prototype_2299807695261585415_Instancer/proto9941602341704732595/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8738 in uniform primvars
+2026-12-13T08:00:52Z [27,261ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7454316250842507411_Instancer/proto4698399994174618330/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2877 in uniform primvars
+2026-12-13T08:00:52Z [27,261ms] [Warning] [rtx.hydra] Mesh '/__Prototype_10819793575843465725_Instancer/proto13481695385361015435/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1412 in uniform primvars
+2026-12-13T08:00:52Z [27,261ms] [Warning] [rtx.hydra] Mesh '/__Prototype_13021566147416432675_Instancer/proto8582772612903350854/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10931 in uniform primvars
+2026-12-13T08:00:52Z [27,261ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3816736758523449944_Instancer/proto4563766015780047115/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12569 in uniform primvars
+2026-12-13T08:00:52Z [27,262ms] [Warning] [rtx.hydra] Mesh '/__Prototype_16295309148081135933_Instancer/proto2173316557723374836/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6551 in uniform primvars
+2026-12-13T08:00:52Z [27,263ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3291071988371293149_Instancer/proto6537250417851994690/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1224 in uniform primvars
+2026-12-13T08:00:52Z [27,263ms] [Warning] [rtx.hydra] Mesh '/__Prototype_5814029226787508946_Instancer/proto4426362440921374479/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1475 in uniform primvars
+2026-12-13T08:00:52Z [27,265ms] [Warning] [rtx.hydra] Mesh '/__Prototype_11931090300544404261_Instancer/proto16606494212203554688/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6488 in uniform primvars
+2026-12-13T08:00:52Z [27,265ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1231648811418851566_Instancer/proto9226817931784928486/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2896 in uniform primvars
+2026-12-13T08:00:52Z [27,267ms] [Warning] [rtx.hydra] Mesh '/__Prototype_6393154409829791812_Instancer/proto3683667804856603492/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 3588 in uniform primvars
+2026-12-13T08:00:52Z [27,268ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17241061228618114013_Instancer/proto10327544921674676835/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2861 in uniform primvars
+2026-12-13T08:00:52Z [27,268ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1646968723117561229_Instancer/proto17010270521318358226/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1369 in uniform primvars
+2026-12-13T08:00:52Z [27,268ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7454316250842507411_Instancer/proto829119790366991698/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2877 in uniform primvars
+2026-12-13T08:00:52Z [27,268ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3816736758523449944_Instancer/proto9731551157927877428/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12569 in uniform primvars
+2026-12-13T08:00:52Z [27,268ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12463463562894223718_Instancer/proto15034398192373596094/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7816 in uniform primvars
+2026-12-13T08:00:52Z [27,269ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1646968723117561229_Instancer/proto15192730975432475676/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1369 in uniform primvars
+2026-12-13T08:00:52Z [27,269ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17241061228618114013_Instancer/proto16134373497438622752/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2861 in uniform primvars
+2026-12-13T08:00:52Z [27,270ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1646968723117561229_Instancer/proto6344719341573262749/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1369 in uniform primvars
+2026-12-13T08:00:52Z [27,270ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3291071988371293149_Instancer/proto9869114263742411541/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1224 in uniform primvars
+2026-12-13T08:00:52Z [27,271ms] [Warning] [rtx.hydra] Mesh '/__Prototype_5814029226787508946_Instancer/proto15470472553668374631/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1475 in uniform primvars
+2026-12-13T08:00:52Z [27,272ms] [Warning] [rtx.hydra] Mesh '/__Prototype_2299807695261585415_Instancer/proto11384812581332144997/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8738 in uniform primvars
+2026-12-13T08:00:52Z [27,272ms] [Warning] [rtx.hydra] Mesh '/__Prototype_13021566147416432675_Instancer/proto10542912437639502310/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10931 in uniform primvars
+2026-12-13T08:00:52Z [27,272ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12463463562894223718_Instancer/proto17247473122574035069/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7816 in uniform primvars
+2026-12-13T08:00:52Z [27,273ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17241061228618114013_Instancer/proto2556276201635064536/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2861 in uniform primvars
+2026-12-13T08:00:52Z [27,273ms] [Warning] [rtx.hydra] Mesh '/__Prototype_5814029226787508946_Instancer/proto3254762460859910058/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1475 in uniform primvars
+2026-12-13T08:00:52Z [27,273ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3795929546835083411_Instancer/proto13452222900746542132/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12388 in uniform primvars
+2026-12-13T08:00:52Z [27,273ms] [Warning] [rtx.hydra] Mesh '/__Prototype_2299807695261585415_Instancer/proto4673305120175060652/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8738 in uniform primvars
+2026-12-13T08:00:52Z [27,273ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7579017334346688868_Instancer/proto5751410512991794942/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7391 in uniform primvars
+2026-12-13T08:00:52Z [27,274ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17241061228618114013_Instancer/proto5286879420225899476/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2861 in uniform primvars
+2026-12-13T08:00:52Z [27,274ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3795929546835083411_Instancer/proto16426720994349782925/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12388 in uniform primvars
+2026-12-13T08:00:52Z [27,274ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7579017334346688868_Instancer/proto5263351393139629486/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7391 in uniform primvars
+2026-12-13T08:00:52Z [27,276ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7579017334346688868_Instancer/proto2583453522373675922/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7391 in uniform primvars
+2026-12-13T08:00:52Z [27,278ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17437648080214962474_Instancer/proto11790049001986257341/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6372 in uniform primvars
+2026-12-13T08:00:52Z [27,279ms] [Warning] [rtx.hydra] Mesh '/__Prototype_5814029226787508946_Instancer/proto9231598176268041972/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1475 in uniform primvars
+2026-12-13T08:00:52Z [27,280ms] [Warning] [rtx.hydra] Mesh '/__Prototype_6393154409829791812_Instancer/proto2373408055907796608/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 3588 in uniform primvars
+2026-12-13T08:00:52Z [27,280ms] [Warning] [rtx.hydra] Mesh '/__Prototype_11931090300544404261_Instancer/proto15347597944906467252/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6488 in uniform primvars
+2026-12-13T08:00:52Z [27,281ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17437648080214962474_Instancer/proto15706326537307724542/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6372 in uniform primvars
+2026-12-13T08:00:52Z [27,281ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1271103523728950573_Instancer/proto10353689849113210761/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2526 in uniform primvars
+2026-12-13T08:00:52Z [27,281ms] [Warning] [rtx.hydra] Mesh '/__Prototype_2299807695261585415_Instancer/proto11975013847948621453/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8738 in uniform primvars
+2026-12-13T08:00:52Z [27,281ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1239480092799751475_Instancer/proto2771225156474739016/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8937 in uniform primvars
+2026-12-13T08:00:52Z [27,282ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7454316250842507411_Instancer/proto8277061501251351205/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2877 in uniform primvars
+2026-12-13T08:00:52Z [27,282ms] [Warning] [rtx.hydra] Mesh '/__Prototype_2299807695261585415_Instancer/proto11029698325022201260/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8738 in uniform primvars
+2026-12-13T08:00:52Z [27,283ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7133045819793507528_Instancer/proto9933651978009597480/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10645 in uniform primvars
+2026-12-13T08:00:52Z [27,283ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12725985349132889812_Instancer/proto1787686333695894090/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1391 in uniform primvars
+2026-12-13T08:00:52Z [27,284ms] [Warning] [rtx.hydra] Mesh '/__Prototype_990759315795151635_Instancer/proto15175981004911465503/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12839 in uniform primvars
+2026-12-13T08:00:52Z [27,284ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1646968723117561229_Instancer/proto15052149816849668898/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1369 in uniform primvars
+2026-12-13T08:00:52Z [27,284ms] [Warning] [rtx.hydra] Mesh '/__Prototype_4139558850439915617_Instancer/proto6823756528455564972/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10833 in uniform primvars
+2026-12-13T08:00:52Z [27,285ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12725985349132889812_Instancer/proto9168317615202513157/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1391 in uniform primvars
+2026-12-13T08:00:52Z [27,285ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7579017334346688868_Instancer/proto2862421455887555898/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7391 in uniform primvars
+2026-12-13T08:00:52Z [27,287ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17241061228618114013_Instancer/proto2253341928218178994/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2861 in uniform primvars
+2026-12-13T08:00:52Z [27,287ms] [Warning] [rtx.hydra] Mesh '/__Prototype_10819793575843465725_Instancer/proto2923212888211349308/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1412 in uniform primvars
+2026-12-13T08:00:52Z [27,288ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7454316250842507411_Instancer/proto1495700863523592672/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2877 in uniform primvars
+2026-12-13T08:00:52Z [27,288ms] [Warning] [rtx.hydra] Mesh '/__Prototype_13021566147416432675_Instancer/proto17881507685098579837/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10931 in uniform primvars
+2026-12-13T08:00:52Z [27,288ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17512676638510328379_Instancer/proto15946295216535485930/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10720 in uniform primvars
+2026-12-13T08:00:52Z [27,288ms] [Warning] [rtx.hydra] Mesh '/__Prototype_10819793575843465725_Instancer/proto966523172581213528/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1412 in uniform primvars
+2026-12-13T08:00:52Z [27,289ms] [Warning] [rtx.hydra] Mesh '/__Prototype_4139558850439915617_Instancer/proto9231046436391274533/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10833 in uniform primvars
+2026-12-13T08:00:52Z [27,289ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3795929546835083411_Instancer/proto16517053760706453083/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12388 in uniform primvars
+2026-12-13T08:00:52Z [27,290ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3795929546835083411_Instancer/proto4277188748550641930/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12388 in uniform primvars
+2026-12-13T08:00:52Z [27,291ms] [Warning] [rtx.hydra] Mesh '/__Prototype_4139558850439915617_Instancer/proto927884076180997498/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10833 in uniform primvars
+2026-12-13T08:00:52Z [27,292ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17241061228618114013_Instancer/proto13593578807692211048/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2861 in uniform primvars
+2026-12-13T08:00:52Z [27,292ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7579017334346688868_Instancer/proto4086885236703503091/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7391 in uniform primvars
+2026-12-13T08:00:52Z [27,293ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14500892188937962750_Instancer/proto3609000065944191641/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2772 in uniform primvars
+2026-12-13T08:00:52Z [27,293ms] [Warning] [rtx.hydra] Mesh '/__Prototype_2299807695261585415_Instancer/proto6815382380870968551/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8738 in uniform primvars
+2026-12-13T08:00:52Z [27,294ms] [Warning] [rtx.hydra] Mesh '/__Prototype_990759315795151635_Instancer/proto11044619138997879089/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12839 in uniform primvars
+2026-12-13T08:00:52Z [27,294ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12725985349132889812_Instancer/proto7194214323546281048/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1391 in uniform primvars
+2026-12-13T08:00:52Z [27,295ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3795929546835083411_Instancer/proto13628832526298114507/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12388 in uniform primvars
+2026-12-13T08:00:52Z [27,295ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14500892188937962750_Instancer/proto6250963318838841033/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2772 in uniform primvars
+2026-12-13T08:00:52Z [27,295ms] [Warning] [rtx.hydra] Mesh '/__Prototype_6499289346258841684_Instancer/proto15289526460943815741/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 9008 in uniform primvars
+2026-12-13T08:00:52Z [27,296ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7133045819793507528_Instancer/proto13011041871939984746/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10645 in uniform primvars
+2026-12-13T08:00:52Z [27,296ms] [Warning] [rtx.hydra] Mesh '/__Prototype_4139558850439915617_Instancer/proto8796489956838446987/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10833 in uniform primvars
+2026-12-13T08:00:52Z [27,297ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1646968723117561229_Instancer/proto11497824890468599634/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1369 in uniform primvars
+2026-12-13T08:00:52Z [27,297ms] [Warning] [rtx.hydra] Mesh '/__Prototype_881561781370186147_Instancer/proto15634646853542833594/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2826 in uniform primvars
+2026-12-13T08:00:52Z [27,298ms] [Warning] [rtx.hydra] Mesh '/__Prototype_16295309148081135933_Instancer/proto13219552899151447511/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6551 in uniform primvars
+2026-12-13T08:00:52Z [27,299ms] [Warning] [rtx.hydra] Mesh '/__Prototype_2375254752063754925_Instancer/proto1097044132109382604/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7813 in uniform primvars
+2026-12-13T08:00:52Z [27,299ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7133045819793507528_Instancer/proto14896165710331379475/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10645 in uniform primvars
+2026-12-13T08:00:52Z [27,299ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14500892188937962750_Instancer/proto3226349157328649922/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2772 in uniform primvars
+2026-12-13T08:00:52Z [27,301ms] [Warning] [rtx.hydra] Mesh '/__Prototype_4139558850439915617_Instancer/proto394719728340169600/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10833 in uniform primvars
+2026-12-13T08:00:52Z [27,301ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3291071988371293149_Instancer/proto7453281179133818288/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1224 in uniform primvars
+2026-12-13T08:00:52Z [27,302ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7133045819793507528_Instancer/proto14632539458479822932/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10645 in uniform primvars
+2026-12-13T08:00:52Z [27,302ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7133045819793507528_Instancer/proto8300202588666074920/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10645 in uniform primvars
+2026-12-13T08:00:52Z [27,302ms] [Warning] [rtx.hydra] Mesh '/__Prototype_10819793575843465725_Instancer/proto18141913514110466997/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1412 in uniform primvars
+2026-12-13T08:00:52Z [27,304ms] [Warning] [rtx.hydra] Mesh '/__Prototype_990759315795151635_Instancer/proto16008928841084933930/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12839 in uniform primvars
+2026-12-13T08:00:52Z [27,304ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3795929546835083411_Instancer/proto16889744475688877783/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12388 in uniform primvars
+2026-12-13T08:00:52Z [27,306ms] [Warning] [rtx.hydra] Mesh '/__Prototype_6499289346258841684_Instancer/proto7849378097062596401/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 9008 in uniform primvars
+2026-12-13T08:00:52Z [27,306ms] [Warning] [rtx.hydra] Mesh '/__Prototype_990759315795151635_Instancer/proto9683001031466490948/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12839 in uniform primvars
+2026-12-13T08:00:52Z [27,308ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1646968723117561229_Instancer/proto14723324643944795438/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1369 in uniform primvars
+2026-12-13T08:00:52Z [27,309ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17512676638510328379_Instancer/proto9798834396612714039/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10720 in uniform primvars
+2026-12-13T08:00:52Z [27,310ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7454316250842507411_Instancer/proto7339161367326014548/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2877 in uniform primvars
+2026-12-13T08:00:52Z [27,310ms] [Warning] [rtx.hydra] Mesh '/__Prototype_2375254752063754925_Instancer/proto12199263680523360547/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7813 in uniform primvars
+2026-12-13T08:00:52Z [27,310ms] [Warning] [rtx.hydra] Mesh '/__Prototype_16295309148081135933_Instancer/proto9552189528874781110/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6551 in uniform primvars
+2026-12-13T08:00:52Z [27,312ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1646968723117561229_Instancer/proto3550114331965513197/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1369 in uniform primvars
+2026-12-13T08:00:52Z [27,313ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7454316250842507411_Instancer/proto3578212311891935922/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2877 in uniform primvars
+2026-12-13T08:00:52Z [27,313ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7133045819793507528_Instancer/proto639700882213597921/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10645 in uniform primvars
+2026-12-13T08:00:52Z [27,313ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17241061228618114013_Instancer/proto18371491496812743249/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2861 in uniform primvars
+2026-12-13T08:00:52Z [27,314ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1646968723117561229_Instancer/proto2984011586595780156/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1369 in uniform primvars
+2026-12-13T08:00:52Z [27,314ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12725985349132889812_Instancer/proto6213339979700076223/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1391 in uniform primvars
+2026-12-13T08:00:52Z [27,314ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3291071988371293149_Instancer/proto9106164495184579004/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1224 in uniform primvars
+2026-12-13T08:00:52Z [27,314ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1239480092799751475_Instancer/proto10265204874477461608/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8937 in uniform primvars
+2026-12-13T08:00:52Z [27,316ms] [Warning] [rtx.hydra] Mesh '/__Prototype_13021566147416432675_Instancer/proto15465810372943670133/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10931 in uniform primvars
+2026-12-13T08:00:52Z [27,316ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12725985349132889812_Instancer/proto2199149503332869944/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1391 in uniform primvars
+2026-12-13T08:00:52Z [27,316ms] [Warning] [rtx.hydra] Mesh '/__Prototype_11931090300544404261_Instancer/proto10296814887434139199/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6488 in uniform primvars
+2026-12-13T08:00:52Z [27,317ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1239480092799751475_Instancer/proto668729036668385892/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8937 in uniform primvars
+2026-12-13T08:00:52Z [27,318ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14500892188937962750_Instancer/proto6224219305824070497/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2772 in uniform primvars
+2026-12-13T08:00:52Z [27,319ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7133045819793507528_Instancer/proto15509727787212068426/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10645 in uniform primvars
+2026-12-13T08:00:52Z [27,319ms] [Warning] [rtx.hydra] Mesh '/__Prototype_16295309148081135933_Instancer/proto8810696681647851264/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6551 in uniform primvars
+2026-12-13T08:00:52Z [27,320ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12725985349132889812_Instancer/proto14821775083542606067/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1391 in uniform primvars
+2026-12-13T08:00:52Z [27,320ms] [Warning] [rtx.hydra] Mesh '/__Prototype_13021566147416432675_Instancer/proto16392416352095676573/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10931 in uniform primvars
+2026-12-13T08:00:52Z [27,321ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17512676638510328379_Instancer/proto9211040112331734923/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10720 in uniform primvars
+2026-12-13T08:00:52Z [27,321ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14500892188937962750_Instancer/proto1950736635774097958/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2772 in uniform primvars
+2026-12-13T08:00:52Z [27,321ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7454316250842507411_Instancer/proto14646427410278754059/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2877 in uniform primvars
+2026-12-13T08:00:52Z [27,322ms] [Warning] [rtx.hydra] Mesh '/__Prototype_990759315795151635_Instancer/proto16178631984789819604/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12839 in uniform primvars
+2026-12-13T08:00:52Z [27,322ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1239480092799751475_Instancer/proto5823443650404316973/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8937 in uniform primvars
+2026-12-13T08:00:52Z [27,322ms] [Warning] [rtx.hydra] Mesh '/__Prototype_6499289346258841684_Instancer/proto5274086977666752291/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 9008 in uniform primvars
+2026-12-13T08:00:52Z [27,322ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7133045819793507528_Instancer/proto10241832683031038108/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10645 in uniform primvars
+2026-12-13T08:00:52Z [27,323ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14500892188937962750_Instancer/proto5571278536747459907/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2772 in uniform primvars
+2026-12-13T08:00:52Z [27,324ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17437648080214962474_Instancer/proto365036346838918760/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6372 in uniform primvars
+2026-12-13T08:00:52Z [27,324ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1491682705937449108_Instancer/proto9917552516560090899/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6240 in uniform primvars
+2026-12-13T08:00:52Z [27,325ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17241061228618114013_Instancer/proto12126544060780506734/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2861 in uniform primvars
+2026-12-13T08:00:52Z [27,325ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14500892188937962750_Instancer/proto288828907667971313/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2772 in uniform primvars
+2026-12-13T08:00:52Z [27,325ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1646968723117561229_Instancer/proto16408180594417739814/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1369 in uniform primvars
+2026-12-13T08:00:52Z [27,326ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12725985349132889812_Instancer/proto14526731508620048803/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1391 in uniform primvars
+2026-12-13T08:00:52Z [27,326ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1231648811418851566_Instancer/proto8116967132812625248/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2896 in uniform primvars
+2026-12-13T08:00:52Z [27,326ms] [Warning] [rtx.hydra] Mesh '/__Prototype_16295309148081135933_Instancer/proto8611787752875882731/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6551 in uniform primvars
+2026-12-13T08:00:52Z [27,327ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17241061228618114013_Instancer/proto17867163838411252436/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2861 in uniform primvars
+2026-12-13T08:00:52Z [27,327ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7133045819793507528_Instancer/proto6857868954332037150/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10645 in uniform primvars
+2026-12-13T08:00:52Z [27,327ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7454316250842507411_Instancer/proto10217803558034171533/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2877 in uniform primvars
+2026-12-13T08:00:52Z [27,328ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17241061228618114013_Instancer/proto10149295844278238355/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2861 in uniform primvars
+2026-12-13T08:00:52Z [27,328ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3795929546835083411_Instancer/proto15497090527529046022/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12388 in uniform primvars
+2026-12-13T08:00:52Z [27,329ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14500892188937962750_Instancer/proto9274491126055975118/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2772 in uniform primvars
+2026-12-13T08:00:52Z [27,330ms] [Warning] [rtx.hydra] Mesh '/__Prototype_5814029226787508946_Instancer/proto2378808520361406307/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1475 in uniform primvars
+2026-12-13T08:00:52Z [27,330ms] [Warning] [rtx.hydra] Mesh '/__Prototype_5814029226787508946_Instancer/proto12597071315181393563/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1475 in uniform primvars
+2026-12-13T08:00:52Z [27,330ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7133045819793507528_Instancer/proto5825531723485375991/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10645 in uniform primvars
+2026-12-13T08:00:52Z [27,330ms] [Warning] [rtx.hydra] Mesh '/__Prototype_4139558850439915617_Instancer/proto8220932761287597452/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10833 in uniform primvars
+2026-12-13T08:00:52Z [27,330ms] [Warning] [rtx.hydra] Mesh '/__Prototype_4139558850439915617_Instancer/proto15414622569423949797/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10833 in uniform primvars
+2026-12-13T08:00:52Z [27,331ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14500892188937962750_Instancer/proto11546078217989415764/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2772 in uniform primvars
+2026-12-13T08:00:52Z [27,331ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1491682705937449108_Instancer/proto11823846408001502156/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6240 in uniform primvars
+2026-12-13T08:00:52Z [27,332ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1239480092799751475_Instancer/proto17785360488521060019/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8937 in uniform primvars
+2026-12-13T08:00:52Z [27,333ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14500892188937962750_Instancer/proto17080747156329107315/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2772 in uniform primvars
+2026-12-13T08:00:52Z [27,334ms] [Warning] [rtx.hydra] Mesh '/__Prototype_990759315795151635_Instancer/proto4609284245344426429/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12839 in uniform primvars
+2026-12-13T08:00:52Z [27,334ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17437648080214962474_Instancer/proto15201493978225028705/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6372 in uniform primvars
+2026-12-13T08:00:52Z [27,335ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1491682705937449108_Instancer/proto17337397007968263736/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6240 in uniform primvars
+2026-12-13T08:00:52Z [27,335ms] [Warning] [rtx.hydra] Mesh '/__Prototype_6499289346258841684_Instancer/proto6884521860584656124/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 9008 in uniform primvars
+2026-12-13T08:00:52Z [27,335ms] [Warning] [rtx.hydra] Mesh '/__Prototype_2299807695261585415_Instancer/proto13645865603177213913/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8738 in uniform primvars
+2026-12-13T08:00:52Z [27,335ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1231648811418851566_Instancer/proto9668040354734373/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2896 in uniform primvars
+2026-12-13T08:00:52Z [27,336ms] [Warning] [rtx.hydra] Mesh '/__Prototype_2375254752063754925_Instancer/proto12837324879250381391/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7813 in uniform primvars
+2026-12-13T08:00:52Z [27,336ms] [Warning] [rtx.hydra] Mesh '/__Prototype_2299807695261585415_Instancer/proto11993453054312533048/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8738 in uniform primvars
+2026-12-13T08:00:52Z [27,336ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14500892188937962750_Instancer/proto10727762848532360986/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2772 in uniform primvars
+2026-12-13T08:00:52Z [27,336ms] [Warning] [rtx.hydra] Mesh '/__Prototype_2299807695261585415_Instancer/proto676713436885589481/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8738 in uniform primvars
+2026-12-13T08:00:52Z [27,336ms] [Warning] [rtx.hydra] Mesh '/__Prototype_990759315795151635_Instancer/proto9184897821187421109/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12839 in uniform primvars
+2026-12-13T08:00:52Z [27,336ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12463463562894223718_Instancer/proto6349391279502892634/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7816 in uniform primvars
+2026-12-13T08:00:52Z [27,337ms] [Warning] [rtx.hydra] Mesh '/__Prototype_16295309148081135933_Instancer/proto9681363534859266505/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6551 in uniform primvars
+2026-12-13T08:00:52Z [27,338ms] [Warning] [rtx.hydra] Mesh '/__Prototype_13021566147416432675_Instancer/proto10764058374326669695/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10931 in uniform primvars
+2026-12-13T08:00:52Z [27,339ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14400921470228373199_Instancer/proto9003179600897361770/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2002 in uniform primvars
+2026-12-13T08:00:52Z [27,342ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12463463562894223718_Instancer/proto5376305444810386971/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7816 in uniform primvars
+2026-12-13T08:00:52Z [27,342ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7454316250842507411_Instancer/proto5202668230151596587/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2877 in uniform primvars
+2026-12-13T08:00:52Z [27,342ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14400921470228373199_Instancer/proto15154880684891797320/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2002 in uniform primvars
+2026-12-13T08:00:52Z [27,343ms] [Warning] [rtx.hydra] Mesh '/__Prototype_2299807695261585415_Instancer/proto1592306918220606046/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8738 in uniform primvars
+2026-12-13T08:00:52Z [27,344ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7454316250842507411_Instancer/proto17930497600806886779/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2877 in uniform primvars
+2026-12-13T08:00:52Z [27,344ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1646968723117561229_Instancer/proto2496210764496469956/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1369 in uniform primvars
+2026-12-13T08:00:52Z [27,344ms] [Warning] [rtx.hydra] Mesh '/__Prototype_990759315795151635_Instancer/proto7482794602783723864/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12839 in uniform primvars
+2026-12-13T08:00:52Z [27,344ms] [Warning] [rtx.hydra] Mesh '/__Prototype_10819793575843465725_Instancer/proto17319710299791771602/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1412 in uniform primvars
+2026-12-13T08:00:52Z [27,345ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1231648811418851566_Instancer/proto7694645674909483493/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2896 in uniform primvars
+2026-12-13T08:00:52Z [27,346ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17437648080214962474_Instancer/proto1040108856009226561/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6372 in uniform primvars
+2026-12-13T08:00:52Z [27,347ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17241061228618114013_Instancer/proto11779826515413150206/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2861 in uniform primvars
+2026-12-13T08:00:52Z [27,348ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1231648811418851566_Instancer/proto9236023638987220518/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2896 in uniform primvars
+2026-12-13T08:00:52Z [27,349ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1646968723117561229_Instancer/proto12729372919232234558/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1369 in uniform primvars
+2026-12-13T08:00:52Z [27,351ms] [Warning] [rtx.hydra] Mesh '/__Prototype_10819793575843465725_Instancer/proto17100185202046472865/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1412 in uniform primvars
+2026-12-13T08:00:52Z [27,351ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7133045819793507528_Instancer/proto7808242342370089986/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10645 in uniform primvars
+2026-12-13T08:00:52Z [27,351ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1231648811418851566_Instancer/proto18152755060589600240/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2896 in uniform primvars
+2026-12-13T08:00:52Z [27,352ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14400921470228373199_Instancer/proto13035903080457947491/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2002 in uniform primvars
+2026-12-13T08:00:52Z [27,353ms] [Warning] [rtx.hydra] Mesh '/__Prototype_13021566147416432675_Instancer/proto12946888733247385171/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10931 in uniform primvars
+2026-12-13T08:00:52Z [27,354ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7454316250842507411_Instancer/proto17470651828394149170/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2877 in uniform primvars
+2026-12-13T08:00:52Z [27,354ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1239480092799751475_Instancer/proto4251115432945260324/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8937 in uniform primvars
+2026-12-13T08:00:52Z [27,354ms] [Warning] [rtx.hydra] Mesh '/__Prototype_11931090300544404261_Instancer/proto14116503471434962010/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6488 in uniform primvars
+2026-12-13T08:00:52Z [27,354ms] [Warning] [rtx.hydra] Mesh '/__Prototype_881561781370186147_Instancer/proto13893141628660764924/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2826 in uniform primvars
+2026-12-13T08:00:52Z [27,354ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12463463562894223718_Instancer/proto8040502118003655039/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7816 in uniform primvars
+2026-12-13T08:00:52Z [27,355ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17241061228618114013_Instancer/proto1753739795982959198/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2861 in uniform primvars
+2026-12-13T08:00:52Z [27,357ms] [Warning] [rtx.hydra] Mesh '/__Prototype_990759315795151635_Instancer/proto10406976127460971646/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12839 in uniform primvars
+2026-12-13T08:00:52Z [27,357ms] [Warning] [rtx.hydra] Mesh '/__Prototype_9505592209306618659_Instancer/proto9087986714088256326/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12636 in uniform primvars
+2026-12-13T08:00:52Z [27,358ms] [Warning] [rtx.hydra] Mesh '/__Prototype_5814029226787508946_Instancer/proto17530254966146717160/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1475 in uniform primvars
+2026-12-13T08:00:52Z [27,358ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17437648080214962474_Instancer/proto15392761838082055547/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6372 in uniform primvars
+2026-12-13T08:00:52Z [27,358ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14400921470228373199_Instancer/proto8485442374518067048/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2002 in uniform primvars
+2026-12-13T08:00:52Z [27,358ms] [Warning] [rtx.hydra] Mesh '/__Prototype_12725985349132889812_Instancer/proto13196423726925828650/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1391 in uniform primvars
+2026-12-13T08:00:52Z [27,358ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7454316250842507411_Instancer/proto8336017926128865756/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2877 in uniform primvars
+2026-12-13T08:00:52Z [27,359ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3795929546835083411_Instancer/proto8548023735212125412/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12388 in uniform primvars
+2026-12-13T08:00:52Z [27,360ms] [Warning] [rtx.hydra] Mesh '/__Prototype_6499289346258841684_Instancer/proto8461511565969878469/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 9008 in uniform primvars
+2026-12-13T08:00:52Z [27,360ms] [Warning] [rtx.hydra] Mesh '/__Prototype_4139558850439915617_Instancer/proto16172943242988402593/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10833 in uniform primvars
+2026-12-13T08:00:52Z [27,361ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14500892188937962750_Instancer/proto9018792105583992091/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2772 in uniform primvars
+2026-12-13T08:00:52Z [27,363ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17512676638510328379_Instancer/proto762428792235851473/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10720 in uniform primvars
+2026-12-13T08:00:52Z [27,363ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17512676638510328379_Instancer/proto4477081802092772650/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10720 in uniform primvars
+2026-12-13T08:00:52Z [27,364ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17512676638510328379_Instancer/proto8354667865292996084/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10720 in uniform primvars
+2026-12-13T08:00:52Z [27,364ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17512676638510328379_Instancer/proto10101076440776002766/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10720 in uniform primvars
+2026-12-13T08:00:52Z [27,364ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7454316250842507411_Instancer/proto11878752145286593500/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2877 in uniform primvars
+2026-12-13T08:00:52Z [27,366ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1231648811418851566_Instancer/proto17649555374511447634/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2896 in uniform primvars
+2026-12-13T08:00:52Z [27,366ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7133045819793507528_Instancer/proto4308171983215374480/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10645 in uniform primvars
+2026-12-13T08:00:52Z [27,367ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17512676638510328379_Instancer/proto9633906561656773377/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10720 in uniform primvars
+2026-12-13T08:00:52Z [27,367ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14400921470228373199_Instancer/proto1234795848889065517/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2002 in uniform primvars
+2026-12-13T08:00:52Z [27,368ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1646968723117561229_Instancer/proto18176500078581984390/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1369 in uniform primvars
+2026-12-13T08:00:52Z [27,368ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14400921470228373199_Instancer/proto17224226964605397662/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2002 in uniform primvars
+2026-12-13T08:00:52Z [27,369ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1646968723117561229_Instancer/proto9882953241787763350/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1369 in uniform primvars
+2026-12-13T08:00:52Z [27,369ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7133045819793507528_Instancer/proto17288155127730963652/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10645 in uniform primvars
+2026-12-13T08:00:52Z [27,371ms] [Warning] [rtx.hydra] Mesh '/__Prototype_6499289346258841684_Instancer/proto17987010375362488703/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 9008 in uniform primvars
+2026-12-13T08:00:52Z [27,371ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7579017334346688868_Instancer/proto4413126763268848549/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7391 in uniform primvars
+2026-12-13T08:00:52Z [27,373ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7454316250842507411_Instancer/proto1635752970862226315/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2877 in uniform primvars
+2026-12-13T08:00:52Z [27,374ms] [Warning] [rtx.hydra] Mesh '/__Prototype_11931090300544404261_Instancer/proto14845104129507234446/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6488 in uniform primvars
+2026-12-13T08:00:52Z [27,375ms] [Warning] [rtx.hydra] Mesh '/__Prototype_13021566147416432675_Instancer/proto15117515332495666864/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10931 in uniform primvars
+2026-12-13T08:00:52Z [27,375ms] [Warning] [rtx.hydra] Mesh '/__Prototype_5814029226787508946_Instancer/proto11608617946579118627/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1475 in uniform primvars
+2026-12-13T08:00:52Z [27,375ms] [Warning] [rtx.hydra] Mesh '/__Prototype_990759315795151635_Instancer/proto2866885633926206013/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12839 in uniform primvars
+2026-12-13T08:00:52Z [27,376ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14500892188937962750_Instancer/proto16816652989983900291/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2772 in uniform primvars
+2026-12-13T08:00:52Z [27,379ms] [Warning] [rtx.hydra] Mesh '/__Prototype_762108884330245589_Instancer/proto8792474828804627861/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8778 in uniform primvars
+2026-12-13T08:00:52Z [27,379ms] [Warning] [rtx.hydra] Mesh '/__Prototype_4139558850439915617_Instancer/proto3263161521349118986/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10833 in uniform primvars
+2026-12-13T08:00:52Z [27,380ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1646968723117561229_Instancer/proto18035905029436458757/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 1369 in uniform primvars
+2026-12-13T08:00:52Z [27,380ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14500892188937962750_Instancer/proto4486382259772234429/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2772 in uniform primvars
+2026-12-13T08:00:52Z [27,380ms] [Warning] [rtx.hydra] Mesh '/__Prototype_2299807695261585415_Instancer/proto12858482381759092135/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 8738 in uniform primvars
+2026-12-13T08:00:52Z [27,381ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14400921470228373199_Instancer/proto16486092856598797907/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2002 in uniform primvars
+2026-12-13T08:00:52Z [27,382ms] [Warning] [rtx.hydra] Mesh '/__Prototype_1231648811418851566_Instancer/proto7326353634761111746/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2896 in uniform primvars
+2026-12-13T08:00:52Z [27,384ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7579017334346688868_Instancer/proto3156278897712336281/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7391 in uniform primvars
+2026-12-13T08:00:52Z [27,387ms] [Warning] [rtx.hydra] Mesh '/__Prototype_6499289346258841684_Instancer/proto9640393450695179054/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 9008 in uniform primvars
+2026-12-13T08:00:52Z [27,387ms] [Warning] [rtx.hydra] Mesh '/__Prototype_990759315795151635_Instancer/proto11232099841723503821/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12839 in uniform primvars
+2026-12-13T08:00:52Z [27,387ms] [Warning] [rtx.hydra] Mesh '/__Prototype_3795929546835083411_Instancer/proto10546426012871783945/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12388 in uniform primvars
+2026-12-13T08:00:52Z [27,388ms] [Warning] [rtx.hydra] Mesh '/__Prototype_16295309148081135933_Instancer/proto440392619868683890/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6551 in uniform primvars
+2026-12-13T08:00:52Z [27,388ms] [Warning] [rtx.hydra] Mesh '/__Prototype_990759315795151635_Instancer/proto4406384302696266195/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12839 in uniform primvars
+2026-12-13T08:00:52Z [27,390ms] [Warning] [rtx.hydra] Mesh '/__Prototype_11931090300544404261_Instancer/proto10153037826713629806/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6488 in uniform primvars
+2026-12-13T08:00:52Z [27,391ms] [Warning] [rtx.hydra] Mesh '/__Prototype_16295309148081135933_Instancer/proto6339781308763381767/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6551 in uniform primvars
+2026-12-13T08:00:52Z [27,392ms] [Warning] [rtx.hydra] Mesh '/__Prototype_6499289346258841684_Instancer/proto5054492963571416048/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 9008 in uniform primvars
+2026-12-13T08:00:52Z [27,395ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7454316250842507411_Instancer/proto10406972214269147228/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2877 in uniform primvars
+2026-12-13T08:00:52Z [27,398ms] [Warning] [rtx.hydra] Mesh '/__Prototype_15792442044711826850_Instancer/proto757699382563435671/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 7647 in uniform primvars
+2026-12-13T08:00:52Z [27,399ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14400921470228373199_Instancer/proto5279421648380314938/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2002 in uniform primvars
+2026-12-13T08:00:52Z [27,400ms] [Warning] [rtx.hydra] Mesh '/__Prototype_16295309148081135933_Instancer/proto7156784487693519190/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6551 in uniform primvars
+2026-12-13T08:00:52Z [27,407ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14500892188937962750_Instancer/proto13005086757378818804/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2772 in uniform primvars
+2026-12-13T08:00:52Z [27,407ms] [Warning] [rtx.hydra] Mesh '/__Prototype_4139558850439915617_Instancer/proto17633246762723545308/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10833 in uniform primvars
+2026-12-13T08:00:52Z [27,408ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14400921470228373199_Instancer/proto6640955437324286085/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2002 in uniform primvars
+2026-12-13T08:00:52Z [27,409ms] [Warning] [rtx.hydra] Mesh '/__Prototype_990759315795151635_Instancer/proto2736035735706641059/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 12839 in uniform primvars
+2026-12-13T08:00:52Z [27,414ms] [Warning] [rtx.hydra] Mesh '/__Prototype_6499289346258841684_Instancer/proto15043825519145781524/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 9008 in uniform primvars
+2026-12-13T08:00:52Z [27,418ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14400921470228373199_Instancer/proto3257920216909030116/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2002 in uniform primvars
+2026-12-13T08:00:52Z [27,418ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14400921470228373199_Instancer/proto6208385200615451862/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2002 in uniform primvars
+2026-12-13T08:00:52Z [27,421ms] [Warning] [rtx.hydra] Mesh '/__Prototype_6499289346258841684_Instancer/proto16947250663594033246/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 9008 in uniform primvars
+2026-12-13T08:00:52Z [27,422ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17512676638510328379_Instancer/proto4766505121403761751/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10720 in uniform primvars
+2026-12-13T08:00:52Z [27,426ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7133045819793507528_Instancer/proto18179260845030848398/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10645 in uniform primvars
+2026-12-13T08:00:52Z [27,428ms] [Warning] [rtx.hydra] Mesh '/__Prototype_16295309148081135933_Instancer/proto5807447492149113885/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 6551 in uniform primvars
+[cosim] episode 0 seed=42 {'soc_init': 1.0, 'soh_init': 1.0, 'mission_distance_m': 100000, 'max_time_s': 162, 'plant': None} controller=schedule
+[cosim] t=   10s d=    0.0m v=0.00 (cmd 0.00) f=2.04 N=379 thr=30.0 P=9.4W SOC=0.9997 rtf=0.48
+[cosim] t=   20s d=    7.3m v=1.00 (cmd 1.00) f=2.04 N=19,176 thr=30.0 P=12.3W SOC=0.9992 rtf=0.48
+[cosim] t=   30s d=   17.3m v=1.00 (cmd 1.00) f=2.04 N=19,727 thr=30.0 P=12.4W SOC=0.9988 rtf=0.47
+[cosim] t=   40s d=   27.2m v=1.00 (cmd 1.00) f=2.04 N=17,513 thr=30.0 P=12.2W SOC=0.9983 rtf=0.47
+[cosim] t=   50s d=   44.5m v=2.00 (cmd 2.00) f=2.04 N=30,312 thr=29.9 P=15.3W SOC=0.9978 rtf=0.46
+[cosim] t=   60s d=   64.5m v=2.00 (cmd 2.00) f=2.04 N=31,444 thr=29.9 P=15.4W SOC=0.9972 rtf=0.46
+[cosim] t=   70s d=   84.4m v=2.00 (cmd 2.00) f=2.04 N=33,092 thr=29.9 P=15.5W SOC=0.9966 rtf=0.45
+[cosim] t=   80s d=  111.7m v=3.00 (cmd 3.00) f=2.04 N=39,787 thr=29.7 P=19.4W SOC=0.9959 rtf=0.45
+[cosim] t=   90s d=  141.7m v=3.00 (cmd 3.00) f=2.04 N=42,409 thr=29.6 P=19.6W SOC=0.9952 rtf=0.44
+[cosim] t=  100s d=  171.6m v=3.00 (cmd 3.00) f=2.04 N=38,916 thr=29.7 P=19.3W SOC=0.9944 rtf=0.42
+[cosim] t=  110s d=  208.9m v=4.00 (cmd 4.00) f=2.04 N=45,344 thr=28.8 P=25.1W SOC=0.9935 rtf=0.41
+[cosim] t=  120s d=  248.9m v=4.00 (cmd 4.00) f=2.04 N=48,436 thr=28.4 P=25.4W SOC=0.9926 rtf=0.41
+[cosim] t=  130s d=  288.8m v=4.00 (cmd 4.00) f=2.04 N=50,366 thr=28.1 P=25.6W SOC=0.9916 rtf=0.41
+[cosim] t=  140s d=  336.1m v=5.00 (cmd 5.00) f=2.04 N=48,007 thr=27.8 P=33.4W SOC=0.9904 rtf=0.41
+[cosim] t=  150s d=  386.0m v=5.00 (cmd 5.00) f=2.04 N=56,430 thr=21.6 P=33.5W SOC=0.9891 rtf=0.41
+[cosim] t=  160s d=  436.0m v=5.00 (cmd 5.00) f=2.04 N=48,423 thr=27.6 P=33.5W SOC=0.9879 rtf=0.40
+[cosim] episode 0 done: max_time T=162s wall=402s rtf=0.40 batches_ok=True
+[EVIS] batches=4061 events/batch mean=35,268 median=37,514 p95=59,043 total=143,229,454 event-model frames=9750 cal_thresholds=5 processing=3.60 ms/frame
+2026-12-13T08:00:52Z [27,429ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14400921470228373199_Instancer/proto9006230774820060979/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2002 in uniform primvars
+2026-12-13T08:00:52Z [27,431ms] [Warning] [rtx.hydra] Mesh '/__Prototype_17512676638510328379_Instancer/proto7473357676948884104/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10720 in uniform primvars
+2026-12-13T08:00:52Z [27,433ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14400921470228373199_Instancer/proto18227425677680162468/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2002 in uniform primvars
+2026-12-13T08:00:52Z [27,445ms] [Warning] [rtx.hydra] Mesh '/__Prototype_7133045819793507528_Instancer/proto351422798253009786/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 10645 in uniform primvars
+2026-12-13T08:00:52Z [27,461ms] [Warning] [rtx.hydra] Mesh '/__Prototype_14400921470228373199_Instancer/proto17979151209889215616/Gprim' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 2002 in uniform primvars
+2026-12-13T08:00:52Z [27,526ms] [Warning] [omni.rtx] DLSS increasing input dimensions: Render resolution of (173, 130) is below minimal input resolution of 300.
+2026-12-13T08:00:53Z [28,072ms] [Warning] [omni.syntheticdata.plugin] SdRenderVarPtr missing valid input renderVar HdrColorhost
+2026-12-13T08:00:53Z [28,097ms] [Warning] [omni.syntheticdata.plugin] OgnSdPostRenderVarToHost : rendervar copy from texture directly to host buffer is counter-performant. Please use copy from texture to device buffer first.
+[433.541s] Simulation App Shutting Down

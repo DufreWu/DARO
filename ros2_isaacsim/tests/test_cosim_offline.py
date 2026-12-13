@@ -309,12 +309,68 @@ def test_daro_controller_smoke():
         check('privileged (true-SOH) controller refused without privileged_sensors', True)
 
 
+def test_plant_variants():
+    print('test_plant_variants')
+    from cosim import plant_variants as pv
+    # throughput table reproduces every digitised cell; fit vs table differ (different model)
+    tt = pv.ThroughputTable()
+    rows = [ln for ln in (ROOT / 'cosim' / 'data' / 'throughput_table.csv').read_text().splitlines()
+            if ln and not ln.startswith('#')][1:]
+    err = 0.0
+    for r in rows:
+        vals = r.split(',')
+        f = float(vals[0]) / 1000.0
+        for j, x in enumerate(vals[1:]):
+            if x:
+                err = max(err, abs(tt(j + 1.0, f, 3.0) - float(x)))
+    check('throughput table reproduces digitised data', err < 1e-9, f'max err {err:.2e}')
+    check('throughput table monotone in f at s=3', all(
+        tt(3.0, CPU_FREQ_GHZ[i + 1], 3.0) >= tt(3.0, CPU_FREQ_GHZ[i], 3.0) - 1e-9 for i in range(10)))
+    ocv = pv.OcvTable()
+    check('LiPo pack OCV range plausible (4S, 12-17 V)', 12.0 < ocv(0.0, 1.0) < ocv(0.5, 1.0) < ocv(1.0, 1.0) < 17.0,
+          f'{ocv(0.0, 1.0):.2f}/{ocv(0.5, 1.0):.2f}/{ocv(1.0, 1.0):.2f} V')
+    # nominal plant_model == no plant_model (bitwise)
+    m = _measure(3.0, motor=(8.0, 8.4))
+    outs = []
+    for pm in (None, {}, dict(pv.DEFAULT_PLANT_MODEL)):
+        pl = CoSimPlant(plant_config(), 0.8, 0.9, 1e4, None, pm)
+        pl.reset(0)
+        outs.append(pl.step(m, 2.0352)[4])
+    check('nominal plant_model identical to default', all(
+        o['voltage_v'] == outs[0]['voltage_v'] and o['soc'] == outs[0]['soc'] for o in outs))
+    # battery swap carries the state and changes only the OCV
+    pl = CoSimPlant(plant_config(), 0.8, 0.9, 1e4, None, dict(battery_backend='lipo_ocv_ecm'))
+    pl.reset(0)
+    b = pl.env.battery
+    check('lipo_ocv_ecm: state carried (SOC, SOH, cell)', isinstance(b, pv.LipoOcvECMBattery)
+          and abs(b.soc - 0.8) < 1e-12 and abs(b.soh - 0.9) < 1e-12)
+    info = pl.step(m, 2.0352)[4]
+    check('lipo_ocv_ecm: higher OCV -> lower current, same power', info['current_a'] < outs[0]['current_a']
+          and abs(info['power_w'] - outs[0]['power_w']) < 1e-9,
+          f"I {info['current_a']:.3f} vs {outs[0]['current_a']:.3f} A")
+    pl = CoSimPlant(plant_config(), 0.8, 0.9, 1e4, None, dict(battery_capacity_scale=0.9, motor_scale=1.2,
+                                                               motor_const_w=1.0))
+    pl.reset(0)
+    check('capacity scale applied to true capacity', abs(pl.env.battery.Q_act - 0.81 * pl.robot.Q_n) < 1e-6)
+    info = pl.step(m, 2.0352)[4]
+    check('motor perturbation applied', abs(info['motor_power_w'] - (1.2 * m.motor_w + 1.0)) < 1e-9)
+    # the controller never receives plant_model
+    clock = SimClock()
+    env = DaroCoSimEnv(SyntheticBackend(clock, seed=0), plant_config(), clock,
+                       plant_model=dict(compute_power='measured', battery_backend='lipo_ocv_ecm'))
+    env.reset(0, dict(soc_init=0.8, soh_init=0.9, mission_distance_m=20))
+    ctrl = PolicyController('DA-Lag-RLS (w=16000)', env.plant_cfg, 0)
+    check('plant_model not in controller config', 'plant_model' not in ctrl.cfg
+          and 'battery_backend' not in ctrl.cfg and ctrl.policy._p_nom.compute_model != 'measured'
+          and env.plant.robot.compute_model == 'measured')
+
+
 if __name__ == '__main__':
     t0 = time.time()
     for fn in (test_clock, test_batcher_60hz_40ms, test_compute_model_equivalence,
                test_battery_energy_consistency, test_soh_levels, test_infeasible_power,
                test_ground_truth_isolation, test_reset_and_wall_clock_independence,
-               test_backward_compat_robotenv, test_daro_controller_smoke):
+               test_backward_compat_robotenv, test_daro_controller_smoke, test_plant_variants):
         fn()
     n_fail = sum(1 for _n, ok, _d in RESULTS if not ok)
     print(f'\n{len(RESULTS) - n_fail}/{len(RESULTS)} checks passed in {time.time() - t0:.1f} s')

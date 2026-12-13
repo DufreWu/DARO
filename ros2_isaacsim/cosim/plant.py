@@ -43,6 +43,7 @@ from envs.robot_env import (ECMParams, StressParams, CPU_FREQ_GHZ, N_FREQ_LEVELS
                             compute_throughput, events_complexity, non_motor_power,
                             quantize_freq)
 from envs.test_env import EVAL_CONFIG, make_robot  # noqa: E402
+from . import plant_variants as pv  # noqa: E402
 
 EVENT_DTYPE = np.dtype([('t', '<f4'), ('x', '<u2'), ('y', '<u2'), ('p', 'i1')])  # = common/daro_protocol
 C_EQ_MIN, C_EQ_MAX = 0.1, 10.0     # same clip as the controllers' complexity estimate
@@ -79,8 +80,10 @@ class EventComputeModel:
     a steady-state capacity in batches/s, compared with q_ref for the QoS.
     """
 
-    def __init__(self, robot):
+    def __init__(self, robot, throughput_fn=None, power_scale: float = 1.0):
         self.p = robot
+        self.thr_fn = throughput_fn or compute_throughput     # plant_variants.ThroughputTable
+        self.power_scale = float(power_scale)
 
     def evaluate(self, speed_mps: float, freq_ghz: float, n_events: float) -> ComputeResult:
         p = self.p
@@ -90,7 +93,7 @@ class EventComputeModel:
         c_raw = events_complexity(v, n) if n > 0 else C_EQ_MIN
         c_raw = C_EQ_MIN if c_raw is None else c_raw
         c_eq = float(np.clip(c_raw, C_EQ_MIN, C_EQ_MAX))
-        q = float(compute_throughput(v, f, c_eq))
+        q = float(self.thr_fn(v, f, c_eq))
         q_ref = float(max(p.qos_ref))
         q_s = min(q_ref, q)
         busy = min(q_s * n / EVENT_CAP_PER_GHZ, f)
@@ -98,6 +101,7 @@ class EventComputeModel:
             power = COMP_P0_W + COMP_K_U_W_PER_GHZ * busy + p.compute_dynamic_w * (f / 2.0) ** 3
         else:
             power = float(non_motor_power(v, f, c_eq, p)) / max(p.compute_scale, 1e-9)
+        power *= self.power_scale
         return ComputeResult([q] * p.n_apps, float(power), float(busy / f), float(busy),
                              c_eq, bool(c_raw != c_eq))
 
@@ -158,8 +162,9 @@ def plant_config(policy_over: Optional[dict] = None, **overrides) -> dict:
 
 class CoSimPlant:
     def __init__(self, cfg: dict, soc_init: float, soh_init: float, mission_distance_m: float,
-                 plant_overrides: Optional[dict] = None):
+                 plant_overrides: Optional[dict] = None, plant_model: Optional[dict] = None):
         cfg = dict(cfg, mission_distance_m=float(mission_distance_m))
+        self.pm = pv.normalize(plant_model)      # plant-only model variants (never to controllers)
         self.cfg = cfg
         self.robot = make_robot(cfg)
         for k, v in (cfg.get('robot_overrides') or {}).items():   # e.g. T_amb, compute_model
@@ -169,7 +174,11 @@ class CoSimPlant:
         self.env = HilRobotEnv(robot=self.robot, ecm=ECMParams.default(self.robot),
                                stress=StressParams(), soc_init=soc_init, soh_init=soh_init,
                                complexity=float('nan'), mode='test', complexity_jitter=0.0)
-        self.compute = EventComputeModel(self.robot)
+        if self.pm['compute_power']:
+            self.robot.compute_model = self.pm['compute_power']     # this robot object is the plant's
+        self.compute = EventComputeModel(
+            self.robot, pv.ThroughputTable() if self.pm['throughput'] == 'table' else None,
+            self.pm['compute_power_scale'])
         self.plant_overrides = dict(plant_overrides or {})
         self.terminal_energy_j = 0.0
         self.last_obs = None
@@ -178,6 +187,11 @@ class CoSimPlant:
     def reset(self, seed: int):
         options = {'plant': self.plant_overrides} if self.plant_overrides else None
         obs, info = self.env.reset(seed=int(seed), options=options)
+        pm = self.pm
+        if (pm['battery_backend'] != 'nominal_ecm' or pm['battery_r_scale'] != 1.0
+                or pm['battery_capacity_scale'] != 1.0):
+            self.env.battery = pv.swap_battery(self.env.battery, pm)
+            obs = self.env._get_obs()             # initial voltage of the swapped battery
         self.terminal_energy_j = 0.0
         self.last_obs = obs
         return obs, dict(info, soc_init=self.env.soc_init, soh_init=self.env.soh_init,
@@ -208,10 +222,17 @@ class CoSimPlant:
             evis_proc_ms=float(sum(b.get('proc_ms', 0.0) for b in m.batches)),
             cpu_util=comp.cpu_util, busy_ghz=comp.busy_ghz, c_eq=comp.c_eq,
             c_eq_clipped=comp.c_eq_clipped)
+        motor_w, motor_cold_w = m.motor_w, m.motor_cold_w
+        if not pv.is_nominal(self.pm):
+            moving = m.speed_mean > 1e-3
+            yaw = float(m.extra.get('yaw_rate_mean', 0.0) or 0.0)
+            motor_w = pv.motor_perturbation(self.pm, motor_w, yaw, moving)
+            motor_cold_w = pv.motor_perturbation(self.pm, motor_cold_w, yaw, moving)
+            extra.update(motor_w_nominal=m.motor_w)
         soc_before = float(self.env.battery.soc)
         obs, reward, term, trunc, info = self.env.step_measured(
             f, m.speed_mean, m.accel, m.distance_m, m.dt, comp.throughput, comp.compute_power_w,
-            motor_w=m.motor_w, motor_cold_w=m.motor_cold_w, complexity=comp.c_eq, extra=extra)
+            motor_w=motor_w, motor_cold_w=motor_cold_w, complexity=comp.c_eq, extra=extra)
         # terminal-side energy V I dt (load side) next to the cell-side OCV I dt of energy_j
         e_term = (float(info['current_a']) * float(info['voltage_v']) * float(info['dt_s'])
                   if not info['battery_limit'] else 0.0)
