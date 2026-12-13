@@ -5,8 +5,8 @@ Isaac Sim simulates the rover motion and renders the front camera; the event
 stream, the perception applications and DVFS run on the Jetson TX2, and the
 DARO controller and the battery plant run in pc/mission_node.py.
 
-Changes w.r.t. asyncmec_demo.py
--------------------------------
+Changes w.r.t. the AsyncMEC demo
+--------------------------------
 * --route-shape circle (default) drives a circle of radius --circle-radius
   (x --route-scale); rect keeps the rounded rectangle of the AsyncMEC demo.
 * --route-scale enlarges the closed route and the world so that the rover can

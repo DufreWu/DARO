@@ -5,7 +5,7 @@ the bottom panel draws the speed, CPU frequency and running mean QoS-violation t
 mission-time axis. Rows are aligned at their mission start; a finished mission freezes
 and shows its completion time.
 
-Inputs per row: the trajectory CSV written by ros2_isaacsim/pc/mission_node.py (needs the
+Inputs per row: the trajectory CSV written by simulator/pc/mission_node.py (needs the
 t_sim_abs column), and the raw folder of the Isaac session (isaac_chase.mp4,
 isaac_meta.json, events/index.csv). All three share the odometry clock.
 

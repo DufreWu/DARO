@@ -1,5 +1,5 @@
 """Per-control-period odometry integration (simulation time), shared by the ROS mission
-node (pc/mission_node.py) and the in-process co-simulation (cosim/).
+node (pc/mission_node.py) and the offline tests.
 
 Distance is the integrated displacement of the measured position, speed the measured
 planar speed, acceleration a first-order-filtered derivative of the speed; the motor

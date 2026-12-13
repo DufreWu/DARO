@@ -23,13 +23,6 @@ Python evaluation.
 The PC–TX2 link is plain TCP (`common/daro_protocol.py`, stdlib + numpy, Python 3.6
 compatible), so the TX2 (JetPack 4.x) needs no ROS 2.
 
-## In-process co-simulation (no TX2, no ROS)
-
-`cosim/` runs Isaac Sim, the EVIS event camera (`--event-camera evis`), the DARO plant
-(motor, computing and battery models) and any controller in one process on the simulation
-clock, without HIL or network timing. See [cosim/README.md](cosim/README.md),
-`cosim/SIMULATOR_VALIDATION_REPORT.md` and `cosim/KNOWN_ISSUES.md`.
-
 ## What is measured, what is simulated
 
 | Quantity | Source |
@@ -53,6 +46,18 @@ repository (this folder lives in it). The PC nodes run with the system ROS Pytho
 install numpy` if missing. DVFS needs root.
 
 Network: PC and TX2 on the same wired LAN (the event stream is a few MB/s).
+
+## Layout
+
+| Path | Runs on | Content |
+|---|---|---|
+| `simulator/` | PC, Isaac Sim Python | `daro_sim.py` (scene, route, rover, camera, ROS 2), `evis_camera.py` (EVIS event camera, `--event-camera evis`), `launch_daro_sim.sh` |
+| `pc/` | PC, system ROS Python | `event_camera_node.py`, `mission_node.py`, `calibrate_events.py`, `launch_pc_nodes.sh`; `daro_hil/` (HIL env, events, odometry, workload, TX2 link) |
+| `tx2/` | Jetson TX2 | `daro_tx2_agent.py`, `run_tx2_agent.sh`, `tx2_platform.py`, `profile_event_replay.py`, `apps/reference_apps.py` |
+| `common/` | PC and TX2 | `daro_protocol.py` (PC–TX2 TCP protocol) |
+| `tests/` | PC | `test_offline.py`, `fake_isaac_node.py` |
+
+Commands below are run from this folder.
 
 ## Running
 
@@ -169,6 +174,6 @@ conda active, `python3` is conda's interpreter, which has no `rclpy`.
   mission (`mean_rtf`). Results with `mean_rtf` well below 1 are not valid.
 * Thermal throttling of the TX2 changes the throughput; `run_tx2_agent.sh` fixes the fan
   at full speed. Do not run other loads on the TX2.
-* The original AsyncMEC launchers (`fixed_complexity.py`, `asyncmec_demo.py`) are kept
-  unchanged; `daro_sim.py` is derived from `asyncmec_demo.py`.
+* `daro_sim.py` is derived from the AsyncMEC Flat Grid demo (removed from this
+  repository; last in commit 4f05b505).
 * Defaults: ROS domain 20, `rmw_fastrtps_cpp`, TX2 ports 5600 (events) / 5601 (control).

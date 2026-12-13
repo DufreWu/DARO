@@ -11,7 +11,7 @@ independent of the controllers' fitted models.
 
 Python 3.6 / numpy only on the TX2 (h5py optional: convert on the PC with --export).
 
-    # PC: HDF5 (event_camera.save_events_h5: true in the cosim config) -> NPZ, with the
+    # PC: HDF5 (EVIS event recording of a daro_sim.py run) -> NPZ, with the
     #     per-batch speed of the run (batches.csv) attached
     python3 profile_event_replay.py --export run/events.h5 --batches-csv run/batches.csv \
         --out run/events_replay.npz
@@ -207,7 +207,7 @@ def run_segment(apps, seg, width, height, batch_dt, mode, queue_depth, sampler):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--export', help='HDF5 to convert to NPZ (PC side)')
-    ap.add_argument('--batches-csv', help='cosim batches.csv of the run (batch starts and speed)')
+    ap.add_argument('--batches-csv', help='batches.csv of the run (batch starts and speed)')
     ap.add_argument('--input', action='append', default=[], help='NPZ/HDF5 event recordings')
     ap.add_argument('--app', action='append', default=[],
                     help='NAME=module:Class (default: the PLACEHOLDER reference apps)')
