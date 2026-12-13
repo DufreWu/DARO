@@ -38,4 +38,5 @@ videos/*.mp4
 
 # raw EVIS event recordings and Orin replay files (GB; regenerate with cosim/configs/orin_recording.yaml)
 logs/cosim/orin_recordings/**/events.h5
+logs/cosim/tro_ladder/**/events.h5
 logs/orin_profiling/recordings/*.bin
