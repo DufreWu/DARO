@@ -84,22 +84,37 @@ class Batcher:
 
     push() returns the list of windows completed by the new events (possibly empty
     windows), each as (t_start, events_structured) with t relative to t_start.
+    Window boundaries are computed from the index k (t0 + k dt), not accumulated, so
+    they stay exact over long runs; a window closes when t_now >= its end - EPS
+    (frame times k / f_frame and t0 + k dt agree only up to rounding).
     """
+    EPS = 1e-9
 
     def __init__(self, batch_dt: float, dtype):
         self.dt, self.dtype = float(batch_dt), dtype
-        self.t_start: float | None = None
+        self.t0: float | None = None
+        self.k = 0
         self.pending = []
 
+    @property
+    def t_start(self):
+        return None if self.t0 is None else self.t0 + self.k * self.dt
+
+    @t_start.setter
+    def t_start(self, value):
+        """Restart the window grid at value (k = 0)."""
+        self.t0, self.k = (None if value is None else float(value)), 0
+
     def push(self, ts, xs, ys, ps, t_now: float):
-        if self.t_start is None:
+        if self.t0 is None:
             self.t_start = float(t_now)
             return []
         if len(ts):
             self.pending.append((ts, xs, ys, ps))
         out = []
-        while self.t_start + self.dt <= t_now:
-            t_end = self.t_start + self.dt
+        while self.t0 + (self.k + 1) * self.dt <= t_now + self.EPS:
+            t_start = self.t0 + self.k * self.dt
+            t_end = self.t0 + (self.k + 1) * self.dt
             parts, keep = [], []
             for chunk in self.pending:
                 cut = np.searchsorted(chunk[0], t_end, side='left')
@@ -111,10 +126,10 @@ class Batcher:
             n = sum(len(p[0]) for p in parts)
             ev = np.zeros(n, dtype=self.dtype)
             if n:
-                ev['t'] = np.concatenate([p[0] for p in parts]) - self.t_start
+                ev['t'] = np.concatenate([p[0] for p in parts]) - t_start
                 ev['x'] = np.concatenate([p[1] for p in parts])
                 ev['y'] = np.concatenate([p[2] for p in parts])
                 ev['p'] = np.concatenate([p[3] for p in parts])
-            out.append((self.t_start, ev))
-            self.t_start = t_end
+            out.append((t_start, ev))
+            self.k += 1
         return out

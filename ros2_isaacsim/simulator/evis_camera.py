@@ -46,7 +46,8 @@ def add_evis_args(parser) -> None:
     g.add_argument("--evis-source", choices=("hdr", "ldr"), default="hdr",
                    help="hdr: linear HdrColor radiance (physically meaningful log intensity); ldr: tone-mapped rgb.")
     g.add_argument("--evis-warp", type=int, default=1,
-                   help="K: frames fed to the event model per rendered frame (K-1 warped in between); 1 = off.")
+                   help="EXPERIMENTAL, not validated in Isaac Sim 6 (+17-42%% events vs direct 60 Hz "
+                        "rendering): K frames fed to the event model per rendered frame; 1 = off.")
     g.add_argument("--evis-every", type=int, default=1,
                    help="Use every n-th simulation frame as an event-camera keyframe (render rate = sim-hz / n).")
     g.add_argument("--evis-noise", action="store_true", help="Enable the EVIS DVS noise model (default parameters).")
@@ -64,7 +65,11 @@ def add_evis_args(parser) -> None:
     g.add_argument("--evis-image-topic", default="/daro/evis/event_image",
                    help="rgb8 event image of each batch (ON red, OFF blue); empty = off.")
     g.add_argument("--evis-out", default="", help="Write all events to this HDF5 file (EVIS layout).")
-    g.add_argument("--evis-log", default="", help="CSV of per-batch counts: t_start,n_events,speed_mps.")
+    g.add_argument("--evis-log", default="", help="CSV of per-batch counts (t_start, n, ON, OFF, speed, ...).")
+    g.add_argument("--evis-cal-thresholds", default="",
+                   help="Comma-separated extra contrast thresholds evaluated on the SAME rendered frames "
+                        "(calibration; counts only, logged as n_C<value> columns).")
+    g.add_argument("--evis-seed", type=int, default=0, help="Seed of the event time-jitter RNG.")
 
 
 class _BatchingRecorder:
@@ -163,14 +168,25 @@ class EvisEventCamera:
             ann.attach([self.product])
             self.annotators[name] = ann
 
-        self.recorder = _BatchingRecorder(self.batch_dt, keep_all=self.out is not None)
-        noise = None
-        if args.evis_noise:
-            cfg = DVSNoiseCfg(intensity_scale=255.0 if self.source == "ldr" else 1.0)
-            noise = DVSNoiseModel(cfg, self.threshold)
-        self.proc = BatchedMultiCamProcessor(
-            self.recorder, "front_camera", threshold=self.threshold, noise=noise,
-            time_jitter=not args.evis_no_jitter, max_events=int(args.evis_max_events))
+        def make(threshold, keep_all, seed):
+            rec = _BatchingRecorder(self.batch_dt, keep_all=keep_all)
+            noise = None
+            if args.evis_noise:
+                cfg = DVSNoiseCfg(intensity_scale=255.0 if self.source == "ldr" else 1.0, seed=seed)
+                noise = DVSNoiseModel(cfg, threshold)
+            proc = BatchedMultiCamProcessor(
+                rec, "front_camera", threshold=threshold, noise=noise,
+                time_jitter=not args.evis_no_jitter, max_events=int(args.evis_max_events))
+            proc._rng = np.random.default_rng(seed)      # reproducible event time jitter
+            return rec, proc
+
+        seed = int(args.evis_seed)
+        self.recorder, self.proc = make(self.threshold, self.out is not None, seed)
+        self.cal_thresholds = [float(x) for x in str(args.evis_cal_thresholds).split(",") if x.strip()]
+        self.cal = [make(c, False, seed + 1 + i) for i, c in enumerate(self.cal_thresholds)]
+        self.listeners = []       # callables(batch_record) (co-simulation plant)
+        self._proc_since_batch = 0.0
+        self._cal_time = 0.0
 
         self.prev = None          # (rgb, mv, depth, t) of the last keyframe (warp mode)
         self.started = False
@@ -186,8 +202,13 @@ class EvisEventCamera:
             p = Path(args.evis_log).expanduser()
             p.parent.mkdir(parents=True, exist_ok=True)
             self.log = open(p, "w")
-            self.log.write("t_start,n_events,speed_mps\n")
+            cols = ["t_start", "n_events", "n_on", "n_off", "speed_mps", "proc_ms"]
+            cols += [f"n_C{c:g}" for c in self.cal_thresholds]
+            self.log.write(",".join(cols) + "\n")
         self.meta = dict(threshold=self.threshold, source=self.source, warp_K=self.K,
+                         width=self.w, height=self.h, cal_thresholds=self.cal_thresholds,
+                         jitter=not args.evis_no_jitter, max_events=int(args.evis_max_events),
+                         seed=seed, evis_path=str(evis_root),
                          key_hz=1.0 / self.key_dt, noise=bool(args.evis_noise),
                          batch_ms=float(args.evis_batch_ms), aa=args.evis_aa)
         print(f"[EVIS] {self.w}x{self.h} source={self.source} C={self.threshold} "
@@ -246,6 +267,16 @@ class EvisEventCamera:
             self.proc(rgb, t)
             self.frames_fed += 1
             t_fed = t
+            if self.cal:
+                if self.device == "cuda":
+                    self.torch.cuda.synchronize()
+                t1 = time.perf_counter()
+                for _rec, proc in self.cal:
+                    proc(rgb, t)
+                if self.device == "cuda":
+                    self.torch.cuda.synchronize()
+                self._cal_time += time.perf_counter() - t1
+                t0 += time.perf_counter() - t1      # keep proc_time = primary model only
         else:
             # Feed the previous keyframe and the K-1 frames warped towards the current
             # one (EVIS DVSCamera.warp_and_process); the current keyframe is fed next time.
@@ -261,18 +292,49 @@ class EvisEventCamera:
             self.prev = (rgb, mv, depth, t)
         if self.device == "cuda":
             self.torch.cuda.synchronize()
-        self.proc_time += time.perf_counter() - t0
+        dt_proc = time.perf_counter() - t0
+        self.proc_time += dt_proc
+        self._proc_since_batch += dt_proc
 
         if t_fed is not None:
-            for t_start, ev in self.recorder.flush_frame(t_fed):
-                self._on_batch(t_start, ev, speed)
+            cal_out = [rec.flush_frame(t_fed) for rec, _p in self.cal]
+            for k, (t_start, ev) in enumerate(self.recorder.flush_frame(t_fed)):
+                cal_n = []
+                for out in cal_out:
+                    t_c, ev_c = out[k]
+                    assert abs(t_c - t_start) < 1e-9, "calibration batch boundaries diverged"
+                    cal_n.append(int(ev_c.size))
+                self._on_batch(t_start, ev, speed, cal_n)
 
-    def _on_batch(self, t_start: float, ev: np.ndarray, speed: float):
+    def realign(self, t0: float):
+        """Start a new batch grid at simulation time t0 (episode start): drop every event not
+        yet batched. The pixel reference levels are kept (a real sensor is not reset). Call it
+        right after step() of the frame at time t0."""
+        sys.path.insert(0, str(HERE.parent / "pc"))
+        from daro_hil.events import Batcher  # noqa: E402
+
+        for rec in [self.recorder] + [r for r, _p in self.cal]:
+            rec.pending = []
+            rec.batcher = Batcher(self.batch_dt, EVENT_DTYPE)
+            rec.batcher.t_start = float(t0)
+        self._proc_since_batch = 0.0
+        self._sum_n, self._n_b, self._t_pub = 0, 0, None
+
+    def _on_batch(self, t_start: float, ev: np.ndarray, speed: float, cal_n=()):
         n = int(ev.size)
+        n_on = int(np.count_nonzero(ev["p"] > 0))
+        rec = dict(t_start=float(t_start), t_end=float(t_start) + self.batch_dt, n_events=n,
+                   n_on=n_on, n_off=n - n_on, proc_ms=1e3 * self._proc_since_batch,
+                   threshold=self.threshold, **{f"n_C{c:g}": v for c, v in zip(self.cal_thresholds, cal_n)})
+        self._proc_since_batch = 0.0
         self.batches.append((t_start, n))
         self.last_batch = ev
+        for fn in self.listeners:
+            fn(rec)
         if self.log is not None:
-            self.log.write(f"{t_start:.4f},{n},{speed:.3f}\n")
+            row = [f"{t_start:.4f}", str(n), str(n_on), str(n - n_on), f"{speed:.3f}",
+                   f"{rec['proc_ms']:.3f}"] + [str(v) for v in cal_n]
+            self.log.write(",".join(row) + "\n")
         self._sum_n += n
         self._n_b += 1
         if self._t_pub is None:
@@ -313,7 +375,7 @@ class EvisEventCamera:
             return "[EVIS] no complete batches"
         return (f"[EVIS] batches={n.size} events/batch mean={n.mean():,.0f} median={np.median(n):,.0f} "
                 f"p95={np.percentile(n, 95):,.0f} total={self.recorder.n_total:,} "
-                f"event-model frames={self.frames_fed} "
+                f"event-model frames={self.frames_fed} cal_thresholds={len(self.cal)} "
                 f"processing={1e3 * self.proc_time / max(self.frames_fed, 1):.2f} ms/frame")
 
     def close(self):

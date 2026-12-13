@@ -38,6 +38,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from daro_hil.hil_env import HilRobotEnv, DARO_ROOT  # noqa: E402
 from daro_hil.tx2_link import Tx2Control  # noqa: E402
+from daro_hil.odometry import OdomAccumulator  # noqa: E402
 
 sys.path.insert(0, str(DARO_ROOT))
 from envs.robot_env import (ECMParams, StressParams, CPU_CLOCK_KHZ, N_FREQ_LEVELS,  # noqa: E402
@@ -55,44 +56,6 @@ from nav_msgs.msg import Odometry  # noqa: E402
 from std_msgs.msg import Float32, String  # noqa: E402
 
 ZONE_C = {'low': 1.0, 'medium': 2.0, 'high': 3.0}
-
-
-class OdomAccumulator:
-    """Integrates the odometry of one control period (simulation time)."""
-
-    def __init__(self, accel_tau_s: float = 0.2):
-        self.tau = accel_tau_s
-        self.t = None
-        self.pos = None
-        self.v = 0.0
-        self.a = 0.0
-        self.reset_period()
-
-    def reset_period(self):
-        self.dist = 0.0
-        self.e_motor = 0.0
-        self.e_motor_cold = 0.0
-        self.time = 0.0
-        self.v_start = self.v
-
-    def update(self, t: float, x: float, y: float, vx: float, vy: float, power_fn):
-        v = math.hypot(vx, vy)
-        if self.t is None:
-            self.t, self.pos, self.v = t, (x, y), v
-            return
-        dt = t - self.t
-        if dt <= 0.0:
-            return
-        if self.pos is not None:
-            self.dist += math.hypot(x - self.pos[0], y - self.pos[1])
-        a_raw = (v - self.v) / dt
-        alpha = dt / (self.tau + dt)
-        self.a += alpha * (a_raw - self.a)
-        cold, hot = power_fn(v, self.a)
-        self.e_motor += hot * dt
-        self.e_motor_cold += cold * dt
-        self.time += dt
-        self.t, self.pos, self.v = t, (x, y), v
 
 
 class MissionNode(Node):
