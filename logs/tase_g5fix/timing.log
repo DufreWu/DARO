@@ -1,0 +1,8 @@
+DA-Lag-RLS (w=16000)   step 1.00 ms (p99 3.05, max 132.5)  plan 2.18 ms x 0.100/step  lam changes 15.7/mission
+Lag-RLS                step 0.91 ms (p99 2.31, max 8.2)  plan 1.41 ms x 0.100/step  lam changes 18.4/mission
+/home/chenwu/Documents/Github/DARO/evaluation/planner_timing.py:81: RuntimeWarning: Mean of empty slice
+  step_max_ms=float(s.max()), plan_mean_ms=float(np.nanmean(p)),
+/home/chenwu/Documents/Github/DARO/evaluation/planner_timing.py:87: RuntimeWarning: Mean of empty slice
+  f"  plan {np.nanmean(p):.2f} ms x {len(plans) / len(s):.3f}/step"
+BA-EPD+SOH             step 0.55 ms (p99 1.09, max 3.8)  plan nan ms x 0.000/step  lam changes 0.0/mission
+DARO Tp=1              step 2.85 ms (p99 3.09, max 10.6)  plan 2.08 ms x 1.000/step  lam changes 86.8/mission

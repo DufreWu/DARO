@@ -1,0 +1,39 @@
+=== aged_full val fix 10:04:39
+soh0.95_c1.5_k1 42422.0
+soh0.95_c2.5_k1 39136.0
+soh0.85_c1.5_k1 37712.0
+soh0.85_c2.5_k1 34790.0
+soh0.75_c1.5_k1 33275.0
+soh0.75_c2.5_k1 30697.0
+108 episodes -> logs/tase_util/g5val2/aged_fix
+=== standard+appload val (seed 2024) fix 10:06:53
+183 scenarios x 6 policies x 2 seeds, 18 workers
+overrides: {'soh_gate': 1.0, 'lag_budget_guard': 1.0, 'lag_rls_antiwindup': 1.0}
+  20/183 scenarios (39 s)
+  40/183 scenarios (64 s)
+  60/183 scenarios (93 s)
+  80/183 scenarios (137 s)
+  100/183 scenarios (160 s)
+  120/183 scenarios (200 s)
+  140/183 scenarios (230 s)
+  160/183 scenarios (251 s)
+  180/183 scenarios (277 s)
+2196 episodes -> logs/tase_util/g5val2/std_fix/raw.jsonl (278 s)
+## Return per family (mean [95% CI]); higher is better
+
+
+## Paired difference in return vs DA-Lag-RLS (w=16000) (mean [95% CI]); > 0 = better than DA-Lag-RLS (w=16000)
+
+
+## Short-term and long-term metrics (all scenarios)
+
+
+## Long term: ageing battery, same mission and charge (degradation family)
+
+
+## Charge-limited missions (tight family): R / reserve viol % by SOH x k
+
+
+## Long-term objective J = return - w * dSOH / (1 - SOH_EOL) (mean over all scenarios)
+
+G5VAL_DONE 10:11:32

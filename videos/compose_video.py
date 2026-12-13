@@ -28,7 +28,10 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 W, H, FPS = 1920, 1080, 30
-COLORS = [(31, 119, 180), (230, 120, 20), (44, 160, 44), (148, 103, 189)]  # RGB
+COLORS = [(31, 119, 180), (230, 120, 20), (44, 160, 44), (148, 103, 189)]  # RGB, two-row layout
+# compare layout: colour follows the method, not the row order (Okabe-Ito hues)
+METHOD_COLORS = {'DARO': (0, 114, 178), 'AS-MF': (230, 159, 0), 'QoS-EPD': (0, 158, 115),
+                 'BA-EPD': (204, 121, 167), 'BA-EPD+SOH': (213, 94, 0)}
 INK, MUTED, GRID, BG = (25, 25, 30), (110, 110, 120), (225, 225, 230), (255, 255, 255)
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
 FONT_B = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
@@ -52,6 +55,9 @@ class Row:
         self.zone = [r.get('zone', '') for r in rows]
         self.T = float(self.t[-1])
         self.completed = rows[-1].get('completed') in ('True', '1', '1.0')
+        self.has_video = bool(raw)
+        if not self.has_video:          # data-only row (mission run without recording)
+            return
         raw = Path(raw)
         meta = json.loads((raw / 'isaac_meta.json').read_text())
         self.v_start, self.v_fps = float(meta['start_time']), float(meta['fps'])
@@ -129,13 +135,110 @@ class Plot:
             d.text((self.px0 + 6, yy - 4), self.hline[1], font=font(15), fill=(200, 40, 40),
                    anchor='lb')
 
-    def draw(self, canvas, t, v, color):
+    def draw(self, canvas, t, v, color, width=2, dot=6):
         if len(t) < 2:
             return
         pts = np.stack([self.X(t), self.Y(np.clip(v, self.ymin, self.ymax))], 1).astype(np.int32)
-        cv2.polylines(canvas, [pts], False, color, 2, cv2.LINE_AA)
-        cv2.circle(canvas, tuple(pts[-1]), 6, color, -1, cv2.LINE_AA)
-        cv2.circle(canvas, tuple(pts[-1]), 6, BG, 2, cv2.LINE_AA)
+        cv2.polylines(canvas, [pts], False, color, width, cv2.LINE_AA)
+        cv2.circle(canvas, tuple(pts[-1]), dot, color, -1, cv2.LINE_AA)
+        cv2.circle(canvas, tuple(pts[-1]), dot, BG, 2, cv2.LINE_AA)
+
+
+def compare_layout(a, rows, tmax, q_hi):
+    """One camera view (the recorded run, normally DARO) + a live table and four shared
+    plots for all methods. Returns the frame(tau) function."""
+    cam = next(r for r in rows if r.has_video)
+    top = 110
+    rgb_h = 400
+    rgb_w = int(rgb_h * 16 / 9)
+    ev_w = int(rgb_h * 346 / 260)
+    x_rgb, x_ev = 20, 20 + rgb_w + 12
+    tx0, tx1 = x_ev + ev_w + 28, W - 24          # live table
+    cols = [('method', tx0 + 22, 'lm'), ('mission time', tx0 + 310, 'rm'), ('distance', tx0 + 400, 'rm'),
+            ('SOC', tx0 + 490, 'rm'), ('QoS viol.', tx1, 'rm')]
+    th, rh = 44, 58
+    leg_y = top + rgb_h + 56
+    plot_y = leg_y + 22
+    plot_h = H - plot_y - 8
+    pw = (W - 40) // 4
+    soc_lo = max(0.0, 5 * np.floor((min(100 * r.soc.min() for r in rows) - 3) / 5))
+    soc_top = min(100.0, max(100 * r.soc[0] for r in rows) + 0.5)
+    soc_step = next(st for st in (1, 2, 2.5, 5, 10, 20, 25) if soc_lo + 4 * st >= soc_top)
+    soc_hi = soc_lo + 4 * soc_step
+    if soc_hi > 100:
+        soc_lo, soc_hi = 100.0 - 4 * soc_step, 100.0
+    plots = [Plot(20, plot_y, pw, plot_h, 'Speed', 'm/s', 0.0, 6.0, tmax, fmt='{:g}'),
+             Plot(20 + pw, plot_y, pw, plot_h, 'CPU frequency', 'GHz', 0.3, 2.1, tmax),
+             Plot(20 + 2 * pw, plot_y, pw, plot_h, 'Battery SOC', '%', soc_lo, soc_hi, tmax,
+                  hline=(100 * RESERVE, 'reserve 5 %') if soc_lo < 100 * RESERVE else None, fmt='{:g}'),
+             Plot(20 + 3 * pw, plot_y, pw, plot_h, 'QoS violations, mean', '% of steps', 0.0, q_hi, tmax,
+                  fmt='{:.1f}' if q_hi < 10 else '{:.0f}')]
+
+    bg = Image.new('RGB', (W, H), BG)
+    d = ImageDraw.Draw(bg)
+    d.text((24, 16), a.title, font=font(34, True), fill=INK)
+    d.text((24, 62), a.subtitle, font=font(20), fill=MUTED)
+    d.text((W - 24, 20), f'Isaac Sim software-in-the-loop  |  playback x{a.speedup:g}', font=font(18),
+           fill=MUTED, anchor='ra')
+    d.text((W - 24, 46), 'battery, power and throughput: models of the paper', font=font(16),
+           fill=MUTED, anchor='ra')
+    d.text((x_rgb, top + rgb_h + 8), f'onboard camera (RGB), {cam.label} run', font=font(15), fill=MUTED)
+    d.text((x_ev, top + rgb_h + 8), f'event camera (emulated, 40 ms batch), {cam.label} run', font=font(15),
+           fill=MUTED)
+    d.text((tx0, top + 4), 'Live status, all methods', font=font(22, True), fill=INK)
+    yh = top + 40 + th // 2
+    for name, x, anc in cols:
+        d.text((x, yh), name, font=font(16), fill=MUTED, anchor=anc)
+    d.line([(tx0, top + 40 + th), (tx1, top + 40 + th)], fill=MUTED, width=1)
+    for i in range(1, len(rows)):
+        yy = top + 40 + th + i * rh
+        d.line([(tx0, yy), (tx1, yy)], fill=GRID, width=1)
+    for p in plots:
+        p.background(d)
+    lx = 20 + 62
+    for r in rows:
+        d.line([(lx, leg_y), (lx + 30, leg_y)], fill=r.color, width=5 if r is cam else 3)
+        d.text((lx + 38, leg_y), r.label, font=font(18, r is cam), fill=INK, anchor='lm')
+        lx += 38 + d.textlength(r.label, font=font(18, r is cam)) + 36
+    bg = np.array(bg)
+    order = [r for r in rows if r is not cam] + [cam]     # recorded method drawn on top
+
+    def frame(tau):
+        c = bg.copy()
+        paste(c, cam.rgb_at(tau), x_rgb, top, rgb_w, rgb_h)
+        ev, _ = cam.events_at(tau)
+        paste(c, ev, x_ev, top, ev_w, rgb_h)
+        for r in order:
+            m = r.t <= tau
+            for p, v in zip(plots, (r.v, r.cpu, 100 * r.soc, r.qos_mean)):
+                p.draw(c, np.r_[0.0, r.t[m]], np.r_[v[0], v[m]], r.color,
+                       width=3 if r is cam else 2, dot=7 if r is cam else 5)
+        img = Image.fromarray(c)
+        d = ImageDraw.Draw(img)
+        for i, r in enumerate(rows):
+            y = top + 40 + th + i * rh + rh // 2
+            k, done = r.step_at(tau), tau >= r.T
+            tt = min(tau, r.T)
+            bold = r is cam
+            d.rounded_rectangle([tx0, y - 12, tx0 + 12, y + 12], 3, fill=r.color)
+            d.text((cols[0][1], y), r.label, font=font(20, bold), fill=INK, anchor='lm')
+            t_txt = f'{int(tt // 60):d}:{int(tt % 60):02d}'
+            if done:
+                t_txt = (f'{r.T / 60:.1f} min \u2713' if r.completed else 'not completed')
+            d.text((cols[1][1], y), t_txt, font=font(20, done), fill=INK, anchor='rm')
+            d.text((cols[2][1], y), f'{r.dist[k] / 1000:.2f} km', font=font(20), fill=INK, anchor='rm')
+            low = r.soc[k] < RESERVE - 1e-9
+            d.text((cols[3][1], y), ('! ' if low else '') + f'{100 * r.soc[k]:.1f}%', font=font(20, low),
+                   fill=(200, 40, 40) if low else INK, anchor='rm')
+            d.text((cols[4][1], y), f'{100 * np.mean(r.qos[:k + 1] > 0):.1f}%', font=font(20), fill=INK,
+                   anchor='rm')
+        yb = top + 40 + th + len(rows) * rh + 18
+        z = cam.zone[cam.step_at(tau)] or '-'
+        d.text((tx0, yb), f'scene complexity ({cam.label} position): {z}', font=font(17), fill=MUTED)
+        d.text((tx0, yb + 26), '! = below the 5 % SOC reserve', font=font(17), fill=MUTED)
+        return np.array(img)
+
+    return frame
 
 
 def nice_step(span):
@@ -154,10 +257,15 @@ def main():
     ap.add_argument('--hold', type=float, default=3.0, help='seconds to hold the final frame')
     ap.add_argument('--soc-range', default='auto', help='unused (kept for old command lines); SOC is in the status panel')
     ap.add_argument('--out', required=True)
+    ap.add_argument('--layout', choices=['auto', 'rows', 'compare'], default='auto',
+                    help='rows: camera per method (<= 2 rows); compare: one camera, table and plots for all')
     ap.add_argument('--preview', type=float, default=None, help='write one PNG at this mission time [s]')
     a = ap.parse_args()
 
-    rows = [Row(*spec.split('|'), COLORS[i]) for i, spec in enumerate(a.row)]
+    specs = [(spec.split('|') + [''])[:3] for spec in a.row]
+    compare = a.layout == 'compare' or (a.layout == 'auto' and (len(specs) > 2 or not all(s[2] for s in specs)))
+    rows = [Row(lab, traj, raw, METHOD_COLORS.get(lab, COLORS[i % len(COLORS)]) if compare else COLORS[i])
+            for i, (lab, traj, raw) in enumerate(specs)]
     tmax = max(r.T for r in rows)
     # running mean of the QoS violations: share of the control steps so far below the
     # required throughput [%] (the same quantity as in the status panel and the summary).
@@ -170,6 +278,29 @@ def main():
                for r in rows)
     q_hi = next(c for c in (2, 4, 8, 12, 20, 24, 40, 60, 100) if c >= 1.2 * peak)
 
+    if compare:
+        frame = compare_layout(a, rows, tmax, q_hi)
+    else:
+        frame = rows_layout(a, rows, tmax, q_hi)
+    if a.preview is not None:
+        Image.fromarray(frame(a.preview)).save(a.out)
+        return
+    taus = np.arange(0.0, tmax + 1e-9, a.speedup / FPS)
+    ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
+                           '-s', f'{W}x{H}', '-r', str(FPS), '-i', 'pipe:0', '-c:v', 'libx264',
+                           '-pix_fmt', 'yuv420p', '-crf', '20', '-preset', 'medium',
+                           '-movflags', '+faststart', a.out], stdin=subprocess.PIPE)
+    for tau in taus:
+        ff.stdin.write(frame(tau).tobytes())
+    last = frame(tmax + 1.0)
+    for _ in range(int(a.hold * FPS)):
+        ff.stdin.write(last.tobytes())
+    ff.stdin.close()
+    ff.wait()
+    print(f'{a.out}: {len(taus) / FPS + a.hold:.1f} s')
+
+
+def rows_layout(a, rows, tmax, q_hi):
     # ---------- static layout ----------
     n = len(rows)
     top, row_h = 104, 300 if n == 2 else 420
@@ -183,7 +314,7 @@ def main():
     plot_y = top + n * row_h + 10
     plot_h = H - plot_y - 10
     pw = (W - 40) // 3
-    plots = [Plot(20, plot_y, pw, plot_h, 'Speed', 'm/s', 0.0, 5.0, tmax),
+    plots = [Plot(20, plot_y, pw, plot_h, 'Speed', 'm/s', 0.0, 6.0, tmax, fmt='{:g}'),
              Plot(20 + pw, plot_y, pw, plot_h, 'CPU frequency', 'GHz', 0.3, 2.1, tmax),
              Plot(20 + 2 * pw, plot_y, pw, plot_h, 'QoS violations, mean', '% of steps', 0.0, q_hi, tmax,
                   fmt='{:.1f}' if q_hi < 10 else '{:.0f}')]
@@ -253,24 +384,7 @@ def main():
                 d.text((x_rgb + 24, y + 32), msg, font=font(24, True), fill=r.color, anchor='lm')
         return np.array(img)
 
-    if a.preview is not None:
-        Image.fromarray(frame(a.preview)).save(a.out)
-        return
-    taus = np.arange(0.0, tmax + 1e-9, a.speedup / FPS)
-    ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
-                           '-s', f'{W}x{H}', '-r', str(FPS), '-i', 'pipe:0', '-c:v', 'libx264',
-                           '-pix_fmt', 'yuv420p', '-crf', '20', '-preset', 'medium',
-                           '-movflags', '+faststart', a.out], stdin=subprocess.PIPE)
-    last = None
-    for tau in taus:
-        last = frame(tau)
-        ff.stdin.write(last.tobytes())
-    last = frame(tmax + 1.0)
-    for _ in range(int(a.hold * FPS)):
-        ff.stdin.write(last.tobytes())
-    ff.stdin.close()
-    ff.wait()
-    print(f'{a.out}: {len(taus) / FPS + a.hold:.1f} s')
+    return frame
 
 
 if __name__ == '__main__':

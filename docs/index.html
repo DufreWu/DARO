@@ -119,10 +119,11 @@
     <div class="container is-max-desktop">
       <div class="content has-text-justified">
         <p>
-          Each clip compares DARO with a rule-based baseline on the same mission in Isaac Sim, covering changing
-          scene complexity, a fresh and an aged battery, and a tight energy budget. It shows the onboard RGB camera,
-          the emulated event camera (346&times;260, 40&nbsp;ms batches), the live status, and the speed,
-          CPU-frequency and QoS-violation tracks. Isaac Sim provides the rover motion and the camera; battery, power
+          Each clip compares DARO with four baselines (AS-MF, QoS-EPD, BA-EPD and BA-EPD+SOH) on the same mission
+          in Isaac Sim, covering changing scene complexity, a fresh and an aged battery, and a tight energy budget.
+          It shows the onboard RGB camera and the emulated event camera (346&times;260, 40&nbsp;ms batches) of the
+          DARO run, a live status table of all five methods, and their speed, CPU-frequency, battery-SOC and
+          QoS-violation tracks. Isaac Sim provides the rover motion and the camera; battery, power
           and throughput use the models of the paper. Select a scenario below.
         </p>
       </div>
@@ -132,26 +133,24 @@
       <div class="clip-viewer">
         <div class="buttons is-centered scenario-tabs" role="group" aria-label="Scenario">
           <button class="button is-small is-rounded is-dark" aria-pressed="true" data-clip="1_switch"
-            data-caption="Workload switching: the scene complexity changes along a 3&nbsp;km route (full charge, fresh battery). DARO (13.4&nbsp;min, QoS violated in 5.0% of the steps) versus BA-EPD+SOH (12.9&nbsp;min, 16.6%): the baseline is slightly faster but violates the perception QoS far more often.">Workload switching</button>
+            data-caption="Workload switching: the scene complexity changes along a 3&nbsp;km route (full charge, fresh battery). DARO completes in 13.4&nbsp;min with QoS violated in 5.0% of the steps. BA-EPD and BA-EPD+SOH are slightly faster (12.8 and 12.9&nbsp;min) but violate the QoS in 16.6% of the steps, QoS-EPD takes 15.3&nbsp;min (13.1%), and AS-MF keeps the QoS at 20.1&nbsp;min.">Workload switching</button>
           <button class="button is-small is-rounded" aria-pressed="false" data-clip="2a_fresh"
-            data-caption="Fresh battery (SOH 100%), 5&nbsp;km mission with an initial SOC of 19.4%. DARO completes in 25.7&nbsp;min versus 27.8&nbsp;min for the QoS-constrained energy-minimizing baseline (QoS-EPD).">Fresh battery</button>
+            data-caption="Fresh battery (SOH 100%), 5&nbsp;km mission with an initial SOC of 19.4%. BA-EPD and BA-EPD+SOH are fastest here (21.4&nbsp;min, final SOC 7.7%), DARO completes in 25.7&nbsp;min, QoS-EPD in 27.8&nbsp;min and AS-MF in 33.4&nbsp;min; all keep the 5% SOC reserve.">Fresh battery</button>
           <button class="button is-small is-rounded" aria-pressed="false" data-clip="2b_aged"
-            data-caption="Aged battery (SOH 80%), same mission and initial SOC. DARO completes in 26.7&nbsp;min versus 27.8&nbsp;min for QoS-EPD; both keep the 5% SOC reserve.">Aged battery</button>
+            data-caption="Aged battery (SOH 80%), same mission and initial SOC. With the same driving rule as before, BA-EPD (21.4&nbsp;min) now ends at 4.2% SOC and AS-MF (33.4&nbsp;min) at 3.2%, below the 5% reserve. Among the methods that keep the reserve, DARO is fastest (26.7&nbsp;min) ahead of BA-EPD+SOH (27.0&nbsp;min) and QoS-EPD (27.8&nbsp;min).">Aged battery</button>
           <button class="button is-small is-rounded" aria-pressed="false" data-clip="3_tight"
-            data-caption="Tight energy budget with an aged battery (SOH 80%): the initial charge only just suffices for energy-optimal driving over 5&nbsp;km. DARO completes in 23.8&nbsp;min versus 25.4&nbsp;min for BA-EPD+SOH, without reserve violations.">Tight budget</button>
+            data-caption="Tight energy budget with an aged battery (SOH 80%): the initial charge only just suffices for energy-optimal driving over 5&nbsp;km. BA-EPD (21.4&nbsp;min, 4.9% SOC) and AS-MF (33.4&nbsp;min, 3.0% SOC) end below the reserve. DARO completes in 23.8&nbsp;min, ahead of BA-EPD+SOH (25.4&nbsp;min) and QoS-EPD (26.7&nbsp;min), with the reserve kept.">Tight budget</button>
         </div>
         <video class="result-video" controls muted playsinline preload="metadata"
                poster="static/images/poster_1_switch.jpg" src="static/videos/1_switch.mp4"></video>
         <p class="video-caption">
-          Workload switching: the scene complexity changes along a 3&nbsp;km route (full charge, fresh battery). DARO
-          (13.4&nbsp;min, QoS violated in 5.0% of the steps) versus BA-EPD+SOH (12.9&nbsp;min, 16.6%): the baseline is
-          slightly faster but violates the perception QoS far more often.
+          Workload switching: the scene complexity changes along a 3&nbsp;km route (full charge, fresh battery). DARO completes in 13.4&nbsp;min with QoS violated in 5.0% of the steps. BA-EPD and BA-EPD+SOH are slightly faster (12.8 and 12.9&nbsp;min) but violate the QoS in 16.6% of the steps, QoS-EPD takes 15.3&nbsp;min (13.1%), and AS-MF keeps the QoS at 20.1&nbsp;min.
         </p>
       </div>
       <p class="video-caption">
         Single missions in Isaac Sim (software-in-the-loop, played back faster than real time); the statistical
         evaluation over 159 scenarios is reported in the paper.
-        <a href="static/videos/daro_supplementary.mp4">Full supplementary video</a> (7.5&nbsp;min, all scenarios).
+        <a href="static/videos/daro_supplementary.mp4">Full supplementary video</a> (9.5&nbsp;min, all scenarios).
       </p>
     </div>
   </div>

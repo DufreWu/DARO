@@ -1,0 +1,61 @@
+=== main
+183 scenarios x 11 policies x 10 seeds, 18 workers
+  20/183 scenarios (321 s)
+  40/183 scenarios (410 s)
+  60/183 scenarios (669 s)
+  80/183 scenarios (1011 s)
+  100/183 scenarios (1219 s)
+  120/183 scenarios (1461 s)
+  140/183 scenarios (1706 s)
+  160/183 scenarios (1891 s)
+  180/183 scenarios (2099 s)
+20130 episodes -> logs/tase_util/main/raw.jsonl (2124 s)
+## Return per family (mean [95% CI]); higher is better
+
+
+## Paired difference in return vs DA-Lag-RLS (w=16000) (mean [95% CI]); > 0 = better than DA-Lag-RLS (w=16000)
+
+
+## Short-term and long-term metrics (all scenarios)
+
+
+## Long term: ageing battery, same mission and charge (degradation family)
+
+
+## Charge-limited missions (tight family): R / reserve viol % by SOH x k
+
+
+## Long-term objective J = return - w * dSOH / (1 - SOH_EOL) (mean over all scenarios)
+
+=== oracle reference
+183 scenarios x 1 policies x 10 seeds, 18 workers
+  20/183 scenarios (95 s)
+  40/183 scenarios (129 s)
+  60/183 scenarios (206 s)
+  80/183 scenarios (283 s)
+  100/183 scenarios (350 s)
+  120/183 scenarios (419 s)
+  140/183 scenarios (486 s)
+  160/183 scenarios (549 s)
+  180/183 scenarios (599 s)
+/home/chenwu/Documents/Github/DARO/evaluation/benchmark.py:250: RuntimeWarning: Mean of empty slice
+  m = lambda k: float(np.nanmean([r[k] for r in by[n]]))
+1830 episodes -> logs/tase_util/oracle/raw.jsonl (604 s)
+## Return per family (mean [95% CI]); higher is better
+
+
+## Paired difference in return vs BA-EPD+SOH (mean [95% CI]); > 0 = better than BA-EPD+SOH
+
+
+## Short-term and long-term metrics (all scenarios)
+
+
+## Long term: ageing battery, same mission and charge (degradation family)
+
+
+## Charge-limited missions (tight family): R / reserve viol % by SOH x k
+
+
+## Long-term objective J = return - w * dSOH / (1 - SOH_EOL) (mean over all scenarios)
+
+STAGE_A_DONE

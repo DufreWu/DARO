@@ -1,0 +1,58 @@
+{
+ "DA-Lag-RLS (w=16000)": {
+  "step_mean_ms": 1.0032946031340593,
+  "step_median_ms": 0.8518185932189226,
+  "step_p95_ms": 2.955655101686716,
+  "step_p99_ms": 3.052349900826812,
+  "step_max_ms": 132.459478918463,
+  "plan_mean_ms": 2.181248089766999,
+  "plan_p99_ms": 2.2522051632404327,
+  "deadline_misses": 0,
+  "plans_per_step": 0.10036897472130633,
+  "n_steps": 25476,
+  "lam_changes_per_mission": 15.7,
+  "n_missions": 20
+ },
+ "Lag-RLS": {
+  "step_mean_ms": 0.9136215557647431,
+  "step_median_ms": 0.8439579978585243,
+  "step_p95_ms": 2.233017096295953,
+  "step_p99_ms": 2.3061953019350767,
+  "step_max_ms": 8.233392145484686,
+  "plan_mean_ms": 1.4108305359236915,
+  "plan_p99_ms": 1.5002224547788499,
+  "deadline_misses": 0,
+  "plans_per_step": 0.10029262035515292,
+  "n_steps": 24947,
+  "lam_changes_per_mission": 18.35,
+  "n_missions": 20
+ },
+ "BA-EPD+SOH": {
+  "step_mean_ms": 0.5520689879635348,
+  "step_median_ms": 0.5952510982751846,
+  "step_p95_ms": 0.9803097695112228,
+  "step_p99_ms": 1.0878563486039636,
+  "step_max_ms": 3.7600970827043056,
+  "plan_mean_ms": NaN,
+  "plan_p99_ms": NaN,
+  "deadline_misses": 0,
+  "plans_per_step": 0.0,
+  "n_steps": 24827,
+  "lam_changes_per_mission": 0.0,
+  "n_missions": 20
+ },
+ "DARO Tp=1": {
+  "step_mean_ms": 2.85207912452846,
+  "step_median_ms": 2.905163913965225,
+  "step_p95_ms": 3.025160450488329,
+  "step_p99_ms": 3.090593386441469,
+  "step_max_ms": 10.571837890893221,
+  "plan_mean_ms": 2.080769162755927,
+  "plan_p99_ms": 2.202086504548788,
+  "deadline_misses": 0,
+  "plans_per_step": 1.0,
+  "n_steps": 25537,
+  "lam_changes_per_mission": 86.75,
+  "n_missions": 20
+ }
+}

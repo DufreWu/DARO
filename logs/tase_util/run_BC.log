@@ -1,0 +1,332 @@
+=== B: ablation 02:24:42
+183 scenarios x 17 policies x 10 seeds, 18 workers
+  20/183 scenarios (735 s)
+  40/183 scenarios (968 s)
+  60/183 scenarios (1531 s)
+  80/183 scenarios (2153 s)
+  100/183 scenarios (2650 s)
+  120/183 scenarios (3223 s)
+  140/183 scenarios (3755 s)
+  160/183 scenarios (4124 s)
+  180/183 scenarios (4561 s)
+31110 episodes -> logs/tase_util/ablation/raw.jsonl (4603 s)
+## Return per family (mean [95% CI]); higher is better
+
+
+## Paired difference in return vs DA-Lag-RLS (w=16000) (mean [95% CI]); > 0 = better than DA-Lag-RLS (w=16000)
+
+
+## Short-term and long-term metrics (all scenarios)
+
+
+## Long term: ageing battery, same mission and charge (degradation family)
+
+
+## Charge-limited missions (tight family): R / reserve viol % by SOH x k
+
+
+## Long-term objective J = return - w * dSOH / (1 - SOH_EOL) (mean over all scenarios)
+
+=== B: soc0 error (BMS initial SOC ~ U(+-2%)) 03:41:27
+183 scenarios x 5 policies x 10 seeds, 18 workers
+overrides: {'bms_soc0_err': 0.02}
+  20/183 scenarios (197 s)
+  40/183 scenarios (269 s)
+  60/183 scenarios (425 s)
+  80/183 scenarios (590 s)
+  100/183 scenarios (728 s)
+  120/183 scenarios (880 s)
+  140/183 scenarios (1019 s)
+  160/183 scenarios (1121 s)
+  180/183 scenarios (1237 s)
+9150 episodes -> logs/tase_util/soc0err/raw.jsonl (1240 s)
+## Return per family (mean [95% CI]); higher is better
+
+
+## Paired difference in return vs DA-Lag-RLS (w=16000) (mean [95% CI]); > 0 = better than DA-Lag-RLS (w=16000)
+
+
+## Short-term and long-term metrics (all scenarios)
+
+
+## Long term: ageing battery, same mission and charge (degradation family)
+
+
+## Charge-limited missions (tight family): R / reserve viol % by SOH x k
+
+
+## Long-term objective J = return - w * dSOH / (1 - SOH_EOL) (mean over all scenarios)
+
+=== B: aged battery, full charge 04:02:08
+=== B: SOH estimator robustness 04:08:27
+=== C: planner period 04:08:43
+183 scenarios x 8 policies x 10 seeds, 18 workers
+  20/183 scenarios (458 s)
+  40/183 scenarios (616 s)
+  60/183 scenarios (993 s)
+  80/183 scenarios (1382 s)
+  100/183 scenarios (1705 s)
+  120/183 scenarios (2052 s)
+  140/183 scenarios (2362 s)
+  160/183 scenarios (2613 s)
+  180/183 scenarios (2908 s)
+14640 episodes -> logs/tase_util/tp/raw.jsonl (2928 s)
+## Return per family (mean [95% CI]); higher is better
+
+
+## Paired difference in return vs DA-Lag-RLS (w=16000) (mean [95% CI]); > 0 = better than DA-Lag-RLS (w=16000)
+
+
+## Short-term and long-term metrics (all scenarios)
+
+
+## Long term: ageing battery, same mission and charge (degradation family)
+
+
+## Charge-limited missions (tight family): R / reserve viol % by SOH x k
+
+
+## Long-term objective J = return - w * dSOH / (1 - SOH_EOL) (mean over all scenarios)
+
+=== C: weights wT_x0.5: w_time=0.5 04:57:32
+183 scenarios x 5 policies x 10 seeds, 18 workers
+overrides: {'w_time': 0.5}
+  20/183 scenarios (120 s)
+  40/183 scenarios (151 s)
+  60/183 scenarios (243 s)
+  80/183 scenarios (322 s)
+  100/183 scenarios (401 s)
+  120/183 scenarios (481 s)
+  140/183 scenarios (566 s)
+  160/183 scenarios (632 s)
+  180/183 scenarios (698 s)
+9150 episodes -> logs/tase_util/weights/wT_x0.5/raw.jsonl (700 s)
+## Return per family (mean [95% CI]); higher is better
+
+
+## Paired difference in return vs DA-Lag-RLS (w=16000) (mean [95% CI]); > 0 = better than DA-Lag-RLS (w=16000)
+
+
+## Short-term and long-term metrics (all scenarios)
+
+
+## Long term: ageing battery, same mission and charge (degradation family)
+
+
+## Charge-limited missions (tight family): R / reserve viol % by SOH x k
+
+
+## Long-term objective J = return - w * dSOH / (1 - SOH_EOL) (mean over all scenarios)
+
+=== C: weights wT_x2: w_time=2.0 05:09:12
+183 scenarios x 5 policies x 10 seeds, 18 workers
+overrides: {'w_time': 2.0}
+  20/183 scenarios (109 s)
+  40/183 scenarios (146 s)
+  60/183 scenarios (226 s)
+  80/183 scenarios (305 s)
+  100/183 scenarios (380 s)
+  120/183 scenarios (458 s)
+  140/183 scenarios (532 s)
+  160/183 scenarios (597 s)
+  180/183 scenarios (655 s)
+9150 episodes -> logs/tase_util/weights/wT_x2/raw.jsonl (665 s)
+## Return per family (mean [95% CI]); higher is better
+
+
+## Paired difference in return vs DA-Lag-RLS (w=16000) (mean [95% CI]); > 0 = better than DA-Lag-RLS (w=16000)
+
+
+## Short-term and long-term metrics (all scenarios)
+
+
+## Long term: ageing battery, same mission and charge (degradation family)
+
+
+## Charge-limited missions (tight family): R / reserve viol % by SOH x k
+
+
+## Long-term objective J = return - w * dSOH / (1 - SOH_EOL) (mean over all scenarios)
+
+=== C: weights wE_x0.5: w_energy=0.2868068833652007 05:20:18
+183 scenarios x 5 policies x 10 seeds, 18 workers
+overrides: {'w_energy': 0.2868068833652007}
+  20/183 scenarios (107 s)
+  40/183 scenarios (146 s)
+  60/183 scenarios (226 s)
+  80/183 scenarios (308 s)
+  100/183 scenarios (384 s)
+  120/183 scenarios (464 s)
+  140/183 scenarios (539 s)
+  160/183 scenarios (612 s)
+  180/183 scenarios (679 s)
+9150 episodes -> logs/tase_util/weights/wE_x0.5/raw.jsonl (680 s)
+## Return per family (mean [95% CI]); higher is better
+
+
+## Paired difference in return vs DA-Lag-RLS (w=16000) (mean [95% CI]); > 0 = better than DA-Lag-RLS (w=16000)
+
+
+## Short-term and long-term metrics (all scenarios)
+
+
+## Long term: ageing battery, same mission and charge (degradation family)
+
+
+## Charge-limited missions (tight family): R / reserve viol % by SOH x k
+
+
+## Long-term objective J = return - w * dSOH / (1 - SOH_EOL) (mean over all scenarios)
+
+=== C: weights wE_x2: w_energy=1.1472275334608029 05:31:39
+183 scenarios x 5 policies x 10 seeds, 18 workers
+overrides: {'w_energy': 1.1472275334608029}
+  20/183 scenarios (109 s)
+  40/183 scenarios (153 s)
+  60/183 scenarios (239 s)
+  80/183 scenarios (321 s)
+  100/183 scenarios (398 s)
+  120/183 scenarios (482 s)
+  140/183 scenarios (557 s)
+  160/183 scenarios (621 s)
+  180/183 scenarios (691 s)
+9150 episodes -> logs/tase_util/weights/wE_x2/raw.jsonl (695 s)
+## Return per family (mean [95% CI]); higher is better
+
+
+## Paired difference in return vs DA-Lag-RLS (w=16000) (mean [95% CI]); > 0 = better than DA-Lag-RLS (w=16000)
+
+
+## Short-term and long-term metrics (all scenarios)
+
+
+## Long term: ageing battery, same mission and charge (degradation family)
+
+
+## Charge-limited missions (tight family): R / reserve viol % by SOH x k
+
+
+## Long-term objective J = return - w * dSOH / (1 - SOH_EOL) (mean over all scenarios)
+
+=== C: weights wQ_x0.5: w_qos=1.5 05:43:15
+183 scenarios x 5 policies x 10 seeds, 18 workers
+overrides: {'w_qos': 1.5}
+  20/183 scenarios (112 s)
+  40/183 scenarios (143 s)
+  60/183 scenarios (229 s)
+  80/183 scenarios (319 s)
+  100/183 scenarios (384 s)
+  120/183 scenarios (461 s)
+  140/183 scenarios (542 s)
+  160/183 scenarios (611 s)
+  180/183 scenarios (676 s)
+9150 episodes -> logs/tase_util/weights/wQ_x0.5/raw.jsonl (680 s)
+## Return per family (mean [95% CI]); higher is better
+
+
+## Paired difference in return vs DA-Lag-RLS (w=16000) (mean [95% CI]); > 0 = better than DA-Lag-RLS (w=16000)
+
+
+## Short-term and long-term metrics (all scenarios)
+
+
+## Long term: ageing battery, same mission and charge (degradation family)
+
+
+## Charge-limited missions (tight family): R / reserve viol % by SOH x k
+
+
+## Long-term objective J = return - w * dSOH / (1 - SOH_EOL) (mean over all scenarios)
+
+=== C: weights wQ_x2: w_qos=6.0 05:54:36
+183 scenarios x 5 policies x 10 seeds, 18 workers
+overrides: {'w_qos': 6.0}
+  20/183 scenarios (105 s)
+  40/183 scenarios (157 s)
+  60/183 scenarios (240 s)
+  80/183 scenarios (324 s)
+  100/183 scenarios (395 s)
+  120/183 scenarios (484 s)
+  140/183 scenarios (557 s)
+  160/183 scenarios (621 s)
+  180/183 scenarios (686 s)
+9150 episodes -> logs/tase_util/weights/wQ_x2/raw.jsonl (692 s)
+## Return per family (mean [95% CI]); higher is better
+
+
+## Paired difference in return vs DA-Lag-RLS (w=16000) (mean [95% CI]); > 0 = better than DA-Lag-RLS (w=16000)
+
+
+## Short-term and long-term metrics (all scenarios)
+
+
+## Long term: ageing battery, same mission and charge (degradation family)
+
+
+## Charge-limited missions (tight family): R / reserve viol % by SOH x k
+
+
+## Long-term objective J = return - w * dSOH / (1 - SOH_EOL) (mean over all scenarios)
+
+=== C: weights wR_x0.5: w_reserve=2.5 06:06:09
+183 scenarios x 5 policies x 10 seeds, 18 workers
+overrides: {'w_reserve': 2.5}
+  20/183 scenarios (112 s)
+  40/183 scenarios (152 s)
+  60/183 scenarios (233 s)
+  80/183 scenarios (314 s)
+  100/183 scenarios (393 s)
+  120/183 scenarios (477 s)
+  140/183 scenarios (549 s)
+  160/183 scenarios (610 s)
+  180/183 scenarios (677 s)
+9150 episodes -> logs/tase_util/weights/wR_x0.5/raw.jsonl (682 s)
+## Return per family (mean [95% CI]); higher is better
+
+
+## Paired difference in return vs DA-Lag-RLS (w=16000) (mean [95% CI]); > 0 = better than DA-Lag-RLS (w=16000)
+
+
+## Short-term and long-term metrics (all scenarios)
+
+
+## Long term: ageing battery, same mission and charge (degradation family)
+
+
+## Charge-limited missions (tight family): R / reserve viol % by SOH x k
+
+
+## Long-term objective J = return - w * dSOH / (1 - SOH_EOL) (mean over all scenarios)
+
+=== C: weights wR_x2: w_reserve=10.0 06:17:32
+183 scenarios x 5 policies x 10 seeds, 18 workers
+overrides: {'w_reserve': 10.0}
+  20/183 scenarios (113 s)
+  40/183 scenarios (151 s)
+  60/183 scenarios (239 s)
+  80/183 scenarios (323 s)
+  100/183 scenarios (405 s)
+  120/183 scenarios (483 s)
+  140/183 scenarios (559 s)
+  160/183 scenarios (621 s)
+  180/183 scenarios (687 s)
+9150 episodes -> logs/tase_util/weights/wR_x2/raw.jsonl (691 s)
+## Return per family (mean [95% CI]); higher is better
+
+
+## Paired difference in return vs DA-Lag-RLS (w=16000) (mean [95% CI]); > 0 = better than DA-Lag-RLS (w=16000)
+
+
+## Short-term and long-term metrics (all scenarios)
+
+
+## Long term: ageing battery, same mission and charge (degradation family)
+
+
+## Charge-limited missions (tight family): R / reserve viol % by SOH x k
+
+
+## Long-term objective J = return - w * dSOH / (1 - SOH_EOL) (mean over all scenarios)
+
+=== C: decision timing (single process, idle machine) 06:29:04
+STAGE_BC_DONE 06:31:32
