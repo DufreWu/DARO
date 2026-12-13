@@ -7,7 +7,10 @@ differ. They are selected by the `plant_model` config section, which is given to
 only, never to a controller:
 
   plant_model:
-    battery_backend: nominal_ecm | lipo_ocv_ecm    # OCV(SOC, SOH) of held-out LiPo cells
+    battery_backend: nominal_ecm | lipo_ocv_ecm | independent_ecm
+                                  # lipo_ocv_ecm: pseudo-OCV of cells 3/5 (legacy variant)
+                                  # independent_ecm: rested OCV + 2RC of LiPo cells 3-4
+                                  #   (battery_model/rested_ocv.py), never used by a controller
     battery_r_scale: 1.0          # L2: multiplies the plant's R0 (on top of cell variation)
     battery_capacity_scale: 1.0   # L2: true capacity Q_n x scale (BMS keeps rated Q_n)
     throughput: fit | table       # table = piecewise-linear lookup of the digitised data
@@ -16,11 +19,19 @@ only, never to a controller:
     motor_scale: 1.0              # L2: multiplies the motor power
     motor_const_w: 0.0            # L2: unmodelled constant load [W] (e.g. drivetrain losses)
     motor_turn_w_per_radps: 0.0   # L2: unmodelled turning load [W per rad/s of |yaw rate|]
+    compute_platform: tx2 | orin_nx   # orin_nx: measured Orin NX APP-OP tables (cosim/orin_compute.py);
+                                  # replaces throughput / compute_power / compute_power_scale lookups
+    orin_mapping: cpu | gpu       # APP-OP optical flow on the CPU, or on the GPU (launch-file mapping)
+    app_dt: missing | tx2_fit     # APP-DT has no measurement: QoS on APP-OP only, or the old TX2 fit
 
 Labels:
+  independent_ecm  L3 cross-data battery: OCV and resistances from cells 3-4, the controllers'
+                corrected nominal from cells 1-2, validation on cell 5 (cell level only);
   lipo_ocv_ecm  L3 cross-data for the OCV only (held-out cells 3/5, pseudo-OCV; same 2RC
                 structure, same R/tau data as the controller's ECM);
   table         L3 cross-model, SAME digitised data (different functional form only);
+  orin_nx       L4 for APP-OP on the Orin NX (measured, recordings disjoint from the
+                controllers' Orin nominal fit); APP-DT not available;
   the rest      L2 perturbations (artificial, no hardware data behind the magnitudes).
 """
 
@@ -34,14 +45,16 @@ from typing import Optional
 
 import numpy as np
 
-from envs.robot_env import ECMBattery, CPU_FREQ_GHZ, THR_C_REF, THR_MIN  # noqa: F401
+from envs.robot_env import ECMBattery, ECMParams, CPU_FREQ_GHZ, THR_C_REF, THR_MIN  # noqa: F401
 
 DATA = Path(__file__).resolve().parent / 'data'
+INDEPENDENT_BATTERY = DATA / 'battery_plant_independent.json'
 
 DEFAULT_PLANT_MODEL = dict(battery_backend='nominal_ecm', battery_r_scale=1.0,
                            battery_capacity_scale=1.0, throughput='fit', compute_power=None,
                            compute_power_scale=1.0, motor_scale=1.0, motor_const_w=0.0,
-                           motor_turn_w_per_radps=0.0)
+                           motor_turn_w_per_radps=0.0, compute_platform='tx2', orin_mapping='cpu',
+                           app_dt='missing')
 
 
 def normalize(pm: Optional[dict]) -> dict:
@@ -51,10 +64,14 @@ def normalize(pm: Optional[dict]) -> dict:
     if unknown:
         raise ValueError(f'unknown plant_model keys {sorted(unknown)}; use {sorted(out)}')
     out.update(pm)
-    if out['battery_backend'] not in ('nominal_ecm', 'lipo_ocv_ecm'):
+    if out['battery_backend'] not in ('nominal_ecm', 'lipo_ocv_ecm', 'independent_ecm'):
         raise ValueError(f"battery_backend {out['battery_backend']!r}")
     if out['throughput'] not in ('fit', 'table'):
         raise ValueError(f"throughput {out['throughput']!r}")
+    if out['compute_platform'] not in ('tx2', 'orin_nx'):
+        raise ValueError(f"compute_platform {out['compute_platform']!r}")
+    if out['orin_mapping'] not in ('cpu', 'gpu') or out['app_dt'] not in ('missing', 'tx2_fit'):
+        raise ValueError(f"orin_mapping {out['orin_mapping']!r} / app_dt {out['app_dt']!r}")
     if out['compute_power'] not in (None, 'util', 'measured'):
         raise ValueError(f"compute_power {out['compute_power']!r}")
     return out
@@ -71,7 +88,7 @@ class OcvTable:
         self.soc = np.asarray(d['soc_grid'], float)
         self.soh = np.asarray(d['soh_nodes'], float)[::-1]          # ascending
         self.v = np.asarray(d['ocv_pack_v'], float)[::-1]
-        self.source = d['source']
+        self.source = d.get('source') or d.get('description', str(path))
 
     def __call__(self, soc: float, soh: float) -> float:
         s = float(np.clip(soc, 0.0, 1.0))
@@ -97,6 +114,14 @@ def swap_battery(old: ECMBattery, pm: dict) -> ECMBattery:
         nb = LipoOcvECMBattery.__new__(LipoOcvECMBattery)
         nb.__dict__.update(old.__dict__)
         nb.table = OcvTable()
+    elif pm['battery_backend'] == 'independent_ecm':
+        nb = LipoOcvECMBattery.__new__(LipoOcvECMBattery)
+        nb.__dict__.update(old.__dict__)
+        nb.table = OcvTable(INDEPENDENT_BATTERY)
+        r = old.robot
+        nb.ecm = ECMParams.from_pulse_json(INDEPENDENT_BATTERY, pack_v_nom=r.V_nom,
+                                           pack_capacity_ah=r.Q_n / 3600.0, cell_json=INDEPENDENT_BATTERY,
+                                           voltage_min=old.ecm.voltage_min, current_max=old.ecm.current_max)
     else:
         nb = old
     nb.r0_scale *= float(pm['battery_r_scale'])

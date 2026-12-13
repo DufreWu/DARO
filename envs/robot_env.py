@@ -32,6 +32,34 @@ DEFAULT_FIT_PATH = Path(__file__).resolve().parent / 'lipo_fit_parameters.json'
 # Time-domain 2RC (battery_model/fit_pulse_rc.py: 1C pulses, slow polarisation, data-fitted ageing).
 PULSE_FIT_PATH = Path(__file__).resolve().parent / 'pulse_rc_fit.json'
 ECM_MODEL = 'timedomain'   # 'timedomain' (default) | 'eis' (ms-scale EIS 2RC, legacy)
+# Nominal battery model (OCV and 2RC resistances) of the controllers and of the default plant:
+#   'legacy'    (default, reproduces all earlier results) _voc = fit of a LOADED 4S discharge
+#               curve of another battery + PULSE_FIT_PATH resistances (identified against the
+#               pseudo-OCV of cells 1-2): the IR drop is counted twice.
+#   'corrected' rested OCV of LiPo cells 1-2 (battery_model/rested_ocv.py) + 2RC resistances of
+#               the same cells re-identified against that OCV.
+# Select with set_battery_nominal() before building environments / controllers, or with the
+# DARO_BATTERY_NOMINAL environment variable.
+CORRECTED_NOMINAL_PATH = Path(__file__).resolve().parent / 'battery_nominal_corrected.json'
+BATTERY_NOMINAL = os.environ.get('DARO_BATTERY_NOMINAL', 'legacy')
+_OCV_TABLE = None          # (soc_grid, soh_nodes descending, ocv_pack[soh, soc]) for 'corrected'
+
+
+def set_battery_nominal(name: str) -> None:
+    """Switch the nominal battery model ('legacy' | 'corrected') for this process."""
+    global BATTERY_NOMINAL, _OCV_TABLE
+    if name not in ('legacy', 'corrected'):
+        raise ValueError(f'unknown battery nominal model {name!r}')
+    BATTERY_NOMINAL, _OCV_TABLE = name, None
+
+
+def _ocv_table():
+    global _OCV_TABLE
+    if _OCV_TABLE is None:
+        d = json.loads(CORRECTED_NOMINAL_PATH.read_text())
+        _OCV_TABLE = (np.asarray(d['soc_grid'], float), np.asarray(d['soh_nodes'], float),
+                      np.asarray(d['ocv_pack_v'], float))
+    return _OCV_TABLE
 _ECM_KEYS = ('R0', 'R1', 'R2', 'C1', 'C2')
 
 
@@ -124,6 +152,8 @@ class ECMParams:
         """ECM_MODEL fit when available ('timedomain' pulse fit or 'eis' fit), else constant fallback."""
         r = robot or RobotParams()
         kw = dict(pack_v_nom=r.V_nom, pack_capacity_ah=r.Q_n / 3600.0)
+        if BATTERY_NOMINAL == 'corrected':
+            return cls.from_pulse_json(CORRECTED_NOMINAL_PATH, **kw, **overrides)
         if ECM_MODEL == 'timedomain' and PULSE_FIT_PATH.exists():
             return cls.from_pulse_json(PULSE_FIT_PATH, **kw, **overrides)
         if DEFAULT_FIT_PATH.exists():
@@ -355,6 +385,18 @@ def _voc_curve(soc: float, coeff) -> float:
 
 
 def _voc(soc: float, soh: float = 1.0, V_nom: float = 14.8) -> float:
+    """Nominal 4S OCV(SOC, SOH) of the selected BATTERY_NOMINAL model."""
+    if BATTERY_NOMINAL == 'legacy':
+        return _voc_legacy(soc, soh, V_nom)
+    grid, nodes, table = _ocv_table()
+    s = float(np.clip(soc, 0.0, 1.0))
+    h = float(np.clip(soh, nodes[-1], nodes[0]))
+    j = int(np.clip(np.searchsorted(-nodes, -h), 1, len(nodes) - 1))
+    w = (nodes[j - 1] - h) / (nodes[j - 1] - nodes[j])
+    return float((1.0 - w) * np.interp(s, grid, table[j - 1]) + w * np.interp(s, grid, table[j]))
+
+
+def _voc_legacy(soc: float, soh: float = 1.0, V_nom: float = 14.8) -> float:
     """4S open-circuit voltage OCV(SOC, SOH) from the fitted discharge curves.
 
     SOH interpolates linearly between the fresh (SOH = 1) and aged
@@ -510,6 +552,31 @@ def fit_compute_power(qos_ref: float = 25.0, dynamic_w: float = 1.5):
     th, *_ = np.linalg.lstsq(X, pw - dynamic_w * (f / 2.0) ** 3, rcond=None)
     r = pw - dynamic_w * (f / 2.0) ** 3 - X @ th
     return float(th[0]), float(th[1]), cap, float(np.sqrt(np.mean(r ** 2))), float(np.abs(r).max())
+
+
+# Platform nominal parameters of the controllers' computing model (functional forms unchanged):
+#   'tx2'     (default) the fitted TX2 parameters above;
+#   'orin_nx' THR_A..THR_R, COMP_P0_W, COMP_K_U_W_PER_GHZ re-fitted to Orin NX measurements of
+#             APP-OP (ros2_isaacsim/cosim/analysis/orin_tables.py, controller-calibration
+#             recordings only), stored in envs/orin_nx_nominal.json.
+ORIN_NOMINAL_PATH = Path(__file__).resolve().parent / 'orin_nx_nominal.json'
+PLATFORM_NOMINAL = 'tx2'
+_PLATFORM_KEYS = ('THR_A', 'THR_B', 'THR_P', 'THR_G', 'THR_D', 'THR_R', 'COMP_P0_W', 'COMP_K_U_W_PER_GHZ')
+_PLATFORM_TX2 = {k: globals()[k] for k in _PLATFORM_KEYS}
+
+
+def set_platform_nominal(name: str = 'tx2', path=None) -> None:
+    """Select the controllers' computing-model parameters for this process ('tx2' | 'orin_nx')."""
+    global PLATFORM_NOMINAL
+    if name == 'tx2':
+        vals = _PLATFORM_TX2
+    elif name == 'orin_nx':
+        vals = json.loads(Path(path or ORIN_NOMINAL_PATH).read_text())['params']
+    else:
+        raise ValueError(f'unknown platform {name!r}')
+    for k in _PLATFORM_KEYS:
+        globals()[k] = float(vals[k])
+    PLATFORM_NOMINAL = name
 
 
 def util_compute_power(speed, freq_ghz, complexity, p: 'RobotParams'):

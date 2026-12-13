@@ -365,12 +365,64 @@ def test_plant_variants():
           and env.plant.robot.compute_model == 'measured')
 
 
+def test_corrected_battery_and_orin():
+    print('test_corrected_battery_and_orin')
+    import envs.robot_env as re_
+    from cosim import plant_variants as pv
+    # default stays legacy; switching changes _voc and the ECM, switching back restores both
+    v_leg, r_leg = re_._voc(0.6, 0.9), ECMParams.default().values(0.5)[0]
+    re_.set_battery_nominal('corrected')
+    try:
+        v_cor, r_cor = re_._voc(0.6, 0.9), ECMParams.default().values(0.5)[0]
+    finally:
+        re_.set_battery_nominal('legacy')
+    check('battery nominal default legacy, corrected differs, switch reversible',
+          re_._voc(0.6, 0.9) == v_leg and ECMParams.default().values(0.5)[0] == r_leg and v_cor > v_leg + 0.3,
+          f'_voc(0.6,0.9) legacy {v_leg:.3f} V, corrected {v_cor:.3f} V')
+    # independent plant battery: different cells (3-4) from the controllers' nominal (1-2)
+    import json as _json
+    dn = _json.loads(re_.CORRECTED_NOMINAL_PATH.read_text())
+    di = _json.loads(pv.INDEPENDENT_BATTERY.read_text())
+    check('independent battery uses cells disjoint from the nominal',
+          set(dn.get('cells', [1, 2])).isdisjoint(di.get('cells', [3, 4])) and dn['ocv_pack_v'] != di['ocv_pack_v'])
+    m = _measure(3.0, motor=(8.0, 8.4))
+    pl = CoSimPlant(plant_config(), 0.8, 0.9, 1e4, None, dict(battery_backend='independent_ecm'))
+    pl.reset(0)
+    b = pl.env.battery
+    info = pl.step(m, 2.0352)[4]
+    check('independent_ecm: state carried, pack voltage plausible',
+          abs(b.soc - 0.8) < 1e-3 and abs(b.soh - 0.9) < 1e-12 and 13.0 < info['voltage_v'] < 17.0,
+          f"V {info['voltage_v']:.2f}")
+    # Orin computing plant: table lookup, no extrapolation beyond measured N, flags set
+    from cosim.orin_compute import OrinComputeModel, OrinTable, TABLES
+    if not Path(TABLES['cpu']).exists():
+        check('Orin table present', False, str(TABLES['cpu']))
+        return
+    t = OrinTable(TABLES['cpu'])
+    k0 = int(t.khz[0])
+    nd = t.nodes[k0]
+    check('Orin table reproduces its nodes', all(abs(t(n, k0)['q_op'] - q) < 1e-9 for n, q in zip(nd['n'], nd['q_op'])
+                                                 if t.n_min <= n <= t.n_max))
+    big = t(10 * t.n_max, t.khz[-1])
+    check('Orin table held (not extrapolated) beyond measured N',
+          big['n_beyond_measured'] and abs(big['q_op'] - t(t.n_max, t.khz[-1])['q_op']) < 1e-9)
+    check('Orin q_op increases with frequency at mid N',
+          t(0.5 * (t.n_min + t.n_max), t.khz[-1])['q_op'] > t(0.5 * (t.n_min + t.n_max), t.khz[0])['q_op'])
+    pl = CoSimPlant(plant_config(), 0.8, 0.9, 1e4, None, dict(compute_platform='orin_nx'))
+    pl.reset(0)
+    info = pl.step(m, 2.0352)[4]
+    check('orin_nx plant: extra fields, APP-DT flagged missing',
+          info.get('compute_platform') == 'orin_nx_cpu' and info.get('app_dt_missing') is True
+          and info.get('orin_khz') == 1984000, f"P_compute keys ok, khz {info.get('orin_khz')}")
+
+
 if __name__ == '__main__':
     t0 = time.time()
     for fn in (test_clock, test_batcher_60hz_40ms, test_compute_model_equivalence,
                test_battery_energy_consistency, test_soh_levels, test_infeasible_power,
                test_ground_truth_isolation, test_reset_and_wall_clock_independence,
-               test_backward_compat_robotenv, test_daro_controller_smoke, test_plant_variants):
+               test_backward_compat_robotenv, test_daro_controller_smoke, test_plant_variants,
+               test_corrected_battery_and_orin):
         fn()
     n_fail = sum(1 for _n, ok, _d in RESULTS if not ok)
     print(f'\n{len(RESULTS) - n_fail}/{len(RESULTS)} checks passed in {time.time() - t0:.1f} s')

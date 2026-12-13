@@ -113,9 +113,19 @@ the model of the plant AND of the controllers).
 
 Plant-only model variants (`plant_model:`, also per episode; never passed to a controller):
 
+Defaults of `run_cosim.py` (since the Orin NX / battery revision): `plant_model: {compute_platform:
+orin_nx, battery_backend: independent_ecm}`, `battery.nominal: corrected`, `computing.controller_nominal:
+orin_nx`. To reproduce the earlier (TX2, legacy OCV) setting: `--set plant_model.compute_platform=tx2
+--set plant_model.battery_backend=nominal_ecm --set battery.nominal=legacy --set computing.controller_nominal=tx2`.
+`DaroCoSimEnv` used directly keeps the TX2 / legacy defaults.
+
 ```yaml
 plant_model:
-  battery_backend: nominal_ecm      # or lipo_ocv_ecm: OCV(SOC, SOH) of held-out LiPo cells 3/5
+  compute_platform: tx2             # or orin_nx: Orin NX APP-OP lookup table (ORIN_NX_PROFILING_REPORT.md)
+  orin_mapping: cpu                 # or gpu: optical flow on the GPU (deployment mapping, not validated)
+  app_dt: missing                   # APP-DT code unavailable: q_DT = q_OP, flagged; or tx2_fit
+  battery_backend: nominal_ecm      # or independent_ecm: rested OCV + 2RC of cells 3/4 (BATTERY_MODEL_VALIDATION_REPORT.md)
+                                    # or lipo_ocv_ecm: pseudo-OCV of cells 3/5 (old variant)
   battery_r_scale: 1.0              # L2 perturbations ...
   battery_capacity_scale: 1.0
   throughput: fit                   # or table: lookup of the digitised throughput data
@@ -126,7 +136,9 @@ plant_model:
   motor_turn_w_per_radps: 0.0       # unmodelled turning load [W per rad/s]
 ```
 
-Validation levels and what each variant does and does not show: `MODEL_INDEPENDENCE_REPORT.md`.
+Validation levels and what each variant does and does not show: `MODEL_INDEPENDENCE_REPORT.md`;
+Orin NX profiling: `ORIN_NX_PROFILING_REPORT.md`; battery OCV correction and SOH re-validation:
+`BATTERY_MODEL_VALIDATION_REPORT.md`; open issues: `KNOWN_ISSUES.md`.
 
 ## Outputs
 

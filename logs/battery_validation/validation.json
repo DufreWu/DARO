@@ -1,0 +1,266 @@
+{
+ "validation_cell": [
+  5
+ ],
+ "models": {
+  "original": {
+   "pulse": {
+    "n_pulses": 109,
+    "n_excluded_flagged": 5,
+    "mae_mv": 174.11216250550999,
+    "rmse_mv": 194.81899333507275,
+    "bias_mv": -174.11216250550999,
+    "p95_abs_mv": 377.48333424906815
+   },
+   "discharge": {
+    "n_cycles": 13,
+    "mae_mv": 158.9108584844699,
+    "rmse_mv": 178.220061066549,
+    "bias_mv": -158.9108584844699
+   },
+   "capacity_to_cutoff": {
+    "mean_rel_err": -0.0246649673991773,
+    "max_abs_rel_err": 0.04721614324021073
+   },
+   "energy_to_cutoff": {
+    "mean_rel_err": -0.06481640403255784,
+    "max_abs_rel_err": 0.0883319814656579
+   },
+   "rated_capacity": {
+    "mean_rel_err": -0.014274729915681171,
+    "note": "nominal cell capacity of the parameter set x measured SOH vs measured capacity"
+   },
+   "soc_from_rested_ocv": {
+    "n": 121,
+    "mae": 0.27318694689922046,
+    "bias": 0.27318694689922046,
+    "max_abs": 0.643941427976708
+   }
+  },
+  "corrected": {
+   "pulse": {
+    "n_pulses": 109,
+    "n_excluded_flagged": 5,
+    "mae_mv": 30.13899478840761,
+    "rmse_mv": 35.19152294686216,
+    "bias_mv": -30.119862417515915,
+    "p95_abs_mv": 57.43077046253705
+   },
+   "discharge": {
+    "n_cycles": 13,
+    "mae_mv": 20.920349731986025,
+    "rmse_mv": 28.55047277421234,
+    "bias_mv": -15.524730586700214
+   },
+   "capacity_to_cutoff": {
+    "mean_rel_err": 0.007185933917082768,
+    "max_abs_rel_err": 0.02538945668679682
+   },
+   "energy_to_cutoff": {
+    "mean_rel_err": 0.0014826611667158212,
+    "max_abs_rel_err": 0.03332871700419915
+   },
+   "rated_capacity": {
+    "mean_rel_err": -0.02985795213194215,
+    "note": "nominal cell capacity of the parameter set x measured SOH vs measured capacity"
+   },
+   "soc_from_rested_ocv": {
+    "n": 121,
+    "mae": 0.016806690291134557,
+    "bias": 0.014462296813721994,
+    "max_abs": 0.05841161796417993
+   }
+  },
+  "independent_plant": {
+   "pulse": {
+    "n_pulses": 109,
+    "n_excluded_flagged": 5,
+    "mae_mv": 12.047619668614395,
+    "rmse_mv": 14.209072638010612,
+    "bias_mv": -11.598660079937194,
+    "p95_abs_mv": 25.42477814720805
+   },
+   "discharge": {
+    "n_cycles": 13,
+    "mae_mv": 13.164338948772748,
+    "rmse_mv": 22.029200567630866,
+    "bias_mv": 7.2189288387875985
+   },
+   "capacity_to_cutoff": {
+    "mean_rel_err": 0.013596918329241378,
+    "max_abs_rel_err": 0.021463816094696275
+   },
+   "energy_to_cutoff": {
+    "mean_rel_err": 0.013562530148857879,
+    "max_abs_rel_err": 0.021576203808772565
+   },
+   "rated_capacity": {
+    "mean_rel_err": -0.011642225478990631,
+    "note": "nominal cell capacity of the parameter set x measured SOH vs measured capacity"
+   },
+   "soc_from_rested_ocv": {
+    "n": 121,
+    "mae": 0.00989326793149983,
+    "bias": 0.007598994144446154,
+    "max_abs": 0.04833530288902088
+   }
+  }
+ },
+ "ocv_vs_rested_points": {
+  "corrected": {
+   "pseudo_ocv": {
+    "mean_mv": 4.5994516220041985,
+    "median_mv": 8.794948619866405,
+    "rmse_mv": 41.10036942768935
+   },
+   "discharge_1C": {
+    "mean_mv": -218.35868984264772,
+    "median_mv": -201.27462842122145,
+    "rmse_mv": 226.3193799181355
+   },
+   "legacy_voc_div4": {
+    "mean_mv": -160.18392479087674,
+    "median_mv": -114.73310369613388,
+    "rmse_mv": 190.51189414771562
+   }
+  },
+  "plant": {
+   "pseudo_ocv": {
+    "mean_mv": 2.4866489913051892,
+    "median_mv": 10.664110693825446,
+    "rmse_mv": 53.3482724119556
+   },
+   "discharge_1C": {
+    "mean_mv": -244.4352681970392,
+    "median_mv": -231.38274756268285,
+    "rmse_mv": 257.2296022365334
+   },
+   "legacy_voc_div4": {
+    "mean_mv": -173.78795437026142,
+    "median_mv": -130.632101858958,
+    "rmse_mv": 202.03613777910806
+   }
+  },
+  "validation": {
+   "pseudo_ocv": {
+    "mean_mv": -1.2879481258903327,
+    "median_mv": 1.71086287932809,
+    "rmse_mv": 45.16022356382024
+   },
+   "discharge_1C": {
+    "mean_mv": -219.36657532660922,
+    "median_mv": -203.14296077053794,
+    "rmse_mv": 230.27265754533195
+   },
+   "legacy_voc_div4": {
+    "mean_mv": -167.13629133257152,
+    "median_mv": -126.62516696387583,
+    "rmse_mv": 196.23696380409882
+   }
+  }
+ },
+ "n_points": {
+  "total": 531,
+  "kept": 523
+ },
+ "r_models": {
+  "corrected": {
+   "tau1": 25.0,
+   "tau2": 110.0,
+   "R_i": {
+    "coefficients": [
+     0.5932177463151752,
+     -0.8997466828285952,
+     -1.8135533714958347
+    ],
+    "k_soh": 1.135889339899346,
+    "median_abs_log_err": 0.026514403697758926
+   },
+   "R_1": {
+    "coefficients": [
+     -2.7043140404360213,
+     3.756898866018655,
+     -4.599008494446501
+    ],
+    "k_soh": -0.4450830232752201,
+    "median_abs_log_err": 0.34863956997872525
+   },
+   "R_2": {
+    "coefficients": [
+     2.396713748695539,
+     -4.465018797095892,
+     -2.0661986460254744
+    ],
+    "k_soh": 10.491221119707095,
+    "median_abs_log_err": 0.3383529623500756
+   }
+  },
+  "plant": {
+   "tau1": 25.0,
+   "tau2": 110.0,
+   "R_i": {
+    "coefficients": [
+     0.39538294841907995,
+     -0.5925259038801888,
+     -1.9538795051504931
+    ],
+    "k_soh": 1.1323249400215576,
+    "median_abs_log_err": 0.020683772724198857
+   },
+   "R_1": {
+    "coefficients": [
+     -0.9388369465919412,
+     1.1399038753058741,
+     -3.679089650857981
+    ],
+    "k_soh": 0.20577712269278364,
+    "median_abs_log_err": 0.20457199276711924
+   },
+   "R_2": {
+    "coefficients": [
+     1.0655742603618845,
+     -2.4778398623248634,
+     -2.869164884144516
+    ],
+    "k_soh": 10.05306585668312,
+    "median_abs_log_err": 0.17336596365503487
+   }
+  }
+ },
+ "r_model_original": {
+  "tau1": 25.0,
+  "tau2": 110.0,
+  "R_i": {
+   "coefficients": [
+    0.7123439388555705,
+    -0.4784340426955795,
+    -1.9921966081631033
+   ],
+   "k_soh": 1.25146542980215,
+   "median_abs_log_err": 0.06780755700586794
+  },
+  "R_1": {
+   "coefficients": [
+    -1.7827697554915434,
+    1.0961308597736101,
+    -3.3752496815860322
+   ],
+   "k_soh": 0.8860707427319425,
+   "median_abs_log_err": 0.2670133142627642
+  },
+  "R_2": {
+   "coefficients": [
+    -8.772806426039939,
+    6.357978714562422,
+    -4.174469250756695
+   ],
+   "k_soh": 4.26727817556619,
+   "median_abs_log_err": 0.4754463636040718
+  }
+ },
+ "q_cell_nominal": {
+  "original": 1.0102914203219235,
+  "corrected": 0.9943198345425392,
+  "independent_plant": 1.0129895317806268
+ }
+}

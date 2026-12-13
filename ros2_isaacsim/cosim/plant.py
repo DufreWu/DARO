@@ -176,9 +176,14 @@ class CoSimPlant:
                                complexity=float('nan'), mode='test', complexity_jitter=0.0)
         if self.pm['compute_power']:
             self.robot.compute_model = self.pm['compute_power']     # this robot object is the plant's
-        self.compute = EventComputeModel(
-            self.robot, pv.ThroughputTable() if self.pm['throughput'] == 'table' else None,
-            self.pm['compute_power_scale'])
+        if self.pm['compute_platform'] == 'orin_nx':
+            from cosim.orin_compute import OrinComputeModel
+            self.compute = OrinComputeModel(self.robot, self.pm['orin_mapping'], self.pm['app_dt'],
+                                            self.pm['compute_power_scale'])
+        else:
+            self.compute = EventComputeModel(
+                self.robot, pv.ThroughputTable() if self.pm['throughput'] == 'table' else None,
+                self.pm['compute_power_scale'])
         self.plant_overrides = dict(plant_overrides or {})
         self.terminal_energy_j = 0.0
         self.last_obs = None
@@ -222,6 +227,7 @@ class CoSimPlant:
             evis_proc_ms=float(sum(b.get('proc_ms', 0.0) for b in m.batches)),
             cpu_util=comp.cpu_util, busy_ghz=comp.busy_ghz, c_eq=comp.c_eq,
             c_eq_clipped=comp.c_eq_clipped)
+        extra.update(getattr(comp, 'extra', None) or {})
         motor_w, motor_cold_w = m.motor_w, m.motor_cold_w
         if not pv.is_nominal(self.pm):
             moving = m.speed_mean > 1e-3

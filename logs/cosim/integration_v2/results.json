@@ -1,0 +1,302 @@
+[
+ {
+  "test": "T1",
+  "check": "low: q_OP = table(N, f)",
+  "ok": true,
+  "detail": "max err 0.0e+00"
+ },
+ {
+  "test": "T1",
+  "check": "low: P = table(N, f)",
+  "ok": true,
+  "detail": "max err 0.0e+00"
+ },
+ {
+  "test": "T1",
+  "check": "low: APP-DT flagged missing, QoS on APP-OP",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "T1",
+  "check": "low: 25 batches every period",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "T5",
+  "check": "low: P_load = V I",
+  "ok": true,
+  "detail": "0.0e+00"
+ },
+ {
+  "test": "T5",
+  "check": "low: SOC drop = I dt / Q_act",
+  "ok": true,
+  "detail": "3.9e-14"
+ },
+ {
+  "test": "T5",
+  "check": "low: power = motor + compute",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "T3",
+  "check": "low: Orin frequency follows the request each period",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "T3",
+  "check": "low: throughput increases with f, power non-decreasing (+-0.05 W)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "T1",
+  "check": "medium: q_OP = table(N, f)",
+  "ok": true,
+  "detail": "max err 0.0e+00"
+ },
+ {
+  "test": "T1",
+  "check": "medium: P = table(N, f)",
+  "ok": true,
+  "detail": "max err 0.0e+00"
+ },
+ {
+  "test": "T1",
+  "check": "medium: APP-DT flagged missing, QoS on APP-OP",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "T1",
+  "check": "medium: 25 batches every period",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "T5",
+  "check": "medium: P_load = V I",
+  "ok": true,
+  "detail": "0.0e+00"
+ },
+ {
+  "test": "T5",
+  "check": "medium: SOC drop = I dt / Q_act",
+  "ok": true,
+  "detail": "2.2e-14"
+ },
+ {
+  "test": "T5",
+  "check": "medium: power = motor + compute",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "T3",
+  "check": "medium: Orin frequency follows the request each period",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "T3",
+  "check": "medium: throughput increases with f, power non-decreasing (+-0.05 W)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "T1",
+  "check": "high: q_OP = table(N, f)",
+  "ok": true,
+  "detail": "max err 0.0e+00"
+ },
+ {
+  "test": "T1",
+  "check": "high: P = table(N, f)",
+  "ok": true,
+  "detail": "max err 0.0e+00"
+ },
+ {
+  "test": "T1",
+  "check": "high: APP-DT flagged missing, QoS on APP-OP",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "T1",
+  "check": "high: 25 batches every period",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "T5",
+  "check": "high: P_load = V I",
+  "ok": true,
+  "detail": "0.0e+00"
+ },
+ {
+  "test": "T5",
+  "check": "high: SOC drop = I dt / Q_act",
+  "ok": true,
+  "detail": "7.7e-14"
+ },
+ {
+  "test": "T5",
+  "check": "high: power = motor + compute",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "T3",
+  "check": "high: Orin frequency follows the request each period",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "T3",
+  "check": "high: throughput increases with f, power non-decreasing (+-0.05 W)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "T2",
+  "check": "events x2 at 5 m/s: periods beyond measured N flagged",
+  "ok": true,
+  "detail": "10/11 periods, N max measured 117142"
+ },
+ {
+  "test": "T2",
+  "check": "beyond measured N: value held at the last node (no extrapolation)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "T2",
+  "check": "recorded 5 m/s high workload inside the measured range",
+  "ok": true,
+  "detail": "N max 69248"
+ },
+ {
+  "test": "T4",
+  "check": "SOH 1.0: plant battery is the cell-3/4 ECM",
+  "ok": true,
+  "detail": "pulse_fit:battery_plant_independent.json"
+ },
+ {
+  "test": "T4",
+  "check": "SOH 1.0: rest voltage = cell-3/4 OCV table",
+  "ok": true,
+  "detail": "15.5748 vs 15.5748"
+ },
+ {
+  "test": "T4",
+  "check": "SOH 1.0: SOC drop = coulomb count on Q_act = SOH Q_n",
+  "ok": true,
+  "detail": "0.02521 vs 0.02521"
+ },
+ {
+  "test": "T4",
+  "check": "SOH 1.0: terminal voltage below OCV under load",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "T4",
+  "check": "SOH 1.0: mission completed",
+  "ok": true,
+  "detail": "completed"
+ },
+ {
+  "test": "T4",
+  "check": "SOH 0.8: plant battery is the cell-3/4 ECM",
+  "ok": true,
+  "detail": "pulse_fit:battery_plant_independent.json"
+ },
+ {
+  "test": "T4",
+  "check": "SOH 0.8: rest voltage = cell-3/4 OCV table",
+  "ok": true,
+  "detail": "15.5062 vs 15.5062"
+ },
+ {
+  "test": "T4",
+  "check": "SOH 0.8: SOC drop = coulomb count on Q_act = SOH Q_n",
+  "ok": true,
+  "detail": "0.03175 vs 0.03175"
+ },
+ {
+  "test": "T4",
+  "check": "SOH 0.8: terminal voltage below OCV under load",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "T4",
+  "check": "SOH 0.8: mission completed",
+  "ok": true,
+  "detail": "completed"
+ },
+ {
+  "test": "T6",
+  "check": "controllers.py: no reference to the plant models",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "T6",
+  "check": "lag_rls.py: no reference to the plant models",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "T6",
+  "check": "baselines.py: no reference to the plant models",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "T6",
+  "check": "soh_estimator.py: no reference to the plant models",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "T6",
+  "check": "degradation_aware.py: no reference to the plant models",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "T6",
+  "check": "obs SOH channel constant 1 (BMS mode)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "T6",
+  "check": "plant_model keys absent from the controller config",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "T6",
+  "check": "controller's battery = corrected nominal (cells 1-2), plant's = cells 3-4",
+  "ok": true,
+  "detail": "pulse_fit:battery_nominal_corrected.json / pulse_fit:battery_plant_independent.json"
+ },
+ {
+  "test": "T6",
+  "check": "SensorBus.battery refused",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "T6",
+  "check": "SensorBus exposes the whitelist only",
+  "ok": true,
+  "detail": "['compute_power_w', 'cpu_ghz', 'cpu_util', 'events_per_batch', 'motor_power_w', 'speed_mps', 'throughput']"
+ }
+]

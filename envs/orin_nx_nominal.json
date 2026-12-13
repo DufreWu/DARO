@@ -1,0 +1,34 @@
+{
+ "platform": "Jetson Orin NX (APP-OP, CPU mapping)",
+ "recordings": [
+  "high_s8_sub",
+  "low_s8_sub",
+  "medium_s8_sub"
+ ],
+ "description": "controllers' analytical computing model re-fitted to the controller-calibration recordings (seed 8); forms of envs.robot_env unchanged; k_dyn and C kept",
+ "params": {
+  "THR_A": 51.699382021926986,
+  "THR_B": 4.808100152212374e-06,
+  "THR_P": 4.7443631213960185,
+  "THR_G": 24.674382643721252,
+  "THR_D": 1.1890788819798147e-28,
+  "THR_R": 0.50576828742995,
+  "COMP_P0_W": 5.835765936320369,
+  "COMP_K_U_W_PER_GHZ": -0.11271647201881049
+ },
+ "fit": {
+  "n": 108,
+  "q_rmse": 0.5200785752213964,
+  "p_rmse_w": 0.28054056290633184
+ },
+ "tx2_params": {
+  "THR_A": 29.972693795717916,
+  "THR_B": 0.0012670335270440827,
+  "THR_P": 4.862540015188641,
+  "THR_G": 2.2952112821311688,
+  "THR_D": 0.8116839357565258,
+  "THR_R": 1.1262643686746012,
+  "COMP_P0_W": 6.583,
+  "COMP_K_U_W_PER_GHZ": 5.535
+ }
+}

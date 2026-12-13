@@ -2,9 +2,36 @@
 
 日期：2026-12-13　分支：`sim/evis-cosim`（仅本地）　范围：`ros2_isaacsim/cosim/` 协同仿真
 
-本报告不涉及论文，不修改 DARO 算法、目标函数、权重和 SOH 估计器。没有使用任何新的硬件测量。
+本报告不涉及论文，不修改 DARO 算法、目标函数、权重和 SOH 估计器。第一阶段没有使用新的硬件测量；第二阶段的 Orin NX 实测见下文"更新"一节。
 下文所有数字都来自本仓库的日志（`logs/cosim/independence/`、`logs/cosim/system_tests/`、
 `logs/cosim/evis_calibration/`），可用文末的命令复现。
+
+## 更新：第二阶段（Orin NX 计算 plant、电池 OCV 修正）
+
+本节优先于下文的旧结论。下文保留第一阶段的原文，其中与本节冲突的地方以本节为准。
+
+| 模块 | 第一阶段 | 第二阶段默认（`run_cosim.py`） | 等级 |
+|---|---|---|---|
+| 计算：吞吐率、功率、利用率 | plant 与控制器共用 TX2 拟合（L1），通过 c_eq 反推 | plant 使用 Orin NX 实测表（APP-OP 真实代码，s7 + k1 录像）；控制器使用 s8 录像重新标定的解析模型；s9 录像独立验证 | **L4（仅 APP-OP、CPU 映射）** |
+| APP-DT | 与 APP-OP 共用模型 | 代码缺失，plant 中标记为缺失，QoS 只按 APP-OP 判定 | 无 |
+| 电池 OCV 与 ECM | 共用 `_voc`（带负载的端电压）+ 按伪 OCV 辨识的 R，IR 压降重复计算 | 控制器：静置 OCV + 单体 1–2 重新辨识的 R；plant：单体 3–4；单体 5 留出验证 | L3（单体数据，不同单体），不是电池组数据 |
+| SOH 估计 | 在模型一致时误差 ≤ 0.02（依赖旧 OCV 人为的 SOH 偏移） | 12 km 任务下不可辨识：门控关闭，沿用先验 1.0，误差 +0.10/+0.20 | 见电池报告第 4 节 |
+| 退化（Xu / Ah） | 同一 Xu 模型 | 未改动 | 模型一致的预测退化，不是独立证据 |
+| 运动、事件 | Isaac PhysX、EVIS | 未改动 | L3 |
+
+验证结果（s9 录像，108 个点）：
+- **Orin 计算 plant**：q MAE 0.14 batch/s，P MAE 0.01 W，QoS 误判 1 次（保守方向）。
+- **控制器 Orin 标称模型**：q MAE 0.42 batch/s，P MAE 0.26 W，QoS 误判 0 次。利用率 MAE 为 0.43，这个模型形式不适用于 Orin。
+- **旧 TX2 标称模型**：有 13 个点在实际不满足 QoS 时被预测为可行。
+
+电池（留出单体 5）：端电压 MAE 为 Original 174 mV、Corrected 30 mV、Independent 12 mV。
+
+集成测试：
+- T1–T6：50/50 通过（`logs/cosim/integration_v2/`）；
+- T7 Isaac 闭环冒烟测试：通过；
+- 离线测试：68/68 通过。
+
+详见 `ORIN_NX_PROFILING_REPORT.md`、`BATTERY_MODEL_VALIDATION_REPORT.md`、`KNOWN_ISSUES.md`。
 
 ## 0. 结论摘要
 

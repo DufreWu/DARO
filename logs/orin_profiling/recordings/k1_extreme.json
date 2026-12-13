@@ -1,0 +1,20 @@
+{
+ "source": "/tmp/claude-1000/s/304082038137/scratchpad/evis/k1.h5",
+ "batches_csv": "/tmp/claude-1000/s/304082038137/scratchpad/evis/k1.csv",
+ "n_batches": 374,
+ "n_events": 38202343,
+ "width": 346,
+ "height": 260,
+ "batch_dt": 0.04,
+ "evis_attrs": {
+  "aa": "Off",
+  "batch_ms": 40.0,
+  "height": 260,
+  "key_hz": 60.0,
+  "noise": false,
+  "source": "hdr",
+  "threshold": 0.2,
+  "warp_K": 1,
+  "width": 346
+ }
+}

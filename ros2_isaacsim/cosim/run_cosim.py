@@ -41,11 +41,18 @@ DEFAULTS = {
                          event_source='hdr', warp=False, batch_dt=0.04, antialiasing='keep',
                          noise=False, cal_thresholds=[], save_events_h5=False, batch_csv=True,
                          evis_path='~/Documents/Github/isaac-sim-event-camera-plugin', seed=0),
-    'battery': dict(realism=True, battery_obs='bms', initial_soc=1.0, initial_soh=1.0,
+    # nominal: the controllers' (and nominal plant's) battery model, envs.robot_env.set_battery_nominal
+    'battery': dict(nominal='corrected', realism=True, battery_obs='bms', initial_soc=1.0, initial_soh=1.0,
                     initial_temperature_c=25.0),
-    'computing': dict(model='util'),
+    # model: TX2 compute-power form (plant_model.compute_platform=tx2 only);
+    # controller_nominal: the controllers' computing-model parameters (envs.robot_env.set_platform_nominal)
+    'computing': dict(model='util', controller_nominal='orin_nx'),
     'plant': {},
-    'plant_model': {},      # plant-only model variants (cosim/plant_variants.py), never seen by controllers
+    # plant-only model variants (cosim/plant_variants.py), never seen by controllers. Default: the
+    # measured Orin NX APP-OP computing plant and the independent ECM of LiPo cells 3-4. The
+    # earlier setting (plant = the controllers' models) is plant_model: {compute_platform: tx2,
+    # battery_backend: nominal_ecm} with battery.nominal: legacy, computing.controller_nominal: tx2.
+    'plant_model': dict(compute_platform='orin_nx', battery_backend='independent_ecm'),
     'mission': dict(distance_m=200.0, max_time_s=900.0),
     'episodes': None,
     'controller': dict(type='fixed', speed=2.0, cpu_frequency_ghz=2.0352),
@@ -149,6 +156,10 @@ def main():
     from cosim.controllers import make_controller
 
     b = cfg['battery']
+    from envs.robot_env import set_battery_nominal
+    set_battery_nominal(str(b['nominal']))
+    from envs.robot_env import set_platform_nominal
+    set_platform_nominal(str(cfg['computing']['controller_nominal']))
     plant_cfg = plant_config(battery_obs=b['battery_obs'], battery_realism=bool(b['realism']),
                              robot_overrides=dict(T_amb=float(b['initial_temperature_c']),
                                                   compute_model=str(cfg['computing']['model'])))
