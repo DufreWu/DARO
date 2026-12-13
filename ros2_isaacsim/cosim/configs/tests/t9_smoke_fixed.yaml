@@ -1,4 +1,0 @@
-# Test 9: same mission with a fixed configuration (no DARO).
-battery: {initial_soc: 0.6, initial_soh: 0.9}
-mission: {distance_m: 300, max_time_s: 400}
-controller: {type: fixed, speed: 3.0, cpu_frequency_ghz: 2.0352}

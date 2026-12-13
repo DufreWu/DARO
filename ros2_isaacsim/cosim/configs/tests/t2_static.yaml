@@ -1,4 +1,0 @@
-# Test 2: rover at rest, fixed CPU frequency.
-battery: {initial_soc: 0.9, initial_soh: 1.0}
-mission: {distance_m: 100000, max_time_s: 60}
-controller: {type: fixed, speed: 0.0, cpu_frequency_ghz: 1.4208}

@@ -1,4 +1,0 @@
-# Example: DARO controller (parameters of the evaluation, untouched).
-battery: {initial_soc: 0.30, initial_soh: 0.80}
-mission: {distance_m: 300, max_time_s: 900}
-controller: {type: policy, policy: "DA-Lag-RLS (w=16000)"}
