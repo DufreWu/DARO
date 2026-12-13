@@ -254,3 +254,16 @@ T40 = 1 / capacity throughput (min over repeats); T33 = 0.833 T40 (FA-Harris, Ar
 | FA-Harris | low | 499200 | 1984000 | none | none | none | none |
 | FA-Harris | medium | 499200 | none | none | none | none | none |
 
+## 5. DARO TX2 computing model at QoS 25 (author setting), TRO grid
+
+| model | complexity | f_min_GHz | v_max_feasible | joint | E_joint | E_mech_opt | saving_vs_mech_pct | v_unaware | E_unaware | coupling_share_pct | P_swing_W |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| util | low | 0.50..0.81 | 5 | (3.25, 0.50) | 5.087 | 6.588 | 22.8 | 3.5 | 5.088 | 0 | 1.56 |
+| util | moderate | 0.50..1.27 | 5 | (3.5, 0.96) | 5.351 | 6.872 | 22.1 | 3.5 | 5.351 | 0 | 1.56 |
+| util | high | 0.50..1.88 | 5 | (3.5, 1.27) | 5.891 | 7.703 | 23.5 | 3.75 | 5.932 | 0.7 | 1.56 |
+| measured | low | 0.50..0.81 | 5 | (3.25, 0.50) | 5.099 | 6.509 | 21.7 | 3.5 | 5.109 | 0.2 | 1.56 |
+| measured | moderate | 0.50..1.27 | 5 | (3, 0.96) | 5.281 | 6.695 | 21.1 | 3.5 | 5.389 | 2 | 1.56 |
+| measured | high | 0.50..1.88 | 5 | (3.75, 1.42) | 5.865 | 7.612 | 23 | 3.75 | 5.865 | 0 | 1.56 |
+
+f_min: lowest TX2 level with modelled throughput >= 25 over the speeds; joint: (v, f) of minimum J/m over feasible points; E_mech_opt: mechanical optimum speed on this grid with its f_min; unaware: computing-aware speed choice with the computing power at the mechanical optimum held constant, then f_min; coupling_share: joint vs unaware; P_swing: largest computing-power difference over the feasible frequencies at one speed.
+
