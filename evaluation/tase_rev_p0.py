@@ -119,32 +119,114 @@ def figure(S, path):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
-    plt.rcParams.update({'font.size': 8, 'font.family': 'serif'})
-    panels = [('all', '(a) All missions'), ('fresh (SOH = 1)', '(b) Fresh battery (SOH = 1)'),
-              ('aged and tight', '(c) Aged battery, tight budget')]
-    fig, axs = plt.subplots(1, 3, figsize=(7.16, 2.35))
+    plt.rcParams.update({'font.size': 6.5, 'font.family': 'serif'})
+    panels = [('all', '(a) All'), ('fresh (SOH = 1)', '(b) Fresh'),
+              ('aged and tight', '(c) Aged, tight budget')]
+    fig, axs = plt.subplots(1, 3, figsize=(3.5, 2.3), sharey=True)
     sty = {'BA-EPD': ('#f47230', 's'), 'BA-EPD+SOH': ('#00b894', 'D'), 'Lag-RLS': ('#ee7fac', '^')}
     for ax, (n, title) in zip(axs, panels):
         for fam, col, mk, lab_f in ((GREEDY, '#6a4ce2', 'v', r'SOH-Greedy ($\epsilon_R$ 0.05$\to$0.3)'),
                                     (FIXED, '#7f7f7f', 'x', r'DARO, fixed $\lambda$ (0$\to$10)')):
             pts = [S[p][n] for p in fam]
             ax.plot([s['time'] for s in pts], [s['sr'] for s in pts], '-', color=col, marker=mk,
-                    ms=3.5, lw=1, label=lab_f)
+                    ms=2.5, lw=.8, label=lab_f)
         for p, (col, mk) in sty.items():
             s = S[p][n]
-            ax.plot(s['time'], s['sr'], mk, color=col, ms=4.5, ls='', label=NAMES.get(p, p))
+            ax.plot(s['time'], s['sr'], mk, color=col, ms=3.5, ls='', label=NAMES.get(p, p))
         s = S[DA][n]
-        ax.plot(s['time'], s['sr'], '*', color='#008a17', ms=10, ls='', label='DARO')
-        ax.set_title(title, fontsize=8)
-        ax.set_xlabel('Mean mission time [min]')
+        ax.plot(s['time'], s['sr'], '*', color='#008a17', ms=7, ls='', label='DARO')
+        ax.set_title(title, fontsize=6.5)
         ax.set_ylim(30, 100)
         ax.grid(alpha=.3, lw=.5)
     axs[0].set_ylabel('Success rate SR [%]')
     h, lab = axs[0].get_legend_handles_labels()
-    fig.legend(h, lab, loc='lower center', ncol=6, fontsize=6.5, frameon=False,
-               bbox_to_anchor=(0.5, -0.06))
-    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    axs[1].set_xlabel('Mean mission time [min]', fontsize=6.5)
+    fig.legend(h, lab, loc='lower center', ncol=3, fontsize=5.8, frameon=False,
+               bbox_to_anchor=(0.5, -0.01), handlelength=1.6, columnspacing=1.0)
+    fig.tight_layout(rect=(0, 0.12, 1, 1), w_pad=0.4)
     fig.savefig(path, bbox_inches='tight')
+
+
+CRITERIA = {
+    # DARO's own objective (cost = -return: time, energy, QoS and reserve terms), i.e. what the
+    # adaptive planner minimises; the fixed price with the lowest mean tuning cost is selected
+    'cost': lambda rs: float(np.mean([-r['return'] for r in rs])),
+    # reliability first: highest SR, ties broken by the shorter mean mission time
+    'SR, then time': lambda rs: (-float(np.mean([r['ok_all'] for r in rs])),
+                                 float(np.mean([r['mission_time_s'] for r in rs]))),
+}
+SPLITS = [(f'hold out {f}', (lambda r, f=f: r['family'] != f), (lambda r, f=f: r['family'] == f))
+          for f in FAMS] + [
+    ('tune fresh (SOH = 1), test aged (SOH < 1)',
+     lambda r: r['tags'].get('soh', 1.0) >= 1.0 - 1e-9, lambda r: r['tags'].get('soh', 1.0) < 1.0 - 1e-9),
+    ('tune aged (SOH < 1), test fresh (SOH = 1)',
+     lambda r: r['tags'].get('soh', 1.0) < 1.0 - 1e-9, lambda r: r['tags'].get('soh', 1.0) >= 1.0 - 1e-9)]
+
+
+def heldout(by):
+    """Held-out validation of the best fixed energy price.
+
+    For each split, the fixed price lambda* in {0, 0.1, 0.35, 1, 3, 10} is selected on the tuning
+    missions by a criterion and evaluated on the disjoint test missions, paired with adaptive DARO
+    (which is not tuned on any split). Leave-one-family-out (LOFO): every mission is a test mission
+    exactly once, so the five held-out folds are also pooled into one cross-validated comparison."""
+    out = ['\n## Held-out validation of the best fixed energy price\n',
+           'lambda* is selected on the tuning missions and evaluated on held-out missions; '
+           'differences are fixed(lambda*) - DARO on the test missions [cluster CI]. Cost = '
+           '-return (DARO objective).\n']
+    res = {}
+    for crit, score in CRITERIA.items():
+        out.append(f'\n### Criterion: {crit}\n')
+        out.append('| split | lambda* | test n | DARO SR / time / cost | fixed SR / time / cost | '
+                   'dSR pp | d time min | d cost |')
+        out.append('|---|---|---|---|---|---|---|---|')
+        pooled = {}                                   # LOFO: test key -> chosen policy
+        for name, tune, test in SPLITS:
+            best = min(FIXED, key=lambda p: score([r for r in by[p].values() if tune(r)]))
+            a = {k: r for k, r in by[DA].items() if test(r)}
+            b = {k: r for k, r in by[best].items() if test(r)}
+            if name.startswith('hold out'):
+                pooled.update({k: best for k in a})
+            m = lambda v, key: float(np.mean([r[key] for r in v.values()]))   # noqa: E731
+            dsr = paired(a, b, lambda r: 100 * r['ok_all'])
+            dt = paired(a, b, lambda r: r['mission_time_s'] / 60)
+            dc = paired(a, b, lambda r: -r['return'])
+            lam = best.split('=')[-1]
+            res[f'{crit}|{name}'] = dict(lam=lam, n=len(a), d_sr=dsr, d_time=dt, d_cost=dc)
+            out.append(f"| {name} | {lam} | {len(a)} | {100 * m(a, 'ok_all'):.1f} / "
+                       f"{m(a, 'mission_time_s') / 60:.2f} / {-m(a, 'return'):.3f} | "
+                       f"{100 * m(b, 'ok_all'):.1f} / {m(b, 'mission_time_s') / 60:.2f} / "
+                       f"{-m(b, 'return'):.3f} | {dsr[0]:+.1f} [{dsr[1][0]:+.1f}, {dsr[1][1]:+.1f}] | "
+                       f"{dt[0]:+.2f} [{dt[1][0]:+.2f}, {dt[1][1]:+.2f}] | "
+                       f"{dc[0]:+.3f} [{dc[1][0]:+.3f}, {dc[1][1]:+.3f}] |")
+        a = by[DA]
+        b = {k: by[p][k] for k, p in pooled.items()}
+        dsr = paired(a, b, lambda r: 100 * r['ok_all'])
+        dt = paired(a, b, lambda r: r['mission_time_s'] / 60)
+        dc = paired(a, b, lambda r: -r['return'])
+        dbr = paired(a, b, lambda r: 100 * float(r['reserve_viol'] > 0.5))
+        sr_b = 100 * np.mean([r['ok_all'] for r in b.values()])
+        t_b = np.mean([r['mission_time_s'] for r in b.values()]) / 60
+        res[f'{crit}|LOFO pooled'] = dict(n=len(b), sr=sr_b, time=t_b, d_sr=dsr, d_time=dt,
+                                          d_cost=dc, d_brvr=dbr)
+        out.append(f"| **LOFO pooled (5 folds)** | per fold | {len(b)} | "
+                   f"{100 * np.mean([r['ok_all'] for r in a.values()]):.1f} / "
+                   f"{np.mean([r['mission_time_s'] for r in a.values()]) / 60:.2f} / "
+                   f"{np.mean([-r['return'] for r in a.values()]):.3f} | {sr_b:.1f} / {t_b:.2f} / "
+                   f"{np.mean([-r['return'] for r in b.values()]):.3f} | "
+                   f"{dsr[0]:+.1f} [{dsr[1][0]:+.1f}, {dsr[1][1]:+.1f}] | "
+                   f"{dt[0]:+.2f} [{dt[1][0]:+.2f}, {dt[1][1]:+.2f}] | "
+                   f"{dc[0]:+.3f} [{dc[1][0]:+.3f}, {dc[1][1]:+.3f}] |")
+    # in-sample oracle: the best fixed price chosen on all missions (upper bound for tuning)
+    out.append('\n### Per-family best fixed price (in-sample, for reference)\n')
+    out.append('| family | ' + ' | '.join(CRITERIA) + ' |')
+    out.append('|---|' + '---|' * len(CRITERIA))
+    for f in FAMS + ('all',):
+        sel = [min(FIXED, key=lambda p: score([r for r in by[p].values()
+                                               if f == 'all' or r['family'] == f])).split('=')[-1]
+               for score in CRITERIA.values()]
+        out.append(f'| {f} | ' + ' | '.join(sel) + ' |')
+    return out, res
 
 
 def main():
@@ -210,9 +292,27 @@ def main():
                 fam_at[(n, fam[0], key)] = t
                 row.append('not reached' if t is None else f'{t:.2f}')
         P(f"| {n} | {d['sr']:.1f} / {d['brvr']:.1f} / {d['time']:.2f} | " + ' | '.join(row) + ' |')
+    P('\n## Paired differences by subset, other - DARO [cluster CI]: dSR pp; d time [min], all '
+      'missions of the subset\n')
+    P('| method | ' + ' | '.join(SUBSETS) + ' |')
+    P('|---|' + '---|' * len(SUBSETS))
+    psub = {}
+    for p in POLS[1:]:
+        cells = []
+        for n, f in SUBSETS.items():
+            a = {k: r for k, r in by[DA].items() if f(r)}
+            b = {k: r for k, r in by[p].items() if f(r)}
+            sr = paired(a, b, lambda r: 100 * r['ok_all'])
+            tm = paired(a, b, lambda r: r['mission_time_s'] / 60)
+            psub[f'{p}|{n}'] = dict(d_sr=sr, d_time=tm)
+            cells.append(f'SR {sr[0]:+.1f} [{sr[1][0]:+.1f}, {sr[1][1]:+.1f}]; '
+                         f't {tm[0]:+.2f} [{tm[1][0]:+.2f}, {tm[1][1]:+.2f}]')
+        P(f"| {NAMES.get(p, p)} | " + ' | '.join(cells) + ' |')
+    ho_lines, ho = heldout(by)
+    out.extend(ho_lines)
     (OUT / 'report.md').write_text('\n'.join(out) + '\n')
-    (OUT / 'pareto.json').write_text(json.dumps(dict(stats=S, paired=pj, family_at={
-        f'{k[0]}|{k[1]}|{k[2]}': v for k, v in fam_at.items()}), indent=1))
+    (OUT / 'pareto.json').write_text(json.dumps(dict(stats=S, paired=pj, paired_subsets=psub,
+        heldout=ho, family_at={f'{k[0]}|{k[1]}|{k[2]}': v for k, v in fam_at.items()}), indent=1))
     img = ROOT / 'paper' / 'images'
     if img.is_dir():
         figure(S, img / 'exp_pareto.pdf')
