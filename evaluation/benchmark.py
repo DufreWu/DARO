@@ -37,6 +37,7 @@ from . import EVAL_CONFIG
 from methods import ASMFBaseline, QoSAwareEPD, BatteryAwareEPD, BAEPDSohEstimate, LagRLSEPD
 from methods.degradation_aware import DegAwareLagRLS
 from methods.budget_grid import SohBudgetGrid
+from methods.soh_greedy import SohGreedy
 from .lifetime import missions_to_eol
 from .metrics import run_episode
 from methods.oracle import LagrangianOracle, LAM_GRID
@@ -101,6 +102,17 @@ POLICIES = {
     'DARO w/o deg planner': (DegAwareLagRLS, dict(BMS, deg_weight=16000.0, deg_plan=False), 'variant'),
     'SOH-Grid':            (SohBudgetGrid, BMS, 'baseline'),
     'DARO legacy fallback': (DegAwareLagRLS, dict(BMS, deg_weight=16000.0, lag_fallback='legacy'), 'variant'),
+    # --- T-ASE revision P0-2 (run: logs/tase_rev_p0/run.sh) -------------------------
+    # SOH-aware greedy mission-time baseline: same estimators / models / QoS predictor as
+    # DARO, fastest QoS-feasible (v, f) within the remaining energy budget per metre.
+    'SOH-Greedy':          (SohGreedy, BMS, 'variant'),
+    # larger energy safety margins eps_r (default 0.05): the greedy time-reliability curve
+    **{f'SOH-Greedy eps={eps:g}': (SohGreedy, dict(BMS, baseline_energy_safety=eps), 'variant')
+       for eps in (0.1, 0.2, 0.3)},
+    # fixed energy prices (no price adaptation; w_D, planner feasibility check and fallback kept)
+    **{f'DARO fixed lambda={lam:g}': (DegAwareLagRLS, dict(BMS, deg_weight=16000.0,
+                                                           lag_lambda_fixed=lam), 'variant')
+       for lam in (0.1, 0.35, 1.0, 3.0, 10.0)},
     'BA-EPD (full info)':  (BatteryAwareEPD, FULL, 'reference'),
     'Lag-RLS (full info)': (LagRLSEPD, dict(FULL, lag_soh='obs'), 'reference'),
     'Oracle-obs':          ('oracle', dict(BMS, observe_c=True), 'reference'),
