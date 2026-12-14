@@ -1,0 +1,28 @@
+183 scenarios x 9 policies x 10 seeds, 18 workers
+  20/183 scenarios (373 s)
+  40/183 scenarios (480 s)
+  60/183 scenarios (791 s)
+  80/183 scenarios (1097 s)
+  100/183 scenarios (1397 s)
+  120/183 scenarios (1645 s)
+  140/183 scenarios (1946 s)
+  160/183 scenarios (2130 s)
+  180/183 scenarios (2343 s)
+16470 episodes -> logs/tase_rev_p0/main/raw.jsonl (2368 s)
+## Return per family (mean [95% CI]); higher is better
+
+
+## Paired difference in return vs DA-Lag-RLS (w=16000) (mean [95% CI]); > 0 = better than DA-Lag-RLS (w=16000)
+
+
+## Short-term and long-term metrics (all scenarios)
+
+
+## Long term: ageing battery, same mission and charge (degradation family)
+
+
+## Charge-limited missions (tight family): R / reserve viol % by SOH x k
+
+
+## Long-term objective J = return - w * dSOH / (1 - SOH_EOL) (mean over all scenarios)
+
