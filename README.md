@@ -16,11 +16,12 @@ The manuscript is under review.
 
 ## Real-world experiment
 
-[![Rover experiment (4x speed preview)](media/real_world_rover.gif)](media/real_world_rover.mp4)
+[![Fresh vs. aged battery on the real rover](media/battery_compare.gif)](media/battery_compare.mp4)
 
-The rover drives on the lab floor under DARO. Above is a 4× speed preview; click it for the
-full video, [`media/real_world_rover.mp4`](media/real_world_rover.mp4) (1080p, 104 s,
-audio removed).
+The same rover runs DARO with a fresh battery (top) and an aged battery (bottom). Each row
+shows the rover and its onboard camera and event frames; the plots on the right compare the
+energy, power, speed and CPU frequency of the two runs (blue: fresh, red: aged). Click the preview for the full video,
+[`media/battery_compare.mp4`](media/battery_compare.mp4) (1440×1080, 14 s, audio removed).
 
 ## Repository structure
 
