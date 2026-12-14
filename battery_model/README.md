@@ -50,47 +50,6 @@ privileged reference `lag_soh='truth'` ("DARO GT-SOH").
 | corrected (cells 1-2) | 30 mV | 21 mV | +0.1 % |
 | independent plant (cells 3-4) | 12 mV | 13 mV | +1.4 % |
 
-## Closed-loop check (`logs/battery_independence/report.md`)
-
-Families tight, degradation, mismatch, switch (69 scenarios × 3 seeds), six methods, four
-configurations (controllers' nominal / plant): A legacy/nominal (earlier results), B
-corrected/nominal, C corrected/independent, D legacy/independent.
-
-* The ranking by return is the same in all four configurations (DA-Lag-RLS first,
-  Lag-RLS second), and DA-Lag-RLS's return advantage over every other method has a 95 %
-  CI that excludes zero in every configuration.
-* The independent fade evaluator orders the methods as the Xu model does: DA-Lag-RLS
-  loses less capacity than AS-MF, BA-EPD, BA-EPD+SOH and Lag-RLS, and more than the
-  slower QoS-EPD. Against BA-EPD, BA-EPD+SOH and Lag-RLS the differences are small
-  (0.3-0.6 ppm of ~69 ppm per mission).
-* Reserve violations above the 8.7 % that the k = 0.9 tight scenarios force: in A, 0 pp
-  for DA-Lag-RLS and 1.9 pp for Lag-RLS; in C, 1.4 pp for DA-Lag-RLS and 6.8 pp for
-  Lag-RLS. B (corrected model, no plant mismatch) has more than C, so the increase
-  comes with the corrected nominal model itself, not with the plant mismatch (cause not
-  analysed here).
-
-## Limitations
-
-* All data are ~1 Ah single LiPo cells; the 4S 5 Ah pack is a voltage/capacity scaling
-  (`r_scale`), not pack data. No temperature dependence was identified.
-* The Xu stress shape is from the literature; only its scale `k_cyc` is fitted
-  (`degradation_provenance` in `lipo_fit_parameters.json`).
-* The charge-throughput evaluator has no SOC, DoD, temperature or C-rate dependence:
-  it confirms orderings, it does not predict absolute fade at the mission profile.
-* Scenario SOC0 in the tight families is computed with the controllers' nominal model, so
-  under the independent plant the energy margin `k` is nominal, not exact.
-
-## Other files
-
-* `battery_model.py`: stand-alone 2RC ECM (`Battery2RCECM`) and the Xu ageing functions
-  (`_xu_fd_halfcycle`, `_xu_calendar_fd`, `_DEFAULT_AGING_PARAMS`) imported by `methods/`
-  and `evaluation/`.
-* `examples/`: constant-speed mission demos of `Battery2RCECM` (own rough power model).
-* `tests/test_stress_factors.py`: Xu stress-factor regression test.
-* `LiPo_dataset/`: raw data (cells 1-5: capacity, discharge curves, EIS, pulses; `_fit`:
-  per-cycle EIS fits). Not included in this repository: it is the public LiPo aging dataset
-  (Galeotti et al., Data in Brief 50, 2023) and is needed only to re-run the identification
-  scripts; simulation and controllers read the fitted parameters in `params/`.
 
 ## Downloading the LiPo dataset
 

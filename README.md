@@ -103,8 +103,19 @@ The full suite takes several hours on 16 cores. To vary a parameter for one run,
   utilization-based power model and checks the throughput fit. The fit uses data digitized
   from published measurements, stored in `envs/data/`.
 * **Battery model:** the simulator and the controllers read only `battery_model/params/`.
-  Re-running the identification scripts requires the public LiPo aging dataset. See
-  [`battery_model/README.md`](battery_model/README.md).
+
+## Downloading the LiPo dataset
+
+The dataset ("LiPo Battery LP-503562-IS-3 EIS, Capacity, ECM Data", Mendeley Data,
+doi:10.17632/stcppt2r68.1, about 170 MB zipped, 470 MB unzipped) is downloaded into
+`battery_model/LiPo_dataset/` from the repository root:
+
+```bash
+curl -L -o lipo.zip "https://data.mendeley.com/public-api/zip/stcppt2r68/download/1"
+unzip -q lipo.zip -d battery_model
+mv "battery_model/LiPo Battery LP-503562-IS-3 EIS, Capacity, ECM Data" battery_model/LiPo_dataset
+rm lipo.zip
+```
 
 ### Tests
 
@@ -116,10 +127,6 @@ python unit_test/test_battery_independence.py
 python battery_model/tests/test_stress_factors.py
 ```
 
-### Hardware-in-the-loop
-
-The Isaac Sim + Jetson TX2 setup is described in [`simulator/README.md`](simulator/README.md).
-
 ## Acknowledgement
 
 * The battery model is identified on the LiPo aging dataset of Galeotti et al.,
@@ -129,5 +136,3 @@ The Isaac Sim + Jetson TX2 setup is described in [`simulator/README.md`](simulat
   resources in mobile robots," *IEEE Transactions on Robotics*, vol. 41, 2025.
 * The aging stress factors follow Xu et al., "Modeling of lithium-ion battery degradation
   for cell life assessment," *IEEE Transactions on Smart Grid*, vol. 9, no. 2, 2018.
-* The simulation uses NVIDIA Isaac Sim and ROS 2. The project page layout is adapted from
-  the [Nerfies](https://github.com/nerfies/nerfies.github.io) project page.
