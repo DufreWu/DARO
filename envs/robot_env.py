@@ -495,7 +495,7 @@ def compute_cpu_power(freq_ghz, base_power: float = 4.0, alpha_cpu: float = 1.5)
 
 # Throughput model (single source of truth; baselines use the inverses below), fitted to
 # the measured high-complexity curves of the energy-modelling tool
-# (figures/data/throughput_high_complexity.csv: DVFS levels 499.2-2035.2 MHz at 1 and 4 m/s,
+# (envs/data/throughput_high_complexity.csv: DVFS levels 499.2-2035.2 MHz at 1 and 4 m/s,
 # endpoints at 2/3/5 m/s; RMSE 0.43 batch/s, max error 0.85 batch/s):
 #   s   = v * c / THR_C_REF          workload load: speed x complexity, 1 = 1 m/s at high complexity
 #   thr = A - B s^P + (G + D s^R) (f - THR_F_REF),   clipped at THR_MIN
