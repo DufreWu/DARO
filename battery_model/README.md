@@ -92,5 +92,21 @@ corrected/nominal, C corrected/independent, D legacy/independent.
   (Galeotti et al., Data in Brief 50, 2023) and is needed only to re-run the identification
   scripts; simulation and controllers read the fitted parameters in `params/`.
 
+## Downloading the LiPo dataset
+
+The dataset ("LiPo Battery LP-503562-IS-3 EIS, Capacity, ECM Data", Mendeley Data,
+doi:10.17632/stcppt2r68.1, about 170 MB zipped, 470 MB unzipped) is downloaded into
+`battery_model/LiPo_dataset/` from the repository root:
+
+```bash
+curl -L -o lipo.zip "https://data.mendeley.com/public-api/zip/stcppt2r68/download/1"
+unzip -q lipo.zip -d battery_model
+mv "battery_model/LiPo Battery LP-503562-IS-3 EIS, Capacity, ECM Data" battery_model/LiPo_dataset
+rm lipo.zip
+```
+
+This gives `LiPo_dataset/LiPO_1` … `LiPO_5` (capacity, discharge curves, EIS) and
+`LiPO_1_fit` … `LiPO_5_fit` (per-cycle ECM fits), the layout the identification scripts expect.
+
 Re-running the three identification scripts reproduces the files in `params/` to solver
 precision (relative difference ~1e-7).
