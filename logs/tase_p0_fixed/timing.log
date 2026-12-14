@@ -1,5 +1,0 @@
-DA-Lag-RLS (w=16000)   step 1.06 ms (p99 3.53, max 135.1)  plan 2.63 ms x 0.100/step  lam changes 16.2/mission
-Lag-RLS                step 0.99 ms (p99 2.76, max 9.3)  plan 1.85 ms x 0.100/step  lam changes 15.9/mission
-BA-EPD+SOH             step 0.60 ms (p99 1.20, max 3.7)  plan nan ms x 0.000/step  lam changes 0.0/mission
-SOH-Grid               step 0.81 ms (p99 1.29, max 8.2)  plan nan ms x 0.000/step  lam changes 0.0/mission
-DARO Tp=1              step 3.33 ms (p99 3.66, max 15.8)  plan 2.54 ms x 1.000/step  lam changes 49.0/mission

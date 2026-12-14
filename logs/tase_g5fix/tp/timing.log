@@ -1,8 +1,0 @@
-DA-Lag-RLS (w=16000)   step 0.97 ms (p99 2.93, max 139.5)  plan 2.11 ms x 0.100/step  lam changes 15.7/mission
-DARO Tp=1              step 2.85 ms (p99 3.09, max 10.4)  plan 2.07 ms x 1.000/step  lam changes 86.8/mission
-DARO Tp=2              step 1.83 ms (p99 3.08, max 11.0)  plan 2.10 ms x 0.500/step  lam changes 63.3/mission
-DARO Tp=5              step 1.21 ms (p99 3.04, max 13.0)  plan 2.12 ms x 0.200/step  lam changes 25.1/mission
-DARO Tp=20             step 0.89 ms (p99 3.00, max 15.2)  plan 2.13 ms x 0.050/step  lam changes 11.9/mission
-DARO Tp=30             step 0.85 ms (p99 2.99, max 9.8)  plan 2.14 ms x 0.034/step  lam changes 9.8/mission
-DARO Tp=60             step 0.81 ms (p99 2.95, max 10.5)  plan 2.15 ms x 0.017/step  lam changes 5.8/mission
-DARO Tp=inf            step 0.78 ms (p99 0.90, max 9.7)  plan 2.18 ms x 0.001/step  lam changes 0.0/mission

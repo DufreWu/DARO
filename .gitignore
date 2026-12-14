@@ -36,6 +36,8 @@ videos/cards/
 videos/segments/
 videos/*.mp4
 
-# raw EVIS event recordings and Orin replay files (GB; regenerate with cosim/configs/orin_recording.yaml)
-logs/cosim/orin_recordings/**/events.h5
-logs/orin_profiling/recordings/*.bin
+# ---------- Experiment data (kept outside the code repository) ----------
+# Benchmark/analysis outputs (written by evaluation/*) and the raw battery dataset
+# (public LiPo aging dataset; only needed to re-run battery_model identification).
+logs/
+battery_model/LiPo_dataset/

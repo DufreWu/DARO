@@ -88,7 +88,9 @@ corrected/nominal, C corrected/independent, D legacy/independent.
 * `examples/`: constant-speed mission demos of `Battery2RCECM` (own rough power model).
 * `tests/test_stress_factors.py`: Xu stress-factor regression test.
 * `LiPo_dataset/`: raw data (cells 1-5: capacity, discharge curves, EIS, pulses; `_fit`:
-  per-cycle EIS fits).
+  per-cycle EIS fits). Not included in this repository: it is the public LiPo aging dataset
+  (Galeotti et al., Data in Brief 50, 2023) and is needed only to re-run the identification
+  scripts; simulation and controllers read the fitted parameters in `params/`.
 
 Re-running the three identification scripts reproduces the files in `params/` to solver
 precision (relative difference ~1e-7).
