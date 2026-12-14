@@ -14,14 +14,8 @@ reserve. It works on two timescales:
 
 The manuscript is under review.
 
-## Real-world experiment
 
-[![Fresh vs. aged battery on the real rover](media/battery_compare.gif)](media/battery_compare.mp4)
-
-The same rover runs DARO with a fresh battery (top) and an aged battery (bottom). Each row
-shows the rover and its onboard camera and event frames; the plots on the right compare the
-energy, power, speed and CPU frequency of the two runs (blue: fresh, red: aged). Click the preview for the full video,
-[`media/battery_compare.mp4`](media/battery_compare.mp4) (1440×1080, 14 s, audio removed).
+![Fresh vs. aged battery on the real rover](media/battery_compare.gif)
 
 ## Repository structure
 
@@ -33,7 +27,7 @@ energy, power, speed and CPU frequency of the two runs (blue: fresh, red: aged).
 | `evaluation/` | Benchmark runner, metrics, statistical reports (scenario-cluster bootstrap), and analysis scripts. |
 | `simulator/` | Hardware-in-the-loop setup: Isaac Sim, the PC nodes, and the Jetson TX2 agent. See [`simulator/README.md`](simulator/README.md). |
 | `unit_test/` | Regression tests and model checks. |
-| `media/` | Real-world experiment video. |
+| `media/` | Real-world experiment preview (GIF). |
 | `videos/` | Scripts that compose the simulation videos. |
 | `docs/` | Project page. |
 
@@ -102,23 +96,6 @@ $B --out logs/tase_rev_p0/main --families $FAM --ref 'DA-Lag-RLS (w=16000)' \
 The full suite takes several hours on 16 cores. To vary a parameter for one run, use
 `--set KEY=VAL`. For example, `--set w_time=2.0` changes a weight and
 `--set bms_soc0_err=0.02` adds an initial-SOC error.
-
-### Reports
-
-The following scripts compute the statistics and analyses from the runs above:
-
-```bash
-# success rate, BRVR, QoSVR, time and energy with paired scenario-cluster bootstrap CIs
-python -m evaluation.tase_report --inputs logs/tase_g5fix/main/raw.jsonl \
-  --ref 'DA-Lag-RLS (w=16000)' --out logs/tase_g5fix/report_main.md
-
-# trade-off against SOH-Greedy and fixed prices, aged/tight subsets, held-out price selection
-python -m evaluation.tase_rev_p0
-
-# planner timing and SOH-estimator robustness
-python -m evaluation.planner_timing --out logs/timing.json --policies 'DA-Lag-RLS (w=16000)'
-python -m evaluation.soh_robustness 8 logs/soh_estimator
-```
 
 ### Model calibration
 
