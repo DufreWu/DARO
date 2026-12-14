@@ -115,7 +115,7 @@ class ECMParameters:
 
 def _load_fitted_model_params() -> Dict[str, Any]:
     """Load the repository's lipo_fit_parameters.json when available."""
-    fit_path = Path(__file__).resolve().parent / 'lipo_fit_parameters.json'
+    fit_path = Path(__file__).resolve().parent / 'params' / 'lipo_fit_parameters.json'
     if not fit_path.exists():
         return {}
     try:

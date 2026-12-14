@@ -3,7 +3,7 @@
 Why: envs.robot_env._voc (the controllers' and the default plant's OCV) is a fit of a
 LOADED 4S discharge curve of another battery, and the time-domain 2RC (pulse_rc_fit.json)
 subtracts I R again, so the IR drop is counted twice; per cell the curve lies 50-370 mV
-below the rested voltage of the dataset cells (see BATTERY_MODEL_VALIDATION_REPORT.md).
+below the rested voltage of the dataset cells (logs/battery_validation/validation.md).
 
 Data (LiPo dataset, 1 Ah cells; per EIS cycle c):
   1_c_k_pardisch.csv  k-th 360 s 1C discharge pulse. Each pulse starts from rest: before
@@ -35,9 +35,9 @@ Parameter sets (disjoint cells):
   validation  cell 5      held out from both
 
     python battery_model/rested_ocv.py
-      -> envs/battery_nominal_corrected.json                 (cells 1-2)
-         battery_model/battery_plant_independent.json          (cells 3-4)
-         battery_model/rested_ocv_points.csv                   (all points, flags)
+      -> battery_model/params/battery_nominal_corrected.json     (cells 1-2, controllers)
+         battery_model/params/battery_plant_independent.json    (cells 3-4, plant only)
+         battery_model/params/rested_ocv_points.csv             (all points, flags)
          logs/battery_validation/validation.{json,md}          (cell 5)
 """
 
@@ -67,10 +67,11 @@ N_SERIES = 4
 PACK_AH = 5.0
 V_CUT_CELL = 3.0                     # = 12.0 V pack (ECMParams.voltage_min)
 MONO_TOL_V = 0.005
-PULSE_FIT = HERE / 'pulse_rc_fit.json'
-OUT_CTRL = DARO / 'envs' / 'battery_nominal_corrected.json'
-OUT_PLANT = HERE / 'battery_plant_independent.json'
-OUT_POINTS = HERE / 'rested_ocv_points.csv'
+PARAMS = HERE / 'params'
+PULSE_FIT = PARAMS / 'pulse_rc_fit.json'
+OUT_CTRL = PARAMS / 'battery_nominal_corrected.json'
+OUT_PLANT = PARAMS / 'battery_plant_independent.json'
+OUT_POINTS = PARAMS / 'rested_ocv_points.csv'
 OUT_VAL = DARO / 'logs' / 'battery_validation'
 
 
@@ -404,7 +405,7 @@ def main():
     models = [CellModel('original', legacy_ocv_cell, base),
               CellModel('corrected', table_fn(tables['corrected']), rmodels['corrected']),
               CellModel('independent_plant', table_fn(tables['plant']), rmodels['plant'])]
-    q_nom = {'original': json.loads((HERE / 'lipo_fit_parameters.json').read_text())['cell']['capacity_ah'],
+    q_nom = {'original': json.loads((PARAMS / 'lipo_fit_parameters.json').read_text())['cell']['capacity_ah'],
              'corrected': q_cell['corrected'], 'independent_plant': q_cell['plant']}
     val = validate(models, cells[SETS['validation'][0]], q_nom)
     # rested-point comparison of the OCV curves themselves (all cells)

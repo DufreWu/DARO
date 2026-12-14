@@ -28,9 +28,11 @@ except ImportError:
     _Base = object
 
 
-DEFAULT_FIT_PATH = Path(__file__).resolve().parent / 'lipo_fit_parameters.json'
+# Fitted battery parameter sets (battery_model/params, see battery_model/README.md).
+BATTERY_PARAMS_DIR = Path(__file__).resolve().parents[1] / 'battery_model' / 'params'
+DEFAULT_FIT_PATH = BATTERY_PARAMS_DIR / 'lipo_fit_parameters.json'
 # Time-domain 2RC (battery_model/fit_pulse_rc.py: 1C pulses, slow polarisation, data-fitted ageing).
-PULSE_FIT_PATH = Path(__file__).resolve().parent / 'pulse_rc_fit.json'
+PULSE_FIT_PATH = BATTERY_PARAMS_DIR / 'pulse_rc_fit.json'
 ECM_MODEL = 'timedomain'   # 'timedomain' (default) | 'eis' (ms-scale EIS 2RC, legacy)
 # Nominal battery model (OCV and 2RC resistances) of the controllers and of the default plant:
 #   'legacy'    (default, reproduces all earlier results) _voc = fit of a LOADED 4S discharge
@@ -40,9 +42,22 @@ ECM_MODEL = 'timedomain'   # 'timedomain' (default) | 'eis' (ms-scale EIS 2RC, l
 #               the same cells re-identified against that OCV.
 # Select with set_battery_nominal() before building environments / controllers, or with the
 # DARO_BATTERY_NOMINAL environment variable.
-CORRECTED_NOMINAL_PATH = Path(__file__).resolve().parent / 'battery_nominal_corrected.json'
+CORRECTED_NOMINAL_PATH = BATTERY_PARAMS_DIR / 'battery_nominal_corrected.json'
 BATTERY_NOMINAL = os.environ.get('DARO_BATTERY_NOMINAL', 'legacy')
 _OCV_TABLE = None          # (soc_grid, soh_nodes descending, ocv_pack[soh, soc]) for 'corrected'
+
+# True battery of the simulated robot (the plant), separate from the controllers' nominal model:
+#   'nominal'     (default, reproduces all earlier results) the plant battery is the nominal
+#                 model above (plus the per-episode cell variation of RobotParams);
+#   'independent' rested OCV and 2RC resistances identified on LiPo cells 3-4
+#                 (battery_model/rested_ocv.py), cells that no controller parameter was fitted
+#                 on (the 'corrected' nominal uses cells 1-2, cell 5 is held out for
+#                 validation). Only RobotEnv's ECMBattery uses it: the controllers keep _voc()
+#                 and ECMParams.default(), so they never see the plant parameters.
+# Select with set_battery_plant() before building environments, or with DARO_BATTERY_PLANT.
+# Intended pairing: DARO_BATTERY_NOMINAL=corrected (same identification, disjoint cells).
+INDEPENDENT_PLANT_PATH = BATTERY_PARAMS_DIR / 'battery_plant_independent.json'
+BATTERY_PLANT = os.environ.get('DARO_BATTERY_PLANT', 'nominal')
 
 
 def set_battery_nominal(name: str) -> None:
@@ -53,13 +68,35 @@ def set_battery_nominal(name: str) -> None:
     BATTERY_NOMINAL, _OCV_TABLE = name, None
 
 
+def set_battery_plant(name: str) -> None:
+    """Switch the plant battery ('nominal' | 'independent') for environments built afterwards."""
+    global BATTERY_PLANT
+    if name not in ('nominal', 'independent'):
+        raise ValueError(f'unknown battery plant {name!r}')
+    BATTERY_PLANT = name
+
+
+def _load_ocv_table(path):
+    d = json.loads(Path(path).read_text())
+    return (np.asarray(d['soc_grid'], float), np.asarray(d['soh_nodes'], float),
+            np.asarray(d['ocv_pack_v'], float))
+
+
 def _ocv_table():
     global _OCV_TABLE
     if _OCV_TABLE is None:
-        d = json.loads(CORRECTED_NOMINAL_PATH.read_text())
-        _OCV_TABLE = (np.asarray(d['soc_grid'], float), np.asarray(d['soh_nodes'], float),
-                      np.asarray(d['ocv_pack_v'], float))
+        _OCV_TABLE = _load_ocv_table(CORRECTED_NOMINAL_PATH)
     return _OCV_TABLE
+
+
+def _ocv_interp(table, soc: float, soh: float) -> float:
+    """OCV(SOC, SOH) from a (soc_grid, soh_nodes descending, ocv[soh, soc]) table."""
+    grid, nodes, tab = table
+    s = float(np.clip(soc, 0.0, 1.0))
+    h = float(np.clip(soh, nodes[-1], nodes[0]))
+    j = int(np.clip(np.searchsorted(-nodes, -h), 1, len(nodes) - 1))
+    w = (nodes[j - 1] - h) / (nodes[j - 1] - nodes[j])
+    return float((1.0 - w) * np.interp(s, grid, tab[j - 1]) + w * np.interp(s, grid, tab[j]))
 _ECM_KEYS = ('R0', 'R1', 'R2', 'C1', 'C2')
 
 
@@ -388,12 +425,7 @@ def _voc(soc: float, soh: float = 1.0, V_nom: float = 14.8) -> float:
     """Nominal 4S OCV(SOC, SOH) of the selected BATTERY_NOMINAL model."""
     if BATTERY_NOMINAL == 'legacy':
         return _voc_legacy(soc, soh, V_nom)
-    grid, nodes, table = _ocv_table()
-    s = float(np.clip(soc, 0.0, 1.0))
-    h = float(np.clip(soh, nodes[-1], nodes[0]))
-    j = int(np.clip(np.searchsorted(-nodes, -h), 1, len(nodes) - 1))
-    w = (nodes[j - 1] - h) / (nodes[j - 1] - nodes[j])
-    return float((1.0 - w) * np.interp(s, grid, table[j - 1]) + w * np.interp(s, grid, table[j]))
+    return _ocv_interp(_ocv_table(), soc, soh)
 
 
 def _voc_legacy(soc: float, soh: float = 1.0, V_nom: float = 14.8) -> float:
@@ -708,8 +740,9 @@ def events_complexity(speed: float, n_events: float) -> Optional[float]:
 class ECMBattery:
     """Constant-power 2RC ECM with exact first-order RC transitions."""
     def __init__(self, ecm: ECMParams, robot: RobotParams,
-                 soc_init: float = 1.0, soh_init: float = 1.0):
+                 soc_init: float = 1.0, soh_init: float = 1.0, ocv_table=None):
         self.ecm, self.robot = ecm, robot
+        self.ocv_table = ocv_table      # plant-only OCV(SOC, SOH) table; None: nominal _voc
         self.soc, self.soh = float(soc_init), float(soh_init)
         self.V1, self.V2 = 0.0, 0.0
         self.temperature_c = float(robot.T_amb)
@@ -727,6 +760,8 @@ class ECMBattery:
 
     def _ocv(self) -> float:
         soh_shape = 1.0 - self.aging_shape * (1.0 - self.soh)
+        if self.ocv_table is not None:
+            return _ocv_interp(self.ocv_table, self.soc, soh_shape) + self.ocv_offset_v
         return _voc(self.soc, soh_shape, self.robot.V_nom) + self.ocv_offset_v
 
     def update_soh(self, soh: float):
@@ -817,6 +852,15 @@ class RobotEnv(_Base):
         super().__init__()
         self.robot = robot or RobotParams()
         self.ecm_params = ecm or ECMParams.default(self.robot)
+        # Plant battery (BATTERY_PLANT): 'independent' replaces the given / nominal ECM and OCV
+        # of the plant only; controllers build their own nominal models.
+        self.battery_plant = BATTERY_PLANT
+        self._plant_ocv = None
+        if self.battery_plant == 'independent':
+            self.ecm_params = ECMParams.from_pulse_json(
+                INDEPENDENT_PLANT_PATH, pack_v_nom=self.robot.V_nom,
+                pack_capacity_ah=self.robot.Q_n / 3600.0)
+            self._plant_ocv = _load_ocv_table(INDEPENDENT_PLANT_PATH)
         self.stress_params = stress or StressParams()
         self.soc_init, self.soh_init = float(soc_init), float(soh_init)
         self.complexity, self.mode = float(complexity), mode
@@ -873,7 +917,8 @@ class RobotEnv(_Base):
         self._reset_internal()
 
     def _reset_internal(self):
-        self.battery = ECMBattery(self.ecm_params, self.robot, self.soc_init, self.soh_init)
+        self.battery = ECMBattery(self.ecm_params, self.robot, self.soc_init, self.soh_init,
+                                  ocv_table=self._plant_ocv)
         if getattr(self, '_cell', None):
             self.battery.set_cell(**self._cell)
         self.stress_model = BatteryStress(self.stress_params, self.robot)

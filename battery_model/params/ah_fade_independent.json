@@ -1,0 +1,21 @@
+{
+ "model": "SOH(N_efc) = SOH0 exp(-k N_efc), N_efc = discharged Ah / (Q_n SOH)",
+ "cells": [
+  3,
+  4,
+  5
+ ],
+ "source": "battery_model/LiPo_dataset/LiPO_{3,4,5}/Capacity (Capacity_std + Capacity_stress); the Xu k_cyc of the controller and of the default metric uses cells 1-2",
+ "k_per_efc": 0.0007238900782478141,
+ "k_per_efc_cells": {
+  "3": 0.0008633839740116995,
+  "4": 0.001028451035556708,
+  "5": 0.0005270503774137274
+ },
+ "stress_cycle_dod_median": 0.9238485755122968,
+ "caveats": [
+  "dataset protocol (CC-CV 4.2 V, 3 A, room temperature); no SOC, DoD, temperature or C-rate dependence identified",
+  "scaling to equivalent full cycles by the stress-cycle DoD is an assumption",
+  "for the relative ordering of methods only; the absolute fade per mission is not validated at the mission profile"
+ ]
+}

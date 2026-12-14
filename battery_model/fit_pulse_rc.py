@@ -26,7 +26,7 @@ Steps
        time-domain 2RC (steps 1-3)
      voltage RMSE: absolute, and 'shape' (initial offset removed).
 
-    python battery_model/fit_pulse_rc.py   -> battery_model/pulse_rc_fit.json
+    python battery_model/fit_pulse_rc.py   -> battery_model/params/pulse_rc_fit.json
 """
 
 from __future__ import annotations
@@ -42,8 +42,8 @@ from scipy.optimize import least_squares, nnls
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE / 'LiPo_dataset'
-EIS_FIT = HERE / 'lipo_fit_parameters.json'
-OUT = HERE / 'pulse_rc_fit.json'
+EIS_FIT = HERE / 'params' / 'lipo_fit_parameters.json'
+OUT = HERE / 'params' / 'pulse_rc_fit.json'
 TRAIN, VAL = (1, 2), (3,)
 SOC_MIN = 0.15                 # drop pulses that start below this (cut-off knee)
 TAU1_GRID = np.array([3, 5, 7, 10, 12, 15, 20, 25, 30, 40], float)

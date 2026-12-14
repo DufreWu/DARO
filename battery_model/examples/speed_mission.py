@@ -6,7 +6,10 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-from battery_model import Battery2RCECM
+import sys
+from pathlib import Path as _P
+sys.path.insert(0, str(_P(__file__).resolve().parents[1]))   # battery_model.py
+from battery_model import Battery2RCECM  # noqa: E402
 
 
 DEFAULT_SPEEDS = [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0]

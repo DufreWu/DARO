@@ -43,6 +43,7 @@ from methods.oracle import LagrangianOracle, LAM_GRID
 from .scenarios import FAMILIES, build_suite, make_env
 from envs.scenarios import canonical_family, EXTRA_FAMILIES
 from envs.test_env import make_robot
+import envs.robot_env as _renv
 
 BMS = dict(battery_obs='bms', battery_realism=True)
 FULL = dict(battery_obs='true', battery_realism=True)
@@ -109,7 +110,7 @@ METRICS = ('return', 'completed', 'mission_time_s', 'energy_kj', 'qos_viol_pct',
            'reserve_viol', 'final_soc', 'delta_soh_ppm', 'fd_cycle')
 # T-ASE P0-C/F separated metrics (evaluation/metrics.separated_metrics); recorded when present.
 METRICS_EXTRA = ('j_time', 'j_energy', 'j_qos', 'j_reserve', 'j_exec', 'j_da', 'reserve_short',
-                 'min_soc', 'qos_depth_mean', 'qos_viol_max_run_s', 'ok_all')
+                 'min_soc', 'qos_depth_mean', 'qos_viol_max_run_s', 'ok_all', 'delta_soh_ah_ppm')
 
 
 class _Timed:
@@ -164,7 +165,7 @@ def _episode(name, sc, k, i, n_seed_base, extra=None):
     if diag:
         row['diag'] = dict(diag)
     row.update(policy=name, family=sc.family, scenario=sc.name, tags=sc.tags, seed_i=i,
-               decision_us=dt)
+               decision_us=dt, battery=f'{_renv.BATTERY_NOMINAL}/{_renv.BATTERY_PLANT}')
     return row
 
 

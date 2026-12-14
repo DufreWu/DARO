@@ -3,6 +3,9 @@
 Capacity fade uses the Xu half-cycle + calendar model from battery_model.py
 (LiPo-fitted k_cyc) applied to the env's own SOC / temperature trajectory.
 The training stress proxy is reported separately and never used for SOH.
+The Xu model is also the degradation model of DA-Lag-RLS (model-consistent prediction); the
+independent check is ah_mission_fd: charge-throughput fade fitted on LiPo cells 3-5
+(battery_model/fit_ah_fade.py), which share neither model structure nor cells with Xu.
 
 Per mission ("cycle" = discharge mission + recharge to the initial SOC):
   fd_discharge = Xu half-cycle(DoD, avg SOC, mean T) + calendar during mission
@@ -17,8 +20,29 @@ from typing import List, Optional
 
 import numpy as np
 
-from envs.robot_env import RobotEnv
+import json
+from pathlib import Path
+
+from envs.robot_env import RobotEnv, BATTERY_PARAMS_DIR
 from battery_model import _DEFAULT_AGING_PARAMS, _xu_fd_halfcycle, _xu_calendar_fd
+
+AH_FADE_PATH = BATTERY_PARAMS_DIR / 'ah_fade_independent.json'
+_AH_FADE = None
+
+
+def ah_mission_fd(env: RobotEnv) -> dict:
+    """Independent mission capacity loss (mission + recharge of the same charge):
+    dSOH = SOH0 (1 - exp(-k N_efc)), N_efc = discharged Ah / (Q_n SOH0) = SOC0 - SOC_end
+    (SOC counts charge against the actual capacity). Band: the per-cell k of cells 3-5."""
+    global _AH_FADE
+    if _AH_FADE is None:
+        _AH_FADE = json.loads(Path(AH_FADE_PATH).read_text())
+    soh0 = env.soh_init
+    efc = max(0.0, env.soc_init - float(env.battery.soc)) if env.trajectory else 0.0
+    d = lambda k: soh0 * (1.0 - math.exp(-float(k) * efc))
+    ks = list(_AH_FADE['k_per_efc_cells'].values())
+    return {'delta_soh': d(_AH_FADE['k_per_efc']), 'delta_soh_lo': d(min(ks)),
+            'delta_soh_hi': d(max(ks)), 'n_efc': efc}
 
 
 def xu_mission_fd(env: RobotEnv, charge_c_rate: float) -> dict:
@@ -120,6 +144,7 @@ def run_episode(env: RobotEnv, policy, seed: Optional[int] = None,
         steps += 1
     dist_km = max(env.distance_m, 1e-9) / 1000.0
     fade = xu_mission_fd(env, charge_c_rate)
+    fade_ah = ah_mission_fd(env)
     return {
         'return':         ret,
         'energy_kj':      env.total_energy_j / 1e3,
@@ -135,6 +160,7 @@ def run_episode(env: RobotEnv, policy, seed: Optional[int] = None,
         'reserve_viol':   float(float(env.battery.soc) < env.robot.soc_reserve - 1e-9),
         'delta_soh_ppm':  1e6 * fade['delta_soh'],
         'fd_cycle':       fade['fd_cycle'],
+        'delta_soh_ah_ppm': 1e6 * fade_ah['delta_soh'],   # independent evaluator (cells 3-5)
         'peak_temp_c':    max((s['temperature_c'] for s in env.trajectory),
                               default=env.robot.T_amb),
         'steps':          steps,

@@ -203,9 +203,9 @@ def main():
     p.add_argument('--train-datasets',default='1,2')
     p.add_argument('--val-datasets',default='3')
     p.add_argument('--degree', type=int,default=3)
-    p.add_argument('--json-out', default='lipo_fit_parameters.json',
+    p.add_argument('--json-out', default='params/lipo_fit_parameters.json',
                    help='Read by battery_model.py (default name)')
-    p.add_argument('--metrics-out',default='lipo_validation_metrics.json')
+    p.add_argument('--metrics-out',default='params/lipo_validation_metrics.json')
     p.add_argument('--cell-weighting',choices=('equal','points'),default='equal',
                    help='equal: each training cell weighted equally (default); points: pooled over check-up points')
     p.add_argument('--plot',action='store_true')

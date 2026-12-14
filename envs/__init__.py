@@ -4,7 +4,8 @@ Modules
 -------
   robot_env   RobotEnv (gymnasium), RobotParams, 2RC ECM battery with OCV(SOC, SOH) and
               R0(SOH), motor / compute power models, BMS observation model, reward,
-              tight_soc_init; lipo_fit_parameters.json holds the fitted LiPo ECM
+              tight_soc_init; plant battery 'nominal' | 'independent' (set_battery_plant);
+              fitted battery parameters in battery_model/params
   test_env    EVAL_CONFIG, make_robot (config -> RobotParams incl. battery realism),
               SOH x SOC x complexity test grid, make_test_env
   scenarios   paper scenario suite (tight / switch / mismatch / combined /

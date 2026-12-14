@@ -5,7 +5,10 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-from battery_model import Battery2RCECM
+import sys
+from pathlib import Path as _P
+sys.path.insert(0, str(_P(__file__).resolve().parents[1]))   # battery_model.py
+from battery_model import Battery2RCECM  # noqa: E402
 
 
 def get_power(speed_mps: float) -> float:
